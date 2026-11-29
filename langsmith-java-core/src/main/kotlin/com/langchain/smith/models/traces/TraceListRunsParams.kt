@@ -440,6 +440,8 @@ private constructor(
 
             @JvmField val LS_USER_ID = of("LS_USER_ID")
 
+            @JvmField val INSERTED_AT = of("INSERTED_AT")
+
             @JvmStatic fun of(value: String) = Select(JsonField.of(value))
         }
 
@@ -491,6 +493,7 @@ private constructor(
             SHARE_URL,
             FEEDBACK_STATS,
             LS_USER_ID,
+            INSERTED_AT,
         }
 
         /**
@@ -549,6 +552,7 @@ private constructor(
             SHARE_URL,
             FEEDBACK_STATS,
             LS_USER_ID,
+            INSERTED_AT,
             /** An enum member indicating that [Select] was instantiated with an unknown value. */
             _UNKNOWN,
         }
@@ -608,6 +612,7 @@ private constructor(
                 SHARE_URL -> Value.SHARE_URL
                 FEEDBACK_STATS -> Value.FEEDBACK_STATS
                 LS_USER_ID -> Value.LS_USER_ID
+                INSERTED_AT -> Value.INSERTED_AT
                 else -> Value._UNKNOWN
             }
 
@@ -668,6 +673,7 @@ private constructor(
                 SHARE_URL -> Known.SHARE_URL
                 FEEDBACK_STATS -> Known.FEEDBACK_STATS
                 LS_USER_ID -> Known.LS_USER_ID
+                INSERTED_AT -> Known.INSERTED_AT
                 else -> throw LangChainInvalidDataException("Unknown Select: $value")
             }
 

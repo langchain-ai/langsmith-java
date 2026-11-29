@@ -40,6 +40,7 @@ private constructor(
     private val firstTokenTime: JsonField<OffsetDateTime>,
     private val inputs: JsonField<Inputs>,
     private val inputsPreview: JsonField<String>,
+    private val insertedAt: JsonField<OffsetDateTime>,
     private val isInDataset: JsonField<Boolean>,
     private val isRoot: JsonField<Boolean>,
     private val lastQueuedAt: JsonField<OffsetDateTime>,
@@ -114,6 +115,9 @@ private constructor(
         @JsonProperty("inputs_preview")
         @ExcludeMissing
         inputsPreview: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("inserted_at")
+        @ExcludeMissing
+        insertedAt: JsonField<OffsetDateTime> = JsonMissing.of(),
         @JsonProperty("is_in_dataset")
         @ExcludeMissing
         isInDataset: JsonField<Boolean> = JsonMissing.of(),
@@ -192,6 +196,7 @@ private constructor(
         firstTokenTime,
         inputs,
         inputsPreview,
+        insertedAt,
         isInDataset,
         isRoot,
         lastQueuedAt,
@@ -368,6 +373,14 @@ private constructor(
      *   server responded with an unexpected value).
      */
     fun inputsPreview(): Optional<String> = inputsPreview.getOptional("inputs_preview")
+
+    /**
+     * `inserted_at` is the server processing time of the run's stored data, when available.
+     *
+     * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun insertedAt(): Optional<OffsetDateTime> = insertedAt.getOptional("inserted_at")
 
     /**
      * `is_in_dataset` is true when this run is linked to a dataset example.
@@ -773,6 +786,15 @@ private constructor(
     fun _inputsPreview(): JsonField<String> = inputsPreview
 
     /**
+     * Returns the raw JSON value of [insertedAt].
+     *
+     * Unlike [insertedAt], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("inserted_at")
+    @ExcludeMissing
+    fun _insertedAt(): JsonField<OffsetDateTime> = insertedAt
+
+    /**
      * Returns the raw JSON value of [isInDataset].
      *
      * Unlike [isInDataset], this method doesn't throw if the JSON field has an unexpected type.
@@ -1044,6 +1066,7 @@ private constructor(
         private var firstTokenTime: JsonField<OffsetDateTime> = JsonMissing.of()
         private var inputs: JsonField<Inputs> = JsonMissing.of()
         private var inputsPreview: JsonField<String> = JsonMissing.of()
+        private var insertedAt: JsonField<OffsetDateTime> = JsonMissing.of()
         private var isInDataset: JsonField<Boolean> = JsonMissing.of()
         private var isRoot: JsonField<Boolean> = JsonMissing.of()
         private var lastQueuedAt: JsonField<OffsetDateTime> = JsonMissing.of()
@@ -1095,6 +1118,7 @@ private constructor(
             firstTokenTime = run.firstTokenTime
             inputs = run.inputs
             inputsPreview = run.inputsPreview
+            insertedAt = run.insertedAt
             isInDataset = run.isInDataset
             isRoot = run.isRoot
             lastQueuedAt = run.lastQueuedAt
@@ -1378,6 +1402,20 @@ private constructor(
          */
         fun inputsPreview(inputsPreview: JsonField<String>) = apply {
             this.inputsPreview = inputsPreview
+        }
+
+        /** `inserted_at` is the server processing time of the run's stored data, when available. */
+        fun insertedAt(insertedAt: OffsetDateTime) = insertedAt(JsonField.of(insertedAt))
+
+        /**
+         * Sets [Builder.insertedAt] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.insertedAt] with a well-typed [OffsetDateTime] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun insertedAt(insertedAt: JsonField<OffsetDateTime>) = apply {
+            this.insertedAt = insertedAt
         }
 
         /** `is_in_dataset` is true when this run is linked to a dataset example. */
@@ -1853,6 +1891,7 @@ private constructor(
                 firstTokenTime,
                 inputs,
                 inputsPreview,
+                insertedAt,
                 isInDataset,
                 isRoot,
                 lastQueuedAt,
@@ -1919,6 +1958,7 @@ private constructor(
         firstTokenTime()
         inputs().ifPresent { it.validate() }
         inputsPreview()
+        insertedAt()
         isInDataset()
         isRoot()
         lastQueuedAt()
@@ -1983,6 +2023,7 @@ private constructor(
             (if (firstTokenTime.asKnown().isPresent) 1 else 0) +
             (inputs.asKnown().getOrNull()?.validity() ?: 0) +
             (if (inputsPreview.asKnown().isPresent) 1 else 0) +
+            (if (insertedAt.asKnown().isPresent) 1 else 0) +
             (if (isInDataset.asKnown().isPresent) 1 else 0) +
             (if (isRoot.asKnown().isPresent) 1 else 0) +
             (if (lastQueuedAt.asKnown().isPresent) 1 else 0) +
@@ -4256,6 +4297,7 @@ private constructor(
             firstTokenTime == other.firstTokenTime &&
             inputs == other.inputs &&
             inputsPreview == other.inputsPreview &&
+            insertedAt == other.insertedAt &&
             isInDataset == other.isInDataset &&
             isRoot == other.isRoot &&
             lastQueuedAt == other.lastQueuedAt &&
@@ -4308,6 +4350,7 @@ private constructor(
             firstTokenTime,
             inputs,
             inputsPreview,
+            insertedAt,
             isInDataset,
             isRoot,
             lastQueuedAt,
@@ -4345,5 +4388,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "Run{id=$id, appPath=$appPath, attachments=$attachments, completionCost=$completionCost, completionCostDetails=$completionCostDetails, completionTokenDetails=$completionTokenDetails, completionTokens=$completionTokens, dottedOrder=$dottedOrder, endTime=$endTime, error=$error, errorPreview=$errorPreview, events=$events, extra=$extra, feedbackStats=$feedbackStats, firstTokenTime=$firstTokenTime, inputs=$inputs, inputsPreview=$inputsPreview, isInDataset=$isInDataset, isRoot=$isRoot, lastQueuedAt=$lastQueuedAt, latencySeconds=$latencySeconds, lsUserId=$lsUserId, manifest=$manifest, metadata=$metadata, name=$name, outputs=$outputs, outputsPreview=$outputsPreview, parentRunIds=$parentRunIds, priceModelId=$priceModelId, projectId=$projectId, promptCost=$promptCost, promptCostDetails=$promptCostDetails, promptTokenDetails=$promptTokenDetails, promptTokens=$promptTokens, queryMetadata=$queryMetadata, referenceDatasetId=$referenceDatasetId, referenceExampleId=$referenceExampleId, runType=$runType, shareUrl=$shareUrl, startTime=$startTime, status=$status, tags=$tags, threadEvaluationTime=$threadEvaluationTime, threadId=$threadId, totalCost=$totalCost, totalTokens=$totalTokens, traceId=$traceId, additionalProperties=$additionalProperties}"
+        "Run{id=$id, appPath=$appPath, attachments=$attachments, completionCost=$completionCost, completionCostDetails=$completionCostDetails, completionTokenDetails=$completionTokenDetails, completionTokens=$completionTokens, dottedOrder=$dottedOrder, endTime=$endTime, error=$error, errorPreview=$errorPreview, events=$events, extra=$extra, feedbackStats=$feedbackStats, firstTokenTime=$firstTokenTime, inputs=$inputs, inputsPreview=$inputsPreview, insertedAt=$insertedAt, isInDataset=$isInDataset, isRoot=$isRoot, lastQueuedAt=$lastQueuedAt, latencySeconds=$latencySeconds, lsUserId=$lsUserId, manifest=$manifest, metadata=$metadata, name=$name, outputs=$outputs, outputsPreview=$outputsPreview, parentRunIds=$parentRunIds, priceModelId=$priceModelId, projectId=$projectId, promptCost=$promptCost, promptCostDetails=$promptCostDetails, promptTokenDetails=$promptTokenDetails, promptTokens=$promptTokens, queryMetadata=$queryMetadata, referenceDatasetId=$referenceDatasetId, referenceExampleId=$referenceExampleId, runType=$runType, shareUrl=$shareUrl, startTime=$startTime, status=$status, tags=$tags, threadEvaluationTime=$threadEvaluationTime, threadId=$threadId, totalCost=$totalCost, totalTokens=$totalTokens, traceId=$traceId, additionalProperties=$additionalProperties}"
 }

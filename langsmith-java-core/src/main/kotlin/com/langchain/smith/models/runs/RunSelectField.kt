@@ -112,6 +112,8 @@ class RunSelectField @JsonCreator private constructor(private val value: JsonFie
 
         @JvmField val LS_USER_ID = of("LS_USER_ID")
 
+        @JvmField val INSERTED_AT = of("INSERTED_AT")
+
         @JvmStatic fun of(value: String) = RunSelectField(JsonField.of(value))
     }
 
@@ -163,6 +165,7 @@ class RunSelectField @JsonCreator private constructor(private val value: JsonFie
         SHARE_URL,
         FEEDBACK_STATS,
         LS_USER_ID,
+        INSERTED_AT,
     }
 
     /**
@@ -221,6 +224,7 @@ class RunSelectField @JsonCreator private constructor(private val value: JsonFie
         SHARE_URL,
         FEEDBACK_STATS,
         LS_USER_ID,
+        INSERTED_AT,
         /**
          * An enum member indicating that [RunSelectField] was instantiated with an unknown value.
          */
@@ -282,6 +286,7 @@ class RunSelectField @JsonCreator private constructor(private val value: JsonFie
             SHARE_URL -> Value.SHARE_URL
             FEEDBACK_STATS -> Value.FEEDBACK_STATS
             LS_USER_ID -> Value.LS_USER_ID
+            INSERTED_AT -> Value.INSERTED_AT
             else -> Value._UNKNOWN
         }
 
@@ -341,6 +346,7 @@ class RunSelectField @JsonCreator private constructor(private val value: JsonFie
             SHARE_URL -> Known.SHARE_URL
             FEEDBACK_STATS -> Known.FEEDBACK_STATS
             LS_USER_ID -> Known.LS_USER_ID
+            INSERTED_AT -> Known.INSERTED_AT
             else -> throw LangChainInvalidDataException("Unknown RunSelectField: $value")
         }
 
