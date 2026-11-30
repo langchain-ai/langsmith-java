@@ -20,7 +20,13 @@ internal class DirectoryListResponseTest {
                     DirectoryListResponse.Files.builder()
                         .putAdditionalProperty(
                             "foo",
-                            JsonValue.from(mapOf("content" to "content", "type" to "file")),
+                            JsonValue.from(
+                                mapOf(
+                                    "content" to "content",
+                                    "type" to "file",
+                                    "encoding" to "utf-8",
+                                )
+                            ),
                         )
                         .build()
                 )
@@ -34,7 +40,9 @@ internal class DirectoryListResponseTest {
                 DirectoryListResponse.Files.builder()
                     .putAdditionalProperty(
                         "foo",
-                        JsonValue.from(mapOf("content" to "content", "type" to "file")),
+                        JsonValue.from(
+                            mapOf("content" to "content", "type" to "file", "encoding" to "utf-8")
+                        ),
                     )
                     .build()
             )
@@ -51,7 +59,13 @@ internal class DirectoryListResponseTest {
                     DirectoryListResponse.Files.builder()
                         .putAdditionalProperty(
                             "foo",
-                            JsonValue.from(mapOf("content" to "content", "type" to "file")),
+                            JsonValue.from(
+                                mapOf(
+                                    "content" to "content",
+                                    "type" to "file",
+                                    "encoding" to "utf-8",
+                                )
+                            ),
                         )
                         .build()
                 )

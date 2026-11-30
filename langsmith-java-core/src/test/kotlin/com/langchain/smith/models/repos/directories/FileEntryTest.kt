@@ -11,16 +11,27 @@ internal class FileEntryTest {
 
     @Test
     fun create() {
-        val fileEntry = FileEntry.builder().content("content").type(FileEntry.Type.FILE).build()
+        val fileEntry =
+            FileEntry.builder()
+                .content("content")
+                .type(FileEntry.Type.FILE)
+                .encoding(FileEntry.Encoding.UTF_8)
+                .build()
 
         assertThat(fileEntry.content()).isEqualTo("content")
         assertThat(fileEntry.type()).isEqualTo(FileEntry.Type.FILE)
+        assertThat(fileEntry.encoding()).contains(FileEntry.Encoding.UTF_8)
     }
 
     @Test
     fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val fileEntry = FileEntry.builder().content("content").type(FileEntry.Type.FILE).build()
+        val fileEntry =
+            FileEntry.builder()
+                .content("content")
+                .type(FileEntry.Type.FILE)
+                .encoding(FileEntry.Encoding.UTF_8)
+                .build()
 
         val roundtrippedFileEntry =
             jsonMapper.readValue(
