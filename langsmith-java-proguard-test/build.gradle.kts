@@ -6,6 +6,7 @@ plugins {
 buildscript {
     configurations.classpath {
         resolutionStrategy {
+            force("org.json:json:20260719")
             // CVE-2025-67030: remove once Shadow safely resolves plexus-utils >= 4.1.0.
             force("org.codehaus.plexus:plexus-utils:4.1.0")
             // CVE-2025-68161, CVE-2026-34477/34478/34480, and CVE-2026-49844:
