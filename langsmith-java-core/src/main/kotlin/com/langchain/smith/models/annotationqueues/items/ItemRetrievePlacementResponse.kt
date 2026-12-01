@@ -24,6 +24,7 @@ private constructor(
     private val itemType: JsonField<ItemType>,
     private val position: JsonField<Long>,
     private val section: JsonField<Section>,
+    private val waitingOnOthersCursor: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
@@ -33,7 +34,10 @@ private constructor(
         @JsonProperty("item_type") @ExcludeMissing itemType: JsonField<ItemType> = JsonMissing.of(),
         @JsonProperty("position") @ExcludeMissing position: JsonField<Long> = JsonMissing.of(),
         @JsonProperty("section") @ExcludeMissing section: JsonField<Section> = JsonMissing.of(),
-    ) : this(cursor, itemType, position, section, mutableMapOf())
+        @JsonProperty("waiting_on_others_cursor")
+        @ExcludeMissing
+        waitingOnOthersCursor: JsonField<String> = JsonMissing.of(),
+    ) : this(cursor, itemType, position, section, waitingOnOthersCursor, mutableMapOf())
 
     /**
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -58,6 +62,17 @@ private constructor(
      *   server responded with an unexpected value).
      */
     fun section(): Optional<Section> = section.getOptional("section")
+
+    /**
+     * For an item in needs_others_review, the cursor that opens it in waiting_on_others instead,
+     * for clients that show that list in its place. Null opens the first page; null for every other
+     * section.
+     *
+     * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun waitingOnOthersCursor(): Optional<String> =
+        waitingOnOthersCursor.getOptional("waiting_on_others_cursor")
 
     /**
      * Returns the raw JSON value of [cursor].
@@ -87,6 +102,16 @@ private constructor(
      */
     @JsonProperty("section") @ExcludeMissing fun _section(): JsonField<Section> = section
 
+    /**
+     * Returns the raw JSON value of [waitingOnOthersCursor].
+     *
+     * Unlike [waitingOnOthersCursor], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    @JsonProperty("waiting_on_others_cursor")
+    @ExcludeMissing
+    fun _waitingOnOthersCursor(): JsonField<String> = waitingOnOthersCursor
+
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
         additionalProperties.put(key, value)
@@ -115,6 +140,7 @@ private constructor(
         private var itemType: JsonField<ItemType> = JsonMissing.of()
         private var position: JsonField<Long> = JsonMissing.of()
         private var section: JsonField<Section> = JsonMissing.of()
+        private var waitingOnOthersCursor: JsonField<String> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
@@ -123,6 +149,7 @@ private constructor(
             itemType = itemRetrievePlacementResponse.itemType
             position = itemRetrievePlacementResponse.position
             section = itemRetrievePlacementResponse.section
+            waitingOnOthersCursor = itemRetrievePlacementResponse.waitingOnOthersCursor
             additionalProperties = itemRetrievePlacementResponse.additionalProperties.toMutableMap()
         }
 
@@ -167,6 +194,32 @@ private constructor(
          */
         fun section(section: JsonField<Section>) = apply { this.section = section }
 
+        /**
+         * For an item in needs_others_review, the cursor that opens it in waiting_on_others
+         * instead, for clients that show that list in its place. Null opens the first page; null
+         * for every other section.
+         */
+        fun waitingOnOthersCursor(waitingOnOthersCursor: String?) =
+            waitingOnOthersCursor(JsonField.ofNullable(waitingOnOthersCursor))
+
+        /**
+         * Alias for calling [Builder.waitingOnOthersCursor] with
+         * `waitingOnOthersCursor.orElse(null)`.
+         */
+        fun waitingOnOthersCursor(waitingOnOthersCursor: Optional<String>) =
+            waitingOnOthersCursor(waitingOnOthersCursor.getOrNull())
+
+        /**
+         * Sets [Builder.waitingOnOthersCursor] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.waitingOnOthersCursor] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun waitingOnOthersCursor(waitingOnOthersCursor: JsonField<String>) = apply {
+            this.waitingOnOthersCursor = waitingOnOthersCursor
+        }
+
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()
             putAllAdditionalProperties(additionalProperties)
@@ -197,6 +250,7 @@ private constructor(
                 itemType,
                 position,
                 section,
+                waitingOnOthersCursor,
                 additionalProperties.toMutableMap(),
             )
     }
@@ -220,6 +274,7 @@ private constructor(
         itemType().ifPresent { it.validate() }
         position()
         section().ifPresent { it.validate() }
+        waitingOnOthersCursor()
         validated = true
     }
 
@@ -241,7 +296,8 @@ private constructor(
         (if (cursor.asKnown().isPresent) 1 else 0) +
             (itemType.asKnown().getOrNull()?.validity() ?: 0) +
             (if (position.asKnown().isPresent) 1 else 0) +
-            (section.asKnown().getOrNull()?.validity() ?: 0)
+            (section.asKnown().getOrNull()?.validity() ?: 0) +
+            (if (waitingOnOthersCursor.asKnown().isPresent) 1 else 0)
 
     class ItemType @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
 
@@ -397,6 +453,8 @@ private constructor(
 
             @JvmField val NEEDS_OTHERS_REVIEW = of("needs_others_review")
 
+            @JvmField val WAITING_ON_OTHERS = of("waiting_on_others")
+
             @JvmField val ARCHIVED = of("archived")
 
             @JvmStatic fun of(value: String) = Section(JsonField.of(value))
@@ -406,6 +464,7 @@ private constructor(
         enum class Known {
             NEEDS_MY_REVIEW,
             NEEDS_OTHERS_REVIEW,
+            WAITING_ON_OTHERS,
             ARCHIVED,
         }
 
@@ -421,6 +480,7 @@ private constructor(
         enum class Value {
             NEEDS_MY_REVIEW,
             NEEDS_OTHERS_REVIEW,
+            WAITING_ON_OTHERS,
             ARCHIVED,
             /** An enum member indicating that [Section] was instantiated with an unknown value. */
             _UNKNOWN,
@@ -437,6 +497,7 @@ private constructor(
             when (this) {
                 NEEDS_MY_REVIEW -> Value.NEEDS_MY_REVIEW
                 NEEDS_OTHERS_REVIEW -> Value.NEEDS_OTHERS_REVIEW
+                WAITING_ON_OTHERS -> Value.WAITING_ON_OTHERS
                 ARCHIVED -> Value.ARCHIVED
                 else -> Value._UNKNOWN
             }
@@ -454,6 +515,7 @@ private constructor(
             when (this) {
                 NEEDS_MY_REVIEW -> Known.NEEDS_MY_REVIEW
                 NEEDS_OTHERS_REVIEW -> Known.NEEDS_OTHERS_REVIEW
+                WAITING_ON_OTHERS -> Known.WAITING_ON_OTHERS
                 ARCHIVED -> Known.ARCHIVED
                 else -> throw LangChainInvalidDataException("Unknown Section: $value")
             }
@@ -531,15 +593,23 @@ private constructor(
             itemType == other.itemType &&
             position == other.position &&
             section == other.section &&
+            waitingOnOthersCursor == other.waitingOnOthersCursor &&
             additionalProperties == other.additionalProperties
     }
 
     private val hashCode: Int by lazy {
-        Objects.hash(cursor, itemType, position, section, additionalProperties)
+        Objects.hash(
+            cursor,
+            itemType,
+            position,
+            section,
+            waitingOnOthersCursor,
+            additionalProperties,
+        )
     }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "ItemRetrievePlacementResponse{cursor=$cursor, itemType=$itemType, position=$position, section=$section, additionalProperties=$additionalProperties}"
+        "ItemRetrievePlacementResponse{cursor=$cursor, itemType=$itemType, position=$position, section=$section, waitingOnOthersCursor=$waitingOnOthersCursor, additionalProperties=$additionalProperties}"
 }

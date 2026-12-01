@@ -21,9 +21,11 @@ import kotlin.jvm.optionals.getOrNull
  * cursor pagination. Optional item_type=RUN|THREAD filters the page. Optional
  * min_start_time/max_start_time bound the item's trace start time; items with no start time are
  * excluded when either bound is set. direction=backward returns items before the supplied cursor.
- * The response contains item metadata only, not expanded run or thread payloads. status=archived
- * returns items whose queue review requirements have been satisfied, not merely items the caller
- * personally marked completed.
+ * The response contains item metadata only, not expanded run or thread payloads. status=open
+ * returns every open item in the queue, oldest first, whoever it waits on. status=waiting_on_others
+ * returns the active items outside the caller's needs_my_review, oldest first, including items
+ * dealt only to other reviewers. status=archived returns items whose queue review requirements have
+ * been satisfied, not merely items the caller personally marked completed.
  */
 class ItemListParams
 private constructor(
@@ -43,7 +45,9 @@ private constructor(
 
     fun queueId(): Optional<String> = Optional.ofNullable(queueId)
 
-    /** Review section: needs_my_review, needs_others_review, or archived */
+    /**
+     * Review section: open, waiting_on_others, needs_my_review, needs_others_review, or archived
+     */
     fun status(): Status = status
 
     /**
@@ -141,7 +145,10 @@ private constructor(
         /** Alias for calling [Builder.queueId] with `queueId.orElse(null)`. */
         fun queueId(queueId: Optional<String>) = queueId(queueId.getOrNull())
 
-        /** Review section: needs_my_review, needs_others_review, or archived */
+        /**
+         * Review section: open, waiting_on_others, needs_my_review, needs_others_review, or
+         * archived
+         */
         fun status(status: Status) = apply { this.status = status }
 
         /**
@@ -380,7 +387,9 @@ private constructor(
             }
             .build()
 
-    /** Review section: needs_my_review, needs_others_review, or archived */
+    /**
+     * Review section: open, waiting_on_others, needs_my_review, needs_others_review, or archived
+     */
     class Status @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
 
         /**
@@ -395,6 +404,10 @@ private constructor(
 
         companion object {
 
+            @JvmField val OPEN = of("open")
+
+            @JvmField val WAITING_ON_OTHERS = of("waiting_on_others")
+
             @JvmField val NEEDS_MY_REVIEW = of("needs_my_review")
 
             @JvmField val NEEDS_OTHERS_REVIEW = of("needs_others_review")
@@ -406,6 +419,8 @@ private constructor(
 
         /** An enum containing [Status]'s known values. */
         enum class Known {
+            OPEN,
+            WAITING_ON_OTHERS,
             NEEDS_MY_REVIEW,
             NEEDS_OTHERS_REVIEW,
             ARCHIVED,
@@ -421,6 +436,8 @@ private constructor(
          * - It was constructed with an arbitrary value using the [of] method.
          */
         enum class Value {
+            OPEN,
+            WAITING_ON_OTHERS,
             NEEDS_MY_REVIEW,
             NEEDS_OTHERS_REVIEW,
             ARCHIVED,
@@ -437,6 +454,8 @@ private constructor(
          */
         fun value(): Value =
             when (this) {
+                OPEN -> Value.OPEN
+                WAITING_ON_OTHERS -> Value.WAITING_ON_OTHERS
                 NEEDS_MY_REVIEW -> Value.NEEDS_MY_REVIEW
                 NEEDS_OTHERS_REVIEW -> Value.NEEDS_OTHERS_REVIEW
                 ARCHIVED -> Value.ARCHIVED
@@ -454,6 +473,8 @@ private constructor(
          */
         fun known(): Known =
             when (this) {
+                OPEN -> Known.OPEN
+                WAITING_ON_OTHERS -> Known.WAITING_ON_OTHERS
                 NEEDS_MY_REVIEW -> Known.NEEDS_MY_REVIEW
                 NEEDS_OTHERS_REVIEW -> Known.NEEDS_OTHERS_REVIEW
                 ARCHIVED -> Known.ARCHIVED

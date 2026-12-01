@@ -105,8 +105,11 @@ interface ItemService {
      * min_start_time/max_start_time bound the item's trace start time; items with no start time are
      * excluded when either bound is set. direction=backward returns items before the supplied
      * cursor. The response contains item metadata only, not expanded run or thread payloads.
-     * status=archived returns items whose queue review requirements have been satisfied, not merely
-     * items the caller personally marked completed.
+     * status=open returns every open item in the queue, oldest first, whoever it waits on.
+     * status=waiting_on_others returns the active items outside the caller's needs_my_review,
+     * oldest first, including items dealt only to other reviewers. status=archived returns items
+     * whose queue review requirements have been satisfied, not merely items the caller personally
+     * marked completed.
      */
     fun list(queueId: String, params: ItemListParams): ItemListPage =
         list(queueId, params, RequestOptions.none())
@@ -252,8 +255,10 @@ interface ItemService {
 
     /**
      * Resolve a RUN or THREAD item to its current review section and zero-based position for deep
-     * linking. The returned cursor counts RUN and THREAD items together, so it is only valid for a
-     * list request with no item_type or start-time filter.
+     * linking. An active item outside the caller's needs_my_review and needs_others_review, such as
+     * one dealt only to other reviewers, resolves to waiting_on_others. The returned cursor counts
+     * RUN and THREAD items together, so it is only valid for a list request with no item_type or
+     * start-time filter.
      */
     fun retrievePlacement(
         itemId: String,

@@ -38,7 +38,10 @@ private constructor(
 
     fun queueId(): Optional<String> = Optional.ofNullable(queueId)
 
-    /** Count bucket: all, needs_my_review, needs_others_review, or archived. */
+    /**
+     * Count bucket: open, all (the same open items, kept for existing callers), waiting_on_others,
+     * needs_my_review, needs_others_review, or archived.
+     */
     fun status(): String = status
 
     /**
@@ -120,7 +123,10 @@ private constructor(
         /** Alias for calling [Builder.queueId] with `queueId.orElse(null)`. */
         fun queueId(queueId: Optional<String>) = queueId(queueId.getOrNull())
 
-        /** Count bucket: all, needs_my_review, needs_others_review, or archived. */
+        /**
+         * Count bucket: open, all (the same open items, kept for existing callers),
+         * waiting_on_others, needs_my_review, needs_others_review, or archived.
+         */
         fun status(status: String) = apply { this.status = status }
 
         /**

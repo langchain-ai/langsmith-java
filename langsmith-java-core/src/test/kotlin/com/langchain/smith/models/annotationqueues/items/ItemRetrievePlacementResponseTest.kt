@@ -17,6 +17,7 @@ internal class ItemRetrievePlacementResponseTest {
                 .itemType(ItemRetrievePlacementResponse.ItemType.RUN)
                 .position(0L)
                 .section(ItemRetrievePlacementResponse.Section.NEEDS_MY_REVIEW)
+                .waitingOnOthersCursor("waiting_on_others_cursor")
                 .build()
 
         assertThat(itemRetrievePlacementResponse.cursor()).contains("cursor")
@@ -25,6 +26,8 @@ internal class ItemRetrievePlacementResponseTest {
         assertThat(itemRetrievePlacementResponse.position()).contains(0L)
         assertThat(itemRetrievePlacementResponse.section())
             .contains(ItemRetrievePlacementResponse.Section.NEEDS_MY_REVIEW)
+        assertThat(itemRetrievePlacementResponse.waitingOnOthersCursor())
+            .contains("waiting_on_others_cursor")
     }
 
     @Test
@@ -36,6 +39,7 @@ internal class ItemRetrievePlacementResponseTest {
                 .itemType(ItemRetrievePlacementResponse.ItemType.RUN)
                 .position(0L)
                 .section(ItemRetrievePlacementResponse.Section.NEEDS_MY_REVIEW)
+                .waitingOnOthersCursor("waiting_on_others_cursor")
                 .build()
 
         val roundtrippedItemRetrievePlacementResponse =

@@ -13,7 +13,7 @@ internal class ItemListParamsTest {
     fun create() {
         ItemListParams.builder()
             .queueId("queue_id")
-            .status(ItemListParams.Status.NEEDS_MY_REVIEW)
+            .status(ItemListParams.Status.OPEN)
             .agreement(ItemListParams.Agreement.DISAGREED)
             .cursor("cursor")
             .direction(ItemListParams.Direction.FORWARD)
@@ -28,10 +28,7 @@ internal class ItemListParamsTest {
     @Test
     fun pathParams() {
         val params =
-            ItemListParams.builder()
-                .queueId("queue_id")
-                .status(ItemListParams.Status.NEEDS_MY_REVIEW)
-                .build()
+            ItemListParams.builder().queueId("queue_id").status(ItemListParams.Status.OPEN).build()
 
         assertThat(params._pathParam(0)).isEqualTo("queue_id")
         // out-of-bound path param
@@ -43,7 +40,7 @@ internal class ItemListParamsTest {
         val params =
             ItemListParams.builder()
                 .queueId("queue_id")
-                .status(ItemListParams.Status.NEEDS_MY_REVIEW)
+                .status(ItemListParams.Status.OPEN)
                 .agreement(ItemListParams.Agreement.DISAGREED)
                 .cursor("cursor")
                 .direction(ItemListParams.Direction.FORWARD)
@@ -59,7 +56,7 @@ internal class ItemListParamsTest {
         assertThat(queryParams)
             .isEqualTo(
                 QueryParams.builder()
-                    .put("status", "needs_my_review")
+                    .put("status", "open")
                     .put("agreement", "disagreed")
                     .put("cursor", "cursor")
                     .put("direction", "forward")
@@ -75,14 +72,10 @@ internal class ItemListParamsTest {
     @Test
     fun queryParamsWithoutOptionalFields() {
         val params =
-            ItemListParams.builder()
-                .queueId("queue_id")
-                .status(ItemListParams.Status.NEEDS_MY_REVIEW)
-                .build()
+            ItemListParams.builder().queueId("queue_id").status(ItemListParams.Status.OPEN).build()
 
         val queryParams = params._queryParams()
 
-        assertThat(queryParams)
-            .isEqualTo(QueryParams.builder().put("status", "needs_my_review").build())
+        assertThat(queryParams).isEqualTo(QueryParams.builder().put("status", "open").build())
     }
 }

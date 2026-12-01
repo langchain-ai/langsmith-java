@@ -80,7 +80,7 @@ internal class ItemServiceTest {
             itemService.list(
                 ItemListParams.builder()
                     .queueId("queue_id")
-                    .status(ItemListParams.Status.NEEDS_MY_REVIEW)
+                    .status(ItemListParams.Status.OPEN)
                     .build()
             )
 
