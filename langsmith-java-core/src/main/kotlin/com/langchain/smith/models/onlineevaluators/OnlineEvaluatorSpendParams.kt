@@ -73,8 +73,8 @@ private constructor(
     fun tagValueId(): Optional<List<String>> = Optional.ofNullable(tagValueId)
 
     /**
-     * Filter grouped results by evaluator type: 'llm', 'code' or 'decision_model'. Only valid with
-     * group_by.
+     * Filter grouped results by evaluator type: 'llm', 'code', 'decision_model' or 'trajectory'.
+     * Only valid with group_by.
      */
     fun type(): Optional<String> = Optional.ofNullable(type)
 
@@ -217,8 +217,8 @@ private constructor(
         }
 
         /**
-         * Filter grouped results by evaluator type: 'llm', 'code' or 'decision_model'. Only valid
-         * with group_by.
+         * Filter grouped results by evaluator type: 'llm', 'code', 'decision_model' or
+         * 'trajectory'. Only valid with group_by.
          */
         fun type(type: String?) = apply { this.type = type }
 

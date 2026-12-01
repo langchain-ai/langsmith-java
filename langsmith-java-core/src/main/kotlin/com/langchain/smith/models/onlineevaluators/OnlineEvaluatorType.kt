@@ -27,6 +27,8 @@ class OnlineEvaluatorType @JsonCreator private constructor(private val value: Js
 
         @JvmField val DECISION_MODEL = of("decision_model")
 
+        @JvmField val TRAJECTORY = of("trajectory")
+
         @JvmStatic fun of(value: String) = OnlineEvaluatorType(JsonField.of(value))
     }
 
@@ -35,6 +37,7 @@ class OnlineEvaluatorType @JsonCreator private constructor(private val value: Js
         LLM,
         CODE,
         DECISION_MODEL,
+        TRAJECTORY,
     }
 
     /**
@@ -50,6 +53,7 @@ class OnlineEvaluatorType @JsonCreator private constructor(private val value: Js
         LLM,
         CODE,
         DECISION_MODEL,
+        TRAJECTORY,
         /**
          * An enum member indicating that [OnlineEvaluatorType] was instantiated with an unknown
          * value.
@@ -69,6 +73,7 @@ class OnlineEvaluatorType @JsonCreator private constructor(private val value: Js
             LLM -> Value.LLM
             CODE -> Value.CODE
             DECISION_MODEL -> Value.DECISION_MODEL
+            TRAJECTORY -> Value.TRAJECTORY
             else -> Value._UNKNOWN
         }
 
@@ -85,6 +90,7 @@ class OnlineEvaluatorType @JsonCreator private constructor(private val value: Js
             LLM -> Known.LLM
             CODE -> Known.CODE
             DECISION_MODEL -> Known.DECISION_MODEL
+            TRAJECTORY -> Known.TRAJECTORY
             else -> throw LangChainInvalidDataException("Unknown OnlineEvaluatorType: $value")
         }
 
