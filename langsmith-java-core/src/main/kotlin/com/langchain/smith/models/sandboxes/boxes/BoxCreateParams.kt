@@ -116,6 +116,17 @@ private constructor(
     fun name(): Optional<String> = body.name()
 
     /**
+     * NestedVirtualization, when true, lets the sandbox run virtual machines of its own, for
+     * example with KVM. It requires an organization with nested virtualization enabled; a create
+     * that asks for it without that is rejected. When omitted, the sandbox takes its snapshot's
+     * setting, which defaults to false.
+     *
+     * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun nestedVirtualization(): Optional<Boolean> = body.nestedVirtualization()
+
+    /**
      * Persistent keeps the sandbox's filesystem across stops (the default, true). Set it to false
      * for a disposable sandbox: its writes are discarded whenever it stops, the next start boots it
      * fresh from its snapshot, and it is never charged for storage. A sandbox that is not
@@ -286,6 +297,14 @@ private constructor(
      * Unlike [name], this method doesn't throw if the JSON field has an unexpected type.
      */
     fun _name(): JsonField<String> = body._name()
+
+    /**
+     * Returns the raw JSON value of [nestedVirtualization].
+     *
+     * Unlike [nestedVirtualization], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    fun _nestedVirtualization(): JsonField<Boolean> = body._nestedVirtualization()
 
     /**
      * Returns the raw JSON value of [persistent].
@@ -556,6 +575,27 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun name(name: JsonField<String>) = apply { body.name(name) }
+
+        /**
+         * NestedVirtualization, when true, lets the sandbox run virtual machines of its own, for
+         * example with KVM. It requires an organization with nested virtualization enabled; a
+         * create that asks for it without that is rejected. When omitted, the sandbox takes its
+         * snapshot's setting, which defaults to false.
+         */
+        fun nestedVirtualization(nestedVirtualization: Boolean) = apply {
+            body.nestedVirtualization(nestedVirtualization)
+        }
+
+        /**
+         * Sets [Builder.nestedVirtualization] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.nestedVirtualization] with a well-typed [Boolean] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun nestedVirtualization(nestedVirtualization: JsonField<Boolean>) = apply {
+            body.nestedVirtualization(nestedVirtualization)
+        }
 
         /**
          * Persistent keeps the sandbox's filesystem across stops (the default, true). Set it to
@@ -889,6 +929,7 @@ private constructor(
         private val memBytes: JsonField<Long>,
         private val mountConfig: JsonField<SandboxMountConfig>,
         private val name: JsonField<String>,
+        private val nestedVirtualization: JsonField<Boolean>,
         private val persistent: JsonField<Boolean>,
         private val preserveMemoryOnStop: JsonField<Boolean>,
         private val proxyConfig: JsonField<ProxyConfig>,
@@ -929,6 +970,9 @@ private constructor(
             @ExcludeMissing
             mountConfig: JsonField<SandboxMountConfig> = JsonMissing.of(),
             @JsonProperty("name") @ExcludeMissing name: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("nested_virtualization")
+            @ExcludeMissing
+            nestedVirtualization: JsonField<Boolean> = JsonMissing.of(),
             @JsonProperty("persistent")
             @ExcludeMissing
             persistent: JsonField<Boolean> = JsonMissing.of(),
@@ -971,6 +1015,7 @@ private constructor(
             memBytes,
             mountConfig,
             name,
+            nestedVirtualization,
             persistent,
             preserveMemoryOnStop,
             proxyConfig,
@@ -1065,6 +1110,18 @@ private constructor(
          *   the server responded with an unexpected value).
          */
         fun name(): Optional<String> = name.getOptional("name")
+
+        /**
+         * NestedVirtualization, when true, lets the sandbox run virtual machines of its own, for
+         * example with KVM. It requires an organization with nested virtualization enabled; a
+         * create that asks for it without that is rejected. When omitted, the sandbox takes its
+         * snapshot's setting, which defaults to false.
+         *
+         * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
+         *   the server responded with an unexpected value).
+         */
+        fun nestedVirtualization(): Optional<Boolean> =
+            nestedVirtualization.getOptional("nested_virtualization")
 
         /**
          * Persistent keeps the sandbox's filesystem across stops (the default, true). Set it to
@@ -1256,6 +1313,16 @@ private constructor(
         @JsonProperty("name") @ExcludeMissing fun _name(): JsonField<String> = name
 
         /**
+         * Returns the raw JSON value of [nestedVirtualization].
+         *
+         * Unlike [nestedVirtualization], this method doesn't throw if the JSON field has an
+         * unexpected type.
+         */
+        @JsonProperty("nested_virtualization")
+        @ExcludeMissing
+        fun _nestedVirtualization(): JsonField<Boolean> = nestedVirtualization
+
+        /**
          * Returns the raw JSON value of [persistent].
          *
          * Unlike [persistent], this method doesn't throw if the JSON field has an unexpected type.
@@ -1382,6 +1449,7 @@ private constructor(
             private var memBytes: JsonField<Long> = JsonMissing.of()
             private var mountConfig: JsonField<SandboxMountConfig> = JsonMissing.of()
             private var name: JsonField<String> = JsonMissing.of()
+            private var nestedVirtualization: JsonField<Boolean> = JsonMissing.of()
             private var persistent: JsonField<Boolean> = JsonMissing.of()
             private var preserveMemoryOnStop: JsonField<Boolean> = JsonMissing.of()
             private var proxyConfig: JsonField<ProxyConfig> = JsonMissing.of()
@@ -1407,6 +1475,7 @@ private constructor(
                 memBytes = body.memBytes
                 mountConfig = body.mountConfig
                 name = body.name
+                nestedVirtualization = body.nestedVirtualization
                 persistent = body.persistent
                 preserveMemoryOnStop = body.preserveMemoryOnStop
                 proxyConfig = body.proxyConfig
@@ -1570,6 +1639,26 @@ private constructor(
              * value.
              */
             fun name(name: JsonField<String>) = apply { this.name = name }
+
+            /**
+             * NestedVirtualization, when true, lets the sandbox run virtual machines of its own,
+             * for example with KVM. It requires an organization with nested virtualization enabled;
+             * a create that asks for it without that is rejected. When omitted, the sandbox takes
+             * its snapshot's setting, which defaults to false.
+             */
+            fun nestedVirtualization(nestedVirtualization: Boolean) =
+                nestedVirtualization(JsonField.of(nestedVirtualization))
+
+            /**
+             * Sets [Builder.nestedVirtualization] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.nestedVirtualization] with a well-typed [Boolean]
+             * value instead. This method is primarily for setting the field to an undocumented or
+             * not yet supported value.
+             */
+            fun nestedVirtualization(nestedVirtualization: JsonField<Boolean>) = apply {
+                this.nestedVirtualization = nestedVirtualization
+            }
 
             /**
              * Persistent keeps the sandbox's filesystem across stops (the default, true). Set it to
@@ -1808,6 +1897,7 @@ private constructor(
                     memBytes,
                     mountConfig,
                     name,
+                    nestedVirtualization,
                     persistent,
                     preserveMemoryOnStop,
                     proxyConfig,
@@ -1849,6 +1939,7 @@ private constructor(
             memBytes()
             mountConfig().ifPresent { it.validate() }
             name()
+            nestedVirtualization()
             persistent()
             preserveMemoryOnStop()
             proxyConfig().ifPresent { it.validate() }
@@ -1889,6 +1980,7 @@ private constructor(
                 (if (memBytes.asKnown().isPresent) 1 else 0) +
                 (mountConfig.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (name.asKnown().isPresent) 1 else 0) +
+                (if (nestedVirtualization.asKnown().isPresent) 1 else 0) +
                 (if (persistent.asKnown().isPresent) 1 else 0) +
                 (if (preserveMemoryOnStop.asKnown().isPresent) 1 else 0) +
                 (proxyConfig.asKnown().getOrNull()?.validity() ?: 0) +
@@ -1917,6 +2009,7 @@ private constructor(
                 memBytes == other.memBytes &&
                 mountConfig == other.mountConfig &&
                 name == other.name &&
+                nestedVirtualization == other.nestedVirtualization &&
                 persistent == other.persistent &&
                 preserveMemoryOnStop == other.preserveMemoryOnStop &&
                 proxyConfig == other.proxyConfig &&
@@ -1943,6 +2036,7 @@ private constructor(
                 memBytes,
                 mountConfig,
                 name,
+                nestedVirtualization,
                 persistent,
                 preserveMemoryOnStop,
                 proxyConfig,
@@ -1961,7 +2055,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{accessDelegation=$accessDelegation, cpuMillicores=$cpuMillicores, deleteAfterStopSeconds=$deleteAfterStopSeconds, envVars=$envVars, fsCapacityBytes=$fsCapacityBytes, idleTtlSeconds=$idleTtlSeconds, labels=$labels, memBytes=$memBytes, mountConfig=$mountConfig, name=$name, persistent=$persistent, preserveMemoryOnStop=$preserveMemoryOnStop, proxyConfig=$proxyConfig, restoreMemory=$restoreMemory, runConfig=$runConfig, snapshot=$snapshot, snapshotId=$snapshotId, snapshotName=$snapshotName, tagValueIds=$tagValueIds, vcpus=$vcpus, volumes=$volumes, additionalProperties=$additionalProperties}"
+            "Body{accessDelegation=$accessDelegation, cpuMillicores=$cpuMillicores, deleteAfterStopSeconds=$deleteAfterStopSeconds, envVars=$envVars, fsCapacityBytes=$fsCapacityBytes, idleTtlSeconds=$idleTtlSeconds, labels=$labels, memBytes=$memBytes, mountConfig=$mountConfig, name=$name, nestedVirtualization=$nestedVirtualization, persistent=$persistent, preserveMemoryOnStop=$preserveMemoryOnStop, proxyConfig=$proxyConfig, restoreMemory=$restoreMemory, runConfig=$runConfig, snapshot=$snapshot, snapshotId=$snapshotId, snapshotName=$snapshotName, tagValueIds=$tagValueIds, vcpus=$vcpus, volumes=$volumes, additionalProperties=$additionalProperties}"
     }
 
     /**

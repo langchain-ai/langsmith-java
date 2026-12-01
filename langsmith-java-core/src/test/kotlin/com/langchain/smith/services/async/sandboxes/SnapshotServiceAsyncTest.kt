@@ -32,6 +32,7 @@ internal class SnapshotServiceAsyncTest {
                             .putAdditionalProperty("foo", JsonValue.from("string"))
                             .build()
                     )
+                    .nestedVirtualization(true)
                     .registryId("registry_id")
                     .runConfig(
                         SnapshotCreateParams.RunConfig.builder()

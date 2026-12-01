@@ -171,6 +171,7 @@ internal class BoxServiceTest {
                             .build()
                     )
                     .name("name")
+                    .nestedVirtualization(true)
                     .persistent(true)
                     .preserveMemoryOnStop(true)
                     .proxyConfig(

@@ -158,6 +158,7 @@ internal class SnapshotListResponseTest {
                                 .build()
                         )
                         .name("name")
+                        .nestedVirtualization(true)
                         .proxyConfig(
                             ProxyConfig.builder()
                                 .accessControl(
@@ -442,6 +443,7 @@ internal class SnapshotListResponseTest {
                                 .build()
                         )
                         .name("name")
+                        .nestedVirtualization(true)
                         .proxyConfig(
                             ProxyConfig.builder()
                                 .accessControl(
@@ -723,6 +725,7 @@ internal class SnapshotListResponseTest {
                             .build()
                     )
                     .name("name")
+                    .nestedVirtualization(true)
                     .proxyConfig(
                         ProxyConfig.builder()
                             .accessControl(
@@ -994,6 +997,7 @@ internal class SnapshotListResponseTest {
                             .build()
                     )
                     .name("name")
+                    .nestedVirtualization(true)
                     .proxyConfig(
                         ProxyConfig.builder()
                             .accessControl(
@@ -1273,6 +1277,7 @@ internal class SnapshotListResponseTest {
                                 .build()
                         )
                         .name("name")
+                        .nestedVirtualization(true)
                         .proxyConfig(
                             ProxyConfig.builder()
                                 .accessControl(
@@ -1557,6 +1562,7 @@ internal class SnapshotListResponseTest {
                                 .build()
                         )
                         .name("name")
+                        .nestedVirtualization(true)
                         .proxyConfig(
                             ProxyConfig.builder()
                                 .accessControl(

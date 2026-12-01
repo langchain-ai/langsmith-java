@@ -140,6 +140,7 @@ internal class SnapshotResponseTest {
                         .build()
                 )
                 .name("name")
+                .nestedVirtualization(true)
                 .proxyConfig(
                     ProxyConfig.builder()
                         .accessControl(
@@ -383,6 +384,7 @@ internal class SnapshotResponseTest {
                     .build()
             )
         assertThat(snapshotResponse.name()).contains("name")
+        assertThat(snapshotResponse.nestedVirtualization()).contains(true)
         assertThat(snapshotResponse.proxyConfig())
             .contains(
                 ProxyConfig.builder()
@@ -633,6 +635,7 @@ internal class SnapshotResponseTest {
                         .build()
                 )
                 .name("name")
+                .nestedVirtualization(true)
                 .proxyConfig(
                     ProxyConfig.builder()
                         .accessControl(

@@ -163,6 +163,7 @@ internal class SandboxListResponseTest {
                                 .build()
                         )
                         .name("name")
+                        .nestedVirtualization(true)
                         .persistent(true)
                         .preserveMemoryOnStop(true)
                         .proxyConfig(
@@ -464,6 +465,7 @@ internal class SandboxListResponseTest {
                                 .build()
                         )
                         .name("name")
+                        .nestedVirtualization(true)
                         .persistent(true)
                         .preserveMemoryOnStop(true)
                         .proxyConfig(
@@ -762,6 +764,7 @@ internal class SandboxListResponseTest {
                             .build()
                     )
                     .name("name")
+                    .nestedVirtualization(true)
                     .persistent(true)
                     .preserveMemoryOnStop(true)
                     .proxyConfig(
@@ -1050,6 +1053,7 @@ internal class SandboxListResponseTest {
                             .build()
                     )
                     .name("name")
+                    .nestedVirtualization(true)
                     .persistent(true)
                     .preserveMemoryOnStop(true)
                     .proxyConfig(
@@ -1346,6 +1350,7 @@ internal class SandboxListResponseTest {
                                 .build()
                         )
                         .name("name")
+                        .nestedVirtualization(true)
                         .persistent(true)
                         .preserveMemoryOnStop(true)
                         .proxyConfig(
@@ -1647,6 +1652,7 @@ internal class SandboxListResponseTest {
                                 .build()
                         )
                         .name("name")
+                        .nestedVirtualization(true)
                         .persistent(true)
                         .preserveMemoryOnStop(true)
                         .proxyConfig(

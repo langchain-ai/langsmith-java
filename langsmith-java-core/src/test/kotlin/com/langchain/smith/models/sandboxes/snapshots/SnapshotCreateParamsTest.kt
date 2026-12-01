@@ -20,6 +20,7 @@ internal class SnapshotCreateParamsTest {
                     .putAdditionalProperty("foo", JsonValue.from("string"))
                     .build()
             )
+            .nestedVirtualization(true)
             .registryId("registry_id")
             .runConfig(
                 SnapshotCreateParams.RunConfig.builder()
@@ -49,6 +50,7 @@ internal class SnapshotCreateParamsTest {
                         .putAdditionalProperty("foo", JsonValue.from("string"))
                         .build()
                 )
+                .nestedVirtualization(true)
                 .registryId("registry_id")
                 .runConfig(
                     SnapshotCreateParams.RunConfig.builder()
@@ -76,6 +78,7 @@ internal class SnapshotCreateParamsTest {
                     .putAdditionalProperty("foo", JsonValue.from("string"))
                     .build()
             )
+        assertThat(body.nestedVirtualization()).contains(true)
         assertThat(body.registryId()).contains("registry_id")
         assertThat(body.runConfig())
             .contains(

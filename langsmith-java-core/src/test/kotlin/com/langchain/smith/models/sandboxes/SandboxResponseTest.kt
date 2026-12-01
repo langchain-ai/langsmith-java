@@ -145,6 +145,7 @@ internal class SandboxResponseTest {
                         .build()
                 )
                 .name("name")
+                .nestedVirtualization(true)
                 .persistent(true)
                 .preserveMemoryOnStop(true)
                 .proxyConfig(
@@ -405,6 +406,7 @@ internal class SandboxResponseTest {
                     .build()
             )
         assertThat(sandboxResponse.name()).contains("name")
+        assertThat(sandboxResponse.nestedVirtualization()).contains(true)
         assertThat(sandboxResponse.persistent()).contains(true)
         assertThat(sandboxResponse.preserveMemoryOnStop()).contains(true)
         assertThat(sandboxResponse.proxyConfig())
@@ -673,6 +675,7 @@ internal class SandboxResponseTest {
                         .build()
                 )
                 .name("name")
+                .nestedVirtualization(true)
                 .persistent(true)
                 .preserveMemoryOnStop(true)
                 .proxyConfig(

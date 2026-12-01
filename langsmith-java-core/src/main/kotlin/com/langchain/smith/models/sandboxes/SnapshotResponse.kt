@@ -35,6 +35,7 @@ private constructor(
     private val memorySnapshotSizeBytes: JsonField<Long>,
     private val mountConfig: JsonField<SandboxMountConfig>,
     private val name: JsonField<String>,
+    private val nestedVirtualization: JsonField<Boolean>,
     private val proxyConfig: JsonField<ProxyConfig>,
     private val registryId: JsonField<String>,
     private val runConfig: JsonField<RunConfig>,
@@ -77,6 +78,9 @@ private constructor(
         @ExcludeMissing
         mountConfig: JsonField<SandboxMountConfig> = JsonMissing.of(),
         @JsonProperty("name") @ExcludeMissing name: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("nested_virtualization")
+        @ExcludeMissing
+        nestedVirtualization: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("proxy_config")
         @ExcludeMissing
         proxyConfig: JsonField<ProxyConfig> = JsonMissing.of(),
@@ -109,6 +113,7 @@ private constructor(
         memorySnapshotSizeBytes,
         mountConfig,
         name,
+        nestedVirtualization,
         proxyConfig,
         registryId,
         runConfig,
@@ -212,6 +217,17 @@ private constructor(
      *   server responded with an unexpected value).
      */
     fun name(): Optional<String> = name.getOptional("name")
+
+    /**
+     * NestedVirtualization reports whether sandboxes created from this snapshot ask to run virtual
+     * machines of their own when their create request leaves it unset. A snapshot captured from a
+     * sandbox takes that sandbox's setting.
+     *
+     * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun nestedVirtualization(): Optional<Boolean> =
+        nestedVirtualization.getOptional("nested_virtualization")
 
     /**
      * The proxy_config sandboxes created from this snapshot start with when their create request
@@ -374,6 +390,16 @@ private constructor(
     @JsonProperty("name") @ExcludeMissing fun _name(): JsonField<String> = name
 
     /**
+     * Returns the raw JSON value of [nestedVirtualization].
+     *
+     * Unlike [nestedVirtualization], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    @JsonProperty("nested_virtualization")
+    @ExcludeMissing
+    fun _nestedVirtualization(): JsonField<Boolean> = nestedVirtualization
+
+    /**
      * Returns the raw JSON value of [proxyConfig].
      *
      * Unlike [proxyConfig], this method doesn't throw if the JSON field has an unexpected type.
@@ -469,6 +495,7 @@ private constructor(
         private var memorySnapshotSizeBytes: JsonField<Long> = JsonMissing.of()
         private var mountConfig: JsonField<SandboxMountConfig> = JsonMissing.of()
         private var name: JsonField<String> = JsonMissing.of()
+        private var nestedVirtualization: JsonField<Boolean> = JsonMissing.of()
         private var proxyConfig: JsonField<ProxyConfig> = JsonMissing.of()
         private var registryId: JsonField<String> = JsonMissing.of()
         private var runConfig: JsonField<RunConfig> = JsonMissing.of()
@@ -494,6 +521,7 @@ private constructor(
             memorySnapshotSizeBytes = snapshotResponse.memorySnapshotSizeBytes
             mountConfig = snapshotResponse.mountConfig
             name = snapshotResponse.name
+            nestedVirtualization = snapshotResponse.nestedVirtualization
             proxyConfig = snapshotResponse.proxyConfig
             registryId = snapshotResponse.registryId
             runConfig = snapshotResponse.runConfig
@@ -685,6 +713,25 @@ private constructor(
         fun name(name: JsonField<String>) = apply { this.name = name }
 
         /**
+         * NestedVirtualization reports whether sandboxes created from this snapshot ask to run
+         * virtual machines of their own when their create request leaves it unset. A snapshot
+         * captured from a sandbox takes that sandbox's setting.
+         */
+        fun nestedVirtualization(nestedVirtualization: Boolean) =
+            nestedVirtualization(JsonField.of(nestedVirtualization))
+
+        /**
+         * Sets [Builder.nestedVirtualization] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.nestedVirtualization] with a well-typed [Boolean] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun nestedVirtualization(nestedVirtualization: JsonField<Boolean>) = apply {
+            this.nestedVirtualization = nestedVirtualization
+        }
+
+        /**
          * The proxy_config sandboxes created from this snapshot start with when their create
          * request has none, with secret values redacted. Present only on snapshots captured with
          * include "proxy_config" or "all".
@@ -841,6 +888,7 @@ private constructor(
                 memorySnapshotSizeBytes,
                 mountConfig,
                 name,
+                nestedVirtualization,
                 proxyConfig,
                 registryId,
                 runConfig,
@@ -881,6 +929,7 @@ private constructor(
         memorySnapshotSizeBytes()
         mountConfig().ifPresent { it.validate() }
         name()
+        nestedVirtualization()
         proxyConfig().ifPresent { it.validate() }
         registryId()
         runConfig().ifPresent { it.validate() }
@@ -920,6 +969,7 @@ private constructor(
             (if (memorySnapshotSizeBytes.asKnown().isPresent) 1 else 0) +
             (mountConfig.asKnown().getOrNull()?.validity() ?: 0) +
             (if (name.asKnown().isPresent) 1 else 0) +
+            (if (nestedVirtualization.asKnown().isPresent) 1 else 0) +
             (proxyConfig.asKnown().getOrNull()?.validity() ?: 0) +
             (if (registryId.asKnown().isPresent) 1 else 0) +
             (runConfig.asKnown().getOrNull()?.validity() ?: 0) +
@@ -1548,6 +1598,7 @@ private constructor(
             memorySnapshotSizeBytes == other.memorySnapshotSizeBytes &&
             mountConfig == other.mountConfig &&
             name == other.name &&
+            nestedVirtualization == other.nestedVirtualization &&
             proxyConfig == other.proxyConfig &&
             registryId == other.registryId &&
             runConfig == other.runConfig &&
@@ -1574,6 +1625,7 @@ private constructor(
             memorySnapshotSizeBytes,
             mountConfig,
             name,
+            nestedVirtualization,
             proxyConfig,
             registryId,
             runConfig,
@@ -1589,5 +1641,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "SnapshotResponse{id=$id, createdAt=$createdAt, createdBy=$createdBy, description=$description, dockerImage=$dockerImage, fsCapacityBytes=$fsCapacityBytes, fsUsedBytes=$fsUsedBytes, imageDigest=$imageDigest, included=$included, labels=$labels, memorySnapshotSizeBytes=$memorySnapshotSizeBytes, mountConfig=$mountConfig, name=$name, proxyConfig=$proxyConfig, registryId=$registryId, runConfig=$runConfig, sourceSandboxId=$sourceSandboxId, status=$status, statusMessage=$statusMessage, tags=$tags, updatedAt=$updatedAt, additionalProperties=$additionalProperties}"
+        "SnapshotResponse{id=$id, createdAt=$createdAt, createdBy=$createdBy, description=$description, dockerImage=$dockerImage, fsCapacityBytes=$fsCapacityBytes, fsUsedBytes=$fsUsedBytes, imageDigest=$imageDigest, included=$included, labels=$labels, memorySnapshotSizeBytes=$memorySnapshotSizeBytes, mountConfig=$mountConfig, name=$name, nestedVirtualization=$nestedVirtualization, proxyConfig=$proxyConfig, registryId=$registryId, runConfig=$runConfig, sourceSandboxId=$sourceSandboxId, status=$status, statusMessage=$statusMessage, tags=$tags, updatedAt=$updatedAt, additionalProperties=$additionalProperties}"
 }

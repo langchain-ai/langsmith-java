@@ -138,6 +138,7 @@ internal class BoxCreateParamsTest {
                     .build()
             )
             .name("name")
+            .nestedVirtualization(true)
             .persistent(true)
             .preserveMemoryOnStop(true)
             .proxyConfig(
@@ -401,6 +402,7 @@ internal class BoxCreateParamsTest {
                         .build()
                 )
                 .name("name")
+                .nestedVirtualization(true)
                 .persistent(true)
                 .preserveMemoryOnStop(true)
                 .proxyConfig(
@@ -662,6 +664,7 @@ internal class BoxCreateParamsTest {
                     .build()
             )
         assertThat(body.name()).contains("name")
+        assertThat(body.nestedVirtualization()).contains(true)
         assertThat(body.persistent()).contains(true)
         assertThat(body.preserveMemoryOnStop()).contains(true)
         assertThat(body.proxyConfig())

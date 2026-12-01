@@ -69,6 +69,15 @@ private constructor(
     fun labels(): Optional<Labels> = body.labels()
 
     /**
+     * NestedVirtualization, when true, makes sandboxes created from this snapshot ask to run
+     * virtual machines of their own, unless their create request says otherwise. Default false.
+     *
+     * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun nestedVirtualization(): Optional<Boolean> = body.nestedVirtualization()
+
+    /**
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
@@ -127,6 +136,14 @@ private constructor(
      * Unlike [labels], this method doesn't throw if the JSON field has an unexpected type.
      */
     fun _labels(): JsonField<Labels> = body._labels()
+
+    /**
+     * Returns the raw JSON value of [nestedVirtualization].
+     *
+     * Unlike [nestedVirtualization], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    fun _nestedVirtualization(): JsonField<Boolean> = body._nestedVirtualization()
 
     /**
      * Returns the raw JSON value of [registryId].
@@ -264,6 +281,25 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun labels(labels: JsonField<Labels>) = apply { body.labels(labels) }
+
+        /**
+         * NestedVirtualization, when true, makes sandboxes created from this snapshot ask to run
+         * virtual machines of their own, unless their create request says otherwise. Default false.
+         */
+        fun nestedVirtualization(nestedVirtualization: Boolean) = apply {
+            body.nestedVirtualization(nestedVirtualization)
+        }
+
+        /**
+         * Sets [Builder.nestedVirtualization] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.nestedVirtualization] with a well-typed [Boolean] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun nestedVirtualization(nestedVirtualization: JsonField<Boolean>) = apply {
+            body.nestedVirtualization(nestedVirtualization)
+        }
 
         fun registryId(registryId: String) = apply { body.registryId(registryId) }
 
@@ -457,6 +493,7 @@ private constructor(
         private val name: JsonField<String>,
         private val description: JsonField<String>,
         private val labels: JsonField<Labels>,
+        private val nestedVirtualization: JsonField<Boolean>,
         private val registryId: JsonField<String>,
         private val runConfig: JsonField<RunConfig>,
         private val tag: JsonField<String>,
@@ -476,6 +513,9 @@ private constructor(
             @ExcludeMissing
             description: JsonField<String> = JsonMissing.of(),
             @JsonProperty("labels") @ExcludeMissing labels: JsonField<Labels> = JsonMissing.of(),
+            @JsonProperty("nested_virtualization")
+            @ExcludeMissing
+            nestedVirtualization: JsonField<Boolean> = JsonMissing.of(),
             @JsonProperty("registry_id")
             @ExcludeMissing
             registryId: JsonField<String> = JsonMissing.of(),
@@ -489,6 +529,7 @@ private constructor(
             name,
             description,
             labels,
+            nestedVirtualization,
             registryId,
             runConfig,
             tag,
@@ -530,6 +571,16 @@ private constructor(
          *   the server responded with an unexpected value).
          */
         fun labels(): Optional<Labels> = labels.getOptional("labels")
+
+        /**
+         * NestedVirtualization, when true, makes sandboxes created from this snapshot ask to run
+         * virtual machines of their own, unless their create request says otherwise. Default false.
+         *
+         * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
+         *   the server responded with an unexpected value).
+         */
+        fun nestedVirtualization(): Optional<Boolean> =
+            nestedVirtualization.getOptional("nested_virtualization")
 
         /**
          * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
@@ -599,6 +650,16 @@ private constructor(
         @JsonProperty("labels") @ExcludeMissing fun _labels(): JsonField<Labels> = labels
 
         /**
+         * Returns the raw JSON value of [nestedVirtualization].
+         *
+         * Unlike [nestedVirtualization], this method doesn't throw if the JSON field has an
+         * unexpected type.
+         */
+        @JsonProperty("nested_virtualization")
+        @ExcludeMissing
+        fun _nestedVirtualization(): JsonField<Boolean> = nestedVirtualization
+
+        /**
          * Returns the raw JSON value of [registryId].
          *
          * Unlike [registryId], this method doesn't throw if the JSON field has an unexpected type.
@@ -658,6 +719,7 @@ private constructor(
             private var name: JsonField<String>? = null
             private var description: JsonField<String> = JsonMissing.of()
             private var labels: JsonField<Labels> = JsonMissing.of()
+            private var nestedVirtualization: JsonField<Boolean> = JsonMissing.of()
             private var registryId: JsonField<String> = JsonMissing.of()
             private var runConfig: JsonField<RunConfig> = JsonMissing.of()
             private var tag: JsonField<String> = JsonMissing.of()
@@ -670,6 +732,7 @@ private constructor(
                 name = body.name
                 description = body.description
                 labels = body.labels
+                nestedVirtualization = body.nestedVirtualization
                 registryId = body.registryId
                 runConfig = body.runConfig
                 tag = body.tag
@@ -745,6 +808,25 @@ private constructor(
              * supported value.
              */
             fun labels(labels: JsonField<Labels>) = apply { this.labels = labels }
+
+            /**
+             * NestedVirtualization, when true, makes sandboxes created from this snapshot ask to
+             * run virtual machines of their own, unless their create request says otherwise.
+             * Default false.
+             */
+            fun nestedVirtualization(nestedVirtualization: Boolean) =
+                nestedVirtualization(JsonField.of(nestedVirtualization))
+
+            /**
+             * Sets [Builder.nestedVirtualization] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.nestedVirtualization] with a well-typed [Boolean]
+             * value instead. This method is primarily for setting the field to an undocumented or
+             * not yet supported value.
+             */
+            fun nestedVirtualization(nestedVirtualization: JsonField<Boolean>) = apply {
+                this.nestedVirtualization = nestedVirtualization
+            }
 
             fun registryId(registryId: String) = registryId(JsonField.of(registryId))
 
@@ -826,6 +908,7 @@ private constructor(
                     checkRequired("name", name),
                     description,
                     labels,
+                    nestedVirtualization,
                     registryId,
                     runConfig,
                     tag,
@@ -854,6 +937,7 @@ private constructor(
             name()
             description()
             labels().ifPresent { it.validate() }
+            nestedVirtualization()
             registryId()
             runConfig().ifPresent { it.validate() }
             tag()
@@ -881,6 +965,7 @@ private constructor(
                 (if (name.asKnown().isPresent) 1 else 0) +
                 (if (description.asKnown().isPresent) 1 else 0) +
                 (labels.asKnown().getOrNull()?.validity() ?: 0) +
+                (if (nestedVirtualization.asKnown().isPresent) 1 else 0) +
                 (if (registryId.asKnown().isPresent) 1 else 0) +
                 (runConfig.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (tag.asKnown().isPresent) 1 else 0)
@@ -896,6 +981,7 @@ private constructor(
                 name == other.name &&
                 description == other.description &&
                 labels == other.labels &&
+                nestedVirtualization == other.nestedVirtualization &&
                 registryId == other.registryId &&
                 runConfig == other.runConfig &&
                 tag == other.tag &&
@@ -909,6 +995,7 @@ private constructor(
                 name,
                 description,
                 labels,
+                nestedVirtualization,
                 registryId,
                 runConfig,
                 tag,
@@ -919,7 +1006,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{dockerImage=$dockerImage, fsCapacityBytes=$fsCapacityBytes, name=$name, description=$description, labels=$labels, registryId=$registryId, runConfig=$runConfig, tag=$tag, additionalProperties=$additionalProperties}"
+            "Body{dockerImage=$dockerImage, fsCapacityBytes=$fsCapacityBytes, name=$name, description=$description, labels=$labels, nestedVirtualization=$nestedVirtualization, registryId=$registryId, runConfig=$runConfig, tag=$tag, additionalProperties=$additionalProperties}"
     }
 
     /**
