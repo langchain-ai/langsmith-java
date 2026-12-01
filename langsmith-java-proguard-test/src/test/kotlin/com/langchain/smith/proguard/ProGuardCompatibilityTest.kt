@@ -70,6 +70,7 @@ internal class ProGuardCompatibilityTest {
         assertThat(client.public_()).isNotNull()
         assertThat(client.annotationQueues()).isNotNull()
         assertThat(client.promptWebhooks()).isNotNull()
+        assertThat(client.dataPlanes()).isNotNull()
         assertThat(client.info()).isNotNull()
         assertThat(client.workspaces()).isNotNull()
         assertThat(client.workspaceSecrets()).isNotNull()

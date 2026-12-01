@@ -8,6 +8,7 @@ import com.langchain.smith.services.blocking.AiSearchService
 import com.langchain.smith.services.blocking.AnnotationQueueService
 import com.langchain.smith.services.blocking.ChartService
 import com.langchain.smith.services.blocking.CommitService
+import com.langchain.smith.services.blocking.DataPlaneService
 import com.langchain.smith.services.blocking.DatasetService
 import com.langchain.smith.services.blocking.EvaluatorService
 import com.langchain.smith.services.blocking.ExampleService
@@ -104,6 +105,8 @@ interface LangsmithClient {
 
     fun promptWebhooks(): PromptWebhookService
 
+    fun dataPlanes(): DataPlaneService
+
     fun info(): InfoService
 
     fun workspaces(): WorkspaceService
@@ -180,6 +183,8 @@ interface LangsmithClient {
         fun annotationQueues(): AnnotationQueueService.WithRawResponse
 
         fun promptWebhooks(): PromptWebhookService.WithRawResponse
+
+        fun dataPlanes(): DataPlaneService.WithRawResponse
 
         fun info(): InfoService.WithRawResponse
 

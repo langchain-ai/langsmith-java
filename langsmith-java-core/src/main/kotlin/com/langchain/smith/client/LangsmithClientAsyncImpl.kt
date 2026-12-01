@@ -14,6 +14,8 @@ import com.langchain.smith.services.async.ChartServiceAsync
 import com.langchain.smith.services.async.ChartServiceAsyncImpl
 import com.langchain.smith.services.async.CommitServiceAsync
 import com.langchain.smith.services.async.CommitServiceAsyncImpl
+import com.langchain.smith.services.async.DataPlaneServiceAsync
+import com.langchain.smith.services.async.DataPlaneServiceAsyncImpl
 import com.langchain.smith.services.async.DatasetServiceAsync
 import com.langchain.smith.services.async.DatasetServiceAsyncImpl
 import com.langchain.smith.services.async.EvaluatorServiceAsync
@@ -145,6 +147,10 @@ class LangsmithClientAsyncImpl(private val clientOptions: ClientOptions) : Langs
         PromptWebhookServiceAsyncImpl(clientOptionsWithUserAgent)
     }
 
+    private val dataPlanes: DataPlaneServiceAsync by lazy {
+        DataPlaneServiceAsyncImpl(clientOptionsWithUserAgent)
+    }
+
     private val info: InfoServiceAsync by lazy { InfoServiceAsyncImpl(clientOptionsWithUserAgent) }
 
     private val workspaces: WorkspaceServiceAsync by lazy {
@@ -219,6 +225,8 @@ class LangsmithClientAsyncImpl(private val clientOptions: ClientOptions) : Langs
     override fun annotationQueues(): AnnotationQueueServiceAsync = annotationQueues
 
     override fun promptWebhooks(): PromptWebhookServiceAsync = promptWebhooks
+
+    override fun dataPlanes(): DataPlaneServiceAsync = dataPlanes
 
     override fun info(): InfoServiceAsync = info
 
@@ -324,6 +332,10 @@ class LangsmithClientAsyncImpl(private val clientOptions: ClientOptions) : Langs
             PromptWebhookServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val dataPlanes: DataPlaneServiceAsync.WithRawResponse by lazy {
+            DataPlaneServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
         private val info: InfoServiceAsync.WithRawResponse by lazy {
             InfoServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
@@ -405,6 +417,8 @@ class LangsmithClientAsyncImpl(private val clientOptions: ClientOptions) : Langs
             annotationQueues
 
         override fun promptWebhooks(): PromptWebhookServiceAsync.WithRawResponse = promptWebhooks
+
+        override fun dataPlanes(): DataPlaneServiceAsync.WithRawResponse = dataPlanes
 
         override fun info(): InfoServiceAsync.WithRawResponse = info
 

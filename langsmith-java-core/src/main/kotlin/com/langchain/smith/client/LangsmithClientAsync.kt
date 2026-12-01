@@ -8,6 +8,7 @@ import com.langchain.smith.services.async.AiSearchServiceAsync
 import com.langchain.smith.services.async.AnnotationQueueServiceAsync
 import com.langchain.smith.services.async.ChartServiceAsync
 import com.langchain.smith.services.async.CommitServiceAsync
+import com.langchain.smith.services.async.DataPlaneServiceAsync
 import com.langchain.smith.services.async.DatasetServiceAsync
 import com.langchain.smith.services.async.EvaluatorServiceAsync
 import com.langchain.smith.services.async.ExampleServiceAsync
@@ -104,6 +105,8 @@ interface LangsmithClientAsync {
 
     fun promptWebhooks(): PromptWebhookServiceAsync
 
+    fun dataPlanes(): DataPlaneServiceAsync
+
     fun info(): InfoServiceAsync
 
     fun workspaces(): WorkspaceServiceAsync
@@ -184,6 +187,8 @@ interface LangsmithClientAsync {
         fun annotationQueues(): AnnotationQueueServiceAsync.WithRawResponse
 
         fun promptWebhooks(): PromptWebhookServiceAsync.WithRawResponse
+
+        fun dataPlanes(): DataPlaneServiceAsync.WithRawResponse
 
         fun info(): InfoServiceAsync.WithRawResponse
 
