@@ -23,6 +23,7 @@ private constructor(
     private val correctionsDatasetId: JsonField<String>,
     private val evaluatorId: JsonField<String>,
     private val numFewShotExamples: JsonField<Long>,
+    private val playgroundSettingsId: JsonField<String>,
     private val promptId: JsonField<String>,
     private val promptRepoHandle: JsonField<String>,
     private val useCorrectionsDataset: JsonField<Boolean>,
@@ -47,6 +48,9 @@ private constructor(
         @JsonProperty("num_few_shot_examples")
         @ExcludeMissing
         numFewShotExamples: JsonField<Long> = JsonMissing.of(),
+        @JsonProperty("playground_settings_id")
+        @ExcludeMissing
+        playgroundSettingsId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("prompt_id") @ExcludeMissing promptId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("prompt_repo_handle")
         @ExcludeMissing
@@ -63,6 +67,7 @@ private constructor(
         correctionsDatasetId,
         evaluatorId,
         numFewShotExamples,
+        playgroundSettingsId,
         promptId,
         promptRepoHandle,
         useCorrectionsDataset,
@@ -101,6 +106,15 @@ private constructor(
      */
     fun numFewShotExamples(): Optional<Long> =
         numFewShotExamples.getOptional("num_few_shot_examples")
+
+    /**
+     * Model Configuration ID
+     *
+     * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun playgroundSettingsId(): Optional<String> =
+        playgroundSettingsId.getOptional("playground_settings_id")
 
     /**
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -185,6 +199,16 @@ private constructor(
     fun _numFewShotExamples(): JsonField<Long> = numFewShotExamples
 
     /**
+     * Returns the raw JSON value of [playgroundSettingsId].
+     *
+     * Unlike [playgroundSettingsId], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    @JsonProperty("playground_settings_id")
+    @ExcludeMissing
+    fun _playgroundSettingsId(): JsonField<String> = playgroundSettingsId
+
+    /**
      * Returns the raw JSON value of [promptId].
      *
      * Unlike [promptId], this method doesn't throw if the JSON field has an unexpected type.
@@ -237,6 +261,7 @@ private constructor(
         private var correctionsDatasetId: JsonField<String> = JsonMissing.of()
         private var evaluatorId: JsonField<String> = JsonMissing.of()
         private var numFewShotExamples: JsonField<Long> = JsonMissing.of()
+        private var playgroundSettingsId: JsonField<String> = JsonMissing.of()
         private var promptId: JsonField<String> = JsonMissing.of()
         private var promptRepoHandle: JsonField<String> = JsonMissing.of()
         private var useCorrectionsDataset: JsonField<Boolean> = JsonMissing.of()
@@ -250,6 +275,7 @@ private constructor(
             correctionsDatasetId = onlineLlmEvaluator.correctionsDatasetId
             evaluatorId = onlineLlmEvaluator.evaluatorId
             numFewShotExamples = onlineLlmEvaluator.numFewShotExamples
+            playgroundSettingsId = onlineLlmEvaluator.playgroundSettingsId
             promptId = onlineLlmEvaluator.promptId
             promptRepoHandle = onlineLlmEvaluator.promptRepoHandle
             useCorrectionsDataset = onlineLlmEvaluator.useCorrectionsDataset
@@ -322,6 +348,21 @@ private constructor(
          */
         fun numFewShotExamples(numFewShotExamples: JsonField<Long>) = apply {
             this.numFewShotExamples = numFewShotExamples
+        }
+
+        /** Model Configuration ID */
+        fun playgroundSettingsId(playgroundSettingsId: String) =
+            playgroundSettingsId(JsonField.of(playgroundSettingsId))
+
+        /**
+         * Sets [Builder.playgroundSettingsId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.playgroundSettingsId] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun playgroundSettingsId(playgroundSettingsId: JsonField<String>) = apply {
+            this.playgroundSettingsId = playgroundSettingsId
         }
 
         fun promptId(promptId: String) = promptId(JsonField.of(promptId))
@@ -402,6 +443,7 @@ private constructor(
                 correctionsDatasetId,
                 evaluatorId,
                 numFewShotExamples,
+                playgroundSettingsId,
                 promptId,
                 promptRepoHandle,
                 useCorrectionsDataset,
@@ -430,6 +472,7 @@ private constructor(
         correctionsDatasetId()
         evaluatorId()
         numFewShotExamples()
+        playgroundSettingsId()
         promptId()
         promptRepoHandle()
         useCorrectionsDataset()
@@ -456,6 +499,7 @@ private constructor(
             (if (correctionsDatasetId.asKnown().isPresent) 1 else 0) +
             (if (evaluatorId.asKnown().isPresent) 1 else 0) +
             (if (numFewShotExamples.asKnown().isPresent) 1 else 0) +
+            (if (playgroundSettingsId.asKnown().isPresent) 1 else 0) +
             (if (promptId.asKnown().isPresent) 1 else 0) +
             (if (promptRepoHandle.asKnown().isPresent) 1 else 0) +
             (if (useCorrectionsDataset.asKnown().isPresent) 1 else 0)
@@ -471,6 +515,7 @@ private constructor(
             correctionsDatasetId == other.correctionsDatasetId &&
             evaluatorId == other.evaluatorId &&
             numFewShotExamples == other.numFewShotExamples &&
+            playgroundSettingsId == other.playgroundSettingsId &&
             promptId == other.promptId &&
             promptRepoHandle == other.promptRepoHandle &&
             useCorrectionsDataset == other.useCorrectionsDataset &&
@@ -485,6 +530,7 @@ private constructor(
             correctionsDatasetId,
             evaluatorId,
             numFewShotExamples,
+            playgroundSettingsId,
             promptId,
             promptRepoHandle,
             useCorrectionsDataset,
@@ -496,5 +542,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "OnlineLlmEvaluator{annotationQueueId=$annotationQueueId, commitHashOrTag=$commitHashOrTag, correctionsDatasetId=$correctionsDatasetId, evaluatorId=$evaluatorId, numFewShotExamples=$numFewShotExamples, promptId=$promptId, promptRepoHandle=$promptRepoHandle, useCorrectionsDataset=$useCorrectionsDataset, variableMapping=$variableMapping, additionalProperties=$additionalProperties}"
+        "OnlineLlmEvaluator{annotationQueueId=$annotationQueueId, commitHashOrTag=$commitHashOrTag, correctionsDatasetId=$correctionsDatasetId, evaluatorId=$evaluatorId, numFewShotExamples=$numFewShotExamples, playgroundSettingsId=$playgroundSettingsId, promptId=$promptId, promptRepoHandle=$promptRepoHandle, useCorrectionsDataset=$useCorrectionsDataset, variableMapping=$variableMapping, additionalProperties=$additionalProperties}"
 }
