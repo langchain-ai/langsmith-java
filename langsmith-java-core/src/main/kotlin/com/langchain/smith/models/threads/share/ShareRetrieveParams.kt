@@ -12,7 +12,7 @@ import kotlin.jvm.optionals.getOrNull
 
 /**
  * Returns the share token for a thread. The token is omitted when the thread is not shared. Gated
- * on runs:share so the control's state matches the control's permission.
+ * on runs:create-public-link so the control's state matches the control's permission.
  */
 class ShareRetrieveParams
 private constructor(
