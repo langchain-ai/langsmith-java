@@ -14,7 +14,8 @@ import kotlin.jvm.optionals.getOrNull
 
 /**
  * Remove the final for one rubric key. The key's answer goes back to the reviewers' majority, or
- * null when they disagreed. Clearing a key that has no final succeeds.
+ * null when they disagreed. Clearing a key that has no final succeeds. Also deletes the item's
+ * {key}.final feedback.
  */
 class ItemClearFinalParams
 private constructor(

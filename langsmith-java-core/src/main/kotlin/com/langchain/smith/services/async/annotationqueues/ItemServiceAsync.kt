@@ -142,7 +142,8 @@ interface ItemServiceAsync {
 
     /**
      * Remove the final for one rubric key. The key's answer goes back to the reviewers' majority,
-     * or null when they disagreed. Clearing a key that has no final succeeds.
+     * or null when they disagreed. Clearing a key that has no final succeeds. Also deletes the
+     * item's {key}.final feedback.
      */
     fun clearFinal(key: String, params: ItemClearFinalParams): CompletableFuture<Void?> =
         clearFinal(key, params, RequestOptions.none())
@@ -340,7 +341,9 @@ interface ItemServiceAsync {
     /**
      * Set the answer downstream uses for one rubric key when the item's reviewers disagreed. A key
      * that already has a final can be changed even after reviewers come to agree. Multi-select keys
-     * take a list of category labels in values. final_set_by is empty for API key callers.
+     * take a list of category labels in values. final_set_by is empty for API key callers. The
+     * final is also saved as feedback with the key {key}.final, on the item's run or its thread's
+     * latest run.
      */
     fun setFinal(key: String, params: ItemSetFinalParams): CompletableFuture<ItemSetFinalResponse> =
         setFinal(key, params, RequestOptions.none())
