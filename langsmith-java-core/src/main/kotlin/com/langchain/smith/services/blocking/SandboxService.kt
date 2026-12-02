@@ -11,6 +11,8 @@ import com.langchain.smith.models.sandboxes.SandboxListUsageCostsParams
 import com.langchain.smith.models.sandboxes.SandboxRetrieveUsageParams
 import com.langchain.smith.models.sandboxes.SandboxRetrieveUsageResponse
 import com.langchain.smith.services.blocking.sandboxes.BoxService
+import com.langchain.smith.services.blocking.sandboxes.CommandHistoryService
+import com.langchain.smith.services.blocking.sandboxes.NetworkLogService
 import com.langchain.smith.services.blocking.sandboxes.RegistryService
 import com.langchain.smith.services.blocking.sandboxes.SnapshotService
 import com.langchain.smith.services.blocking.sandboxes.VolumeService
@@ -29,6 +31,10 @@ interface SandboxService {
      * The original service is not modified.
      */
     fun withOptions(modifier: Consumer<ClientOptions.Builder>): SandboxService
+
+    fun commandHistory(): CommandHistoryService
+
+    fun networkLogs(): NetworkLogService
 
     fun boxes(): BoxService
 
@@ -83,6 +89,10 @@ interface SandboxService {
          * The original service is not modified.
          */
         fun withOptions(modifier: Consumer<ClientOptions.Builder>): SandboxService.WithRawResponse
+
+        fun commandHistory(): CommandHistoryService.WithRawResponse
+
+        fun networkLogs(): NetworkLogService.WithRawResponse
 
         fun boxes(): BoxService.WithRawResponse
 

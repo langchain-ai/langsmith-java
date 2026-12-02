@@ -21,6 +21,10 @@ import com.langchain.smith.models.sandboxes.SandboxRetrieveUsageParams
 import com.langchain.smith.models.sandboxes.SandboxRetrieveUsageResponse
 import com.langchain.smith.services.blocking.sandboxes.BoxService
 import com.langchain.smith.services.blocking.sandboxes.BoxServiceImpl
+import com.langchain.smith.services.blocking.sandboxes.CommandHistoryService
+import com.langchain.smith.services.blocking.sandboxes.CommandHistoryServiceImpl
+import com.langchain.smith.services.blocking.sandboxes.NetworkLogService
+import com.langchain.smith.services.blocking.sandboxes.NetworkLogServiceImpl
 import com.langchain.smith.services.blocking.sandboxes.RegistryService
 import com.langchain.smith.services.blocking.sandboxes.RegistryServiceImpl
 import com.langchain.smith.services.blocking.sandboxes.SnapshotService
@@ -36,6 +40,12 @@ class SandboxServiceImpl internal constructor(private val clientOptions: ClientO
         WithRawResponseImpl(clientOptions)
     }
 
+    private val commandHistory: CommandHistoryService by lazy {
+        CommandHistoryServiceImpl(clientOptions)
+    }
+
+    private val networkLogs: NetworkLogService by lazy { NetworkLogServiceImpl(clientOptions) }
+
     private val boxes: BoxService by lazy { BoxServiceImpl(clientOptions) }
 
     private val volumes: VolumeService by lazy { VolumeServiceImpl(clientOptions) }
@@ -48,6 +58,10 @@ class SandboxServiceImpl internal constructor(private val clientOptions: ClientO
 
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): SandboxService =
         SandboxServiceImpl(clientOptions.toBuilder().apply(modifier::accept).build())
+
+    override fun commandHistory(): CommandHistoryService = commandHistory
+
+    override fun networkLogs(): NetworkLogService = networkLogs
 
     override fun boxes(): BoxService = boxes
 
@@ -77,6 +91,14 @@ class SandboxServiceImpl internal constructor(private val clientOptions: ClientO
         private val errorHandler: Handler<HttpResponse> =
             errorHandler(errorBodyHandler(clientOptions.jsonMapper))
 
+        private val commandHistory: CommandHistoryService.WithRawResponse by lazy {
+            CommandHistoryServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
+        private val networkLogs: NetworkLogService.WithRawResponse by lazy {
+            NetworkLogServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
         private val boxes: BoxService.WithRawResponse by lazy {
             BoxServiceImpl.WithRawResponseImpl(clientOptions)
         }
@@ -99,6 +121,10 @@ class SandboxServiceImpl internal constructor(private val clientOptions: ClientO
             SandboxServiceImpl.WithRawResponseImpl(
                 clientOptions.toBuilder().apply(modifier::accept).build()
             )
+
+        override fun commandHistory(): CommandHistoryService.WithRawResponse = commandHistory
+
+        override fun networkLogs(): NetworkLogService.WithRawResponse = networkLogs
 
         override fun boxes(): BoxService.WithRawResponse = boxes
 

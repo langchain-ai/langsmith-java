@@ -21,6 +21,10 @@ import com.langchain.smith.models.sandboxes.SandboxRetrieveUsageParams
 import com.langchain.smith.models.sandboxes.SandboxRetrieveUsageResponse
 import com.langchain.smith.services.async.sandboxes.BoxServiceAsync
 import com.langchain.smith.services.async.sandboxes.BoxServiceAsyncImpl
+import com.langchain.smith.services.async.sandboxes.CommandHistoryServiceAsync
+import com.langchain.smith.services.async.sandboxes.CommandHistoryServiceAsyncImpl
+import com.langchain.smith.services.async.sandboxes.NetworkLogServiceAsync
+import com.langchain.smith.services.async.sandboxes.NetworkLogServiceAsyncImpl
 import com.langchain.smith.services.async.sandboxes.RegistryServiceAsync
 import com.langchain.smith.services.async.sandboxes.RegistryServiceAsyncImpl
 import com.langchain.smith.services.async.sandboxes.SnapshotServiceAsync
@@ -37,6 +41,14 @@ class SandboxServiceAsyncImpl internal constructor(private val clientOptions: Cl
         WithRawResponseImpl(clientOptions)
     }
 
+    private val commandHistory: CommandHistoryServiceAsync by lazy {
+        CommandHistoryServiceAsyncImpl(clientOptions)
+    }
+
+    private val networkLogs: NetworkLogServiceAsync by lazy {
+        NetworkLogServiceAsyncImpl(clientOptions)
+    }
+
     private val boxes: BoxServiceAsync by lazy { BoxServiceAsyncImpl(clientOptions) }
 
     private val volumes: VolumeServiceAsync by lazy { VolumeServiceAsyncImpl(clientOptions) }
@@ -49,6 +61,10 @@ class SandboxServiceAsyncImpl internal constructor(private val clientOptions: Cl
 
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): SandboxServiceAsync =
         SandboxServiceAsyncImpl(clientOptions.toBuilder().apply(modifier::accept).build())
+
+    override fun commandHistory(): CommandHistoryServiceAsync = commandHistory
+
+    override fun networkLogs(): NetworkLogServiceAsync = networkLogs
 
     override fun boxes(): BoxServiceAsync = boxes
 
@@ -78,6 +94,14 @@ class SandboxServiceAsyncImpl internal constructor(private val clientOptions: Cl
         private val errorHandler: Handler<HttpResponse> =
             errorHandler(errorBodyHandler(clientOptions.jsonMapper))
 
+        private val commandHistory: CommandHistoryServiceAsync.WithRawResponse by lazy {
+            CommandHistoryServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
+        private val networkLogs: NetworkLogServiceAsync.WithRawResponse by lazy {
+            NetworkLogServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
         private val boxes: BoxServiceAsync.WithRawResponse by lazy {
             BoxServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
@@ -100,6 +124,10 @@ class SandboxServiceAsyncImpl internal constructor(private val clientOptions: Cl
             SandboxServiceAsyncImpl.WithRawResponseImpl(
                 clientOptions.toBuilder().apply(modifier::accept).build()
             )
+
+        override fun commandHistory(): CommandHistoryServiceAsync.WithRawResponse = commandHistory
+
+        override fun networkLogs(): NetworkLogServiceAsync.WithRawResponse = networkLogs
 
         override fun boxes(): BoxServiceAsync.WithRawResponse = boxes
 
