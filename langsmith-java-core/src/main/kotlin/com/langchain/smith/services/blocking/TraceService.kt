@@ -71,6 +71,16 @@ interface TraceService {
      * Supports filters (`trace_filter`, `tree_filter`), cursor pagination (`cursor`), and field
      * projection (`selects`).
      *
+     * Use `trace_filter` to match root-run fields and supported trace-wide aggregates. For example,
+     * `total_tokens:>100` uses the token total for the entire trace, not just the root run. Use
+     * `tree_filter` to require a matching run anywhere in the trace, including the root. If you
+     * supply both, both must match. On deployments that support v2 filter syntax, for example, use
+     * `status:error` in `trace_filter` and `run_type:tool` in `tree_filter` to find failed traces
+     * that contain a tool run. On deployments that route queries to the legacy backend, v2 filter
+     * expressions return HTTP 501. Use
+     * [legacy function-style filters](https://docs.langchain.com/langsmith/trace-query-syntax#filter-query-language)
+     * instead.
+     *
      * `ai_search` cannot be combined with `sem_filter`. With full AI search enabled, `ai_search`
      * translates natural language into query filters and time bounds and cannot be combined with
      * explicit filter expressions. Otherwise, `ai_search` retains legacy semantic-only behavior.

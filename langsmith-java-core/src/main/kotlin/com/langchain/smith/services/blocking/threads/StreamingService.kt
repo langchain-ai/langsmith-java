@@ -31,6 +31,17 @@ interface StreamingService {
      * matching the query passed as the request payload. Results are filtered by the given time
      * range and optional filters, with cursor-based pagination.
      *
+     * On deployments that support v2 filter syntax, use `trace_filter` to require a matching trace
+     * in the thread. It evaluates root-run fields (for example, `status:error`) and supported
+     * trace-wide aggregates. For example, `total_tokens:>100` uses the token total for that trace,
+     * not just its root run. Use `tree_filter` (for example, `run_type:tool`) to require a matching
+     * run anywhere in the thread. These filters can match in different traces within the same
+     * thread. Use `thread_filter` for conditions on the complete thread summary, such as
+     * `turn_count:>2`. All supplied filters must match. On deployments that route queries to the
+     * legacy backend, v2 filter expressions return HTTP 501. Use
+     * [legacy function-style filters](https://docs.langchain.com/langsmith/trace-query-syntax#filter-query-language)
+     * instead and omit `trace_filter`, `tree_filter`, and `thread_filter`.
+     *
      * `ai_search` cannot be combined with `sem_filter`. With full AI search enabled, `ai_search`
      * translates natural language into query filters and time bounds and cannot be combined with
      * explicit filter expressions. Otherwise, `ai_search` retains legacy semantic-only behavior.
