@@ -13,14 +13,18 @@ internal class ItemRetrievePlacementResponseTest {
     fun create() {
         val itemRetrievePlacementResponse =
             ItemRetrievePlacementResponse.builder()
+                .agreementCursor("agreement_cursor")
                 .cursor("cursor")
+                .hasUnresolvedKeys(true)
                 .itemType(ItemRetrievePlacementResponse.ItemType.RUN)
                 .position(0L)
                 .section(ItemRetrievePlacementResponse.Section.NEEDS_MY_REVIEW)
                 .waitingOnOthersCursor("waiting_on_others_cursor")
                 .build()
 
+        assertThat(itemRetrievePlacementResponse.agreementCursor()).contains("agreement_cursor")
         assertThat(itemRetrievePlacementResponse.cursor()).contains("cursor")
+        assertThat(itemRetrievePlacementResponse.hasUnresolvedKeys()).contains(true)
         assertThat(itemRetrievePlacementResponse.itemType())
             .contains(ItemRetrievePlacementResponse.ItemType.RUN)
         assertThat(itemRetrievePlacementResponse.position()).contains(0L)
@@ -35,7 +39,9 @@ internal class ItemRetrievePlacementResponseTest {
         val jsonMapper = jsonMapper()
         val itemRetrievePlacementResponse =
             ItemRetrievePlacementResponse.builder()
+                .agreementCursor("agreement_cursor")
                 .cursor("cursor")
+                .hasUnresolvedKeys(true)
                 .itemType(ItemRetrievePlacementResponse.ItemType.RUN)
                 .position(0L)
                 .section(ItemRetrievePlacementResponse.Section.NEEDS_MY_REVIEW)

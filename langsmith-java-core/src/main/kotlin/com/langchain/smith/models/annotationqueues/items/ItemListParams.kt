@@ -63,9 +63,9 @@ private constructor(
     fun direction(): Optional<Direction> = Optional.ofNullable(direction)
 
     /**
-     * Only completed items that do (true) or do not (false) still have a disagreed rubric key with
-     * no final answer. Items with no agreement result match neither value. Returns 501 unless
-     * multi-reviewer queues are on for the workspace. Requires status=archived
+     * true: only completed items with a disagreed rubric key that has no final answer. false: every
+     * other completed item. Returns 501 unless multi-reviewer queues are on for the workspace.
+     * Requires status=archived
      */
     fun hasUnresolvedKeys(): Optional<Boolean> = Optional.ofNullable(hasUnresolvedKeys)
 
@@ -173,9 +173,9 @@ private constructor(
         fun direction(direction: Optional<Direction>) = direction(direction.getOrNull())
 
         /**
-         * Only completed items that do (true) or do not (false) still have a disagreed rubric key
-         * with no final answer. Items with no agreement result match neither value. Returns 501
-         * unless multi-reviewer queues are on for the workspace. Requires status=archived
+         * true: only completed items with a disagreed rubric key that has no final answer. false:
+         * every other completed item. Returns 501 unless multi-reviewer queues are on for the
+         * workspace. Requires status=archived
          */
         fun hasUnresolvedKeys(hasUnresolvedKeys: Boolean?) = apply {
             this.hasUnresolvedKeys = hasUnresolvedKeys
