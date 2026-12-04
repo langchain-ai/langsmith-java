@@ -23,6 +23,7 @@ class SnapshotResponse
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
     private val id: JsonField<String>,
+    private val architecture: JsonField<Architecture>,
     private val createdAt: JsonField<String>,
     private val createdBy: JsonField<String>,
     private val description: JsonField<String>,
@@ -50,6 +51,9 @@ private constructor(
     @JsonCreator
     private constructor(
         @JsonProperty("id") @ExcludeMissing id: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("architecture")
+        @ExcludeMissing
+        architecture: JsonField<Architecture> = JsonMissing.of(),
         @JsonProperty("created_at") @ExcludeMissing createdAt: JsonField<String> = JsonMissing.of(),
         @JsonProperty("created_by") @ExcludeMissing createdBy: JsonField<String> = JsonMissing.of(),
         @JsonProperty("description")
@@ -101,6 +105,7 @@ private constructor(
         @JsonProperty("updated_at") @ExcludeMissing updatedAt: JsonField<String> = JsonMissing.of(),
     ) : this(
         id,
+        architecture,
         createdAt,
         createdBy,
         description,
@@ -130,6 +135,16 @@ private constructor(
      *   server responded with an unexpected value).
      */
     fun id(): Optional<String> = id.getOptional("id")
+
+    /**
+     * Architecture is the CPU architecture the snapshot is built for, which sandboxes created from
+     * it run on. A snapshot captured from a sandbox takes that sandbox's. Absent on snapshots that
+     * predate recording it.
+     *
+     * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun architecture(): Optional<Architecture> = architecture.getOptional("architecture")
 
     /**
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -293,6 +308,15 @@ private constructor(
      * Unlike [id], this method doesn't throw if the JSON field has an unexpected type.
      */
     @JsonProperty("id") @ExcludeMissing fun _id(): JsonField<String> = id
+
+    /**
+     * Returns the raw JSON value of [architecture].
+     *
+     * Unlike [architecture], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("architecture")
+    @ExcludeMissing
+    fun _architecture(): JsonField<Architecture> = architecture
 
     /**
      * Returns the raw JSON value of [createdAt].
@@ -483,6 +507,7 @@ private constructor(
     class Builder internal constructor() {
 
         private var id: JsonField<String> = JsonMissing.of()
+        private var architecture: JsonField<Architecture> = JsonMissing.of()
         private var createdAt: JsonField<String> = JsonMissing.of()
         private var createdBy: JsonField<String> = JsonMissing.of()
         private var description: JsonField<String> = JsonMissing.of()
@@ -509,6 +534,7 @@ private constructor(
         @JvmSynthetic
         internal fun from(snapshotResponse: SnapshotResponse) = apply {
             id = snapshotResponse.id
+            architecture = snapshotResponse.architecture
             createdAt = snapshotResponse.createdAt
             createdBy = snapshotResponse.createdBy
             description = snapshotResponse.description
@@ -542,6 +568,24 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun id(id: JsonField<String>) = apply { this.id = id }
+
+        /**
+         * Architecture is the CPU architecture the snapshot is built for, which sandboxes created
+         * from it run on. A snapshot captured from a sandbox takes that sandbox's. Absent on
+         * snapshots that predate recording it.
+         */
+        fun architecture(architecture: Architecture) = architecture(JsonField.of(architecture))
+
+        /**
+         * Sets [Builder.architecture] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.architecture] with a well-typed [Architecture] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun architecture(architecture: JsonField<Architecture>) = apply {
+            this.architecture = architecture
+        }
 
         fun createdAt(createdAt: String) = createdAt(JsonField.of(createdAt))
 
@@ -876,6 +920,7 @@ private constructor(
         fun build(): SnapshotResponse =
             SnapshotResponse(
                 id,
+                architecture,
                 createdAt,
                 createdBy,
                 description,
@@ -917,6 +962,7 @@ private constructor(
         }
 
         id()
+        architecture().ifPresent { it.validate() }
         createdAt()
         createdBy()
         description()
@@ -957,6 +1003,7 @@ private constructor(
     @JvmSynthetic
     internal fun validity(): Int =
         (if (id.asKnown().isPresent) 1 else 0) +
+            (architecture.asKnown().getOrNull()?.validity() ?: 0) +
             (if (createdAt.asKnown().isPresent) 1 else 0) +
             (if (createdBy.asKnown().isPresent) 1 else 0) +
             (if (description.asKnown().isPresent) 1 else 0) +
@@ -978,6 +1025,150 @@ private constructor(
             (if (statusMessage.asKnown().isPresent) 1 else 0) +
             (tags.asKnown().getOrNull()?.size ?: 0) +
             (if (updatedAt.asKnown().isPresent) 1 else 0)
+
+    /**
+     * Architecture is the CPU architecture the snapshot is built for, which sandboxes created from
+     * it run on. A snapshot captured from a sandbox takes that sandbox's. Absent on snapshots that
+     * predate recording it.
+     */
+    class Architecture @JsonCreator private constructor(private val value: JsonField<String>) :
+        Enum {
+
+        /**
+         * Returns this class instance's raw value.
+         *
+         * This is usually only useful if this instance was deserialized from data that doesn't
+         * match any known member, and you want to know that value. For example, if the SDK is on an
+         * older version than the API, then the API may respond with new members that the SDK is
+         * unaware of.
+         */
+        @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+        companion object {
+
+            @JvmField val AMD64 = of("amd64")
+
+            @JvmField val ARM64 = of("arm64")
+
+            @JvmStatic fun of(value: String) = Architecture(JsonField.of(value))
+        }
+
+        /** An enum containing [Architecture]'s known values. */
+        enum class Known {
+            AMD64,
+            ARM64,
+        }
+
+        /**
+         * An enum containing [Architecture]'s known values, as well as an [_UNKNOWN] member.
+         *
+         * An instance of [Architecture] can contain an unknown value in a couple of cases:
+         * - It was deserialized from data that doesn't match any known member. For example, if the
+         *   SDK is on an older version than the API, then the API may respond with new members that
+         *   the SDK is unaware of.
+         * - It was constructed with an arbitrary value using the [of] method.
+         */
+        enum class Value {
+            AMD64,
+            ARM64,
+            /**
+             * An enum member indicating that [Architecture] was instantiated with an unknown value.
+             */
+            _UNKNOWN,
+        }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN]
+         * if the class was instantiated with an unknown value.
+         *
+         * Use the [known] method instead if you're certain the value is always known or if you want
+         * to throw for the unknown case.
+         */
+        fun value(): Value =
+            when (this) {
+                AMD64 -> Value.AMD64
+                ARM64 -> Value.ARM64
+                else -> Value._UNKNOWN
+            }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value.
+         *
+         * Use the [value] method instead if you're uncertain the value is always known and don't
+         * want to throw for the unknown case.
+         *
+         * @throws LangChainInvalidDataException if this class instance's value is a not a known
+         *   member.
+         */
+        fun known(): Known =
+            when (this) {
+                AMD64 -> Known.AMD64
+                ARM64 -> Known.ARM64
+                else -> throw LangChainInvalidDataException("Unknown Architecture: $value")
+            }
+
+        /**
+         * Returns this class instance's primitive wire representation.
+         *
+         * This differs from the [toString] method because that method is primarily for debugging
+         * and generally doesn't throw.
+         *
+         * @throws LangChainInvalidDataException if this class instance's value does not have the
+         *   expected primitive type.
+         */
+        fun asString(): String =
+            _value().asString().orElseThrow {
+                LangChainInvalidDataException("Value is not a String")
+            }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws LangChainInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): Architecture = apply {
+            if (validated) {
+                return@apply
+            }
+
+            known()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: LangChainInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is Architecture && value == other.value
+        }
+
+        override fun hashCode() = value.hashCode()
+
+        override fun toString() = value.toString()
+    }
 
     class Included @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
 
@@ -1586,6 +1777,7 @@ private constructor(
 
         return other is SnapshotResponse &&
             id == other.id &&
+            architecture == other.architecture &&
             createdAt == other.createdAt &&
             createdBy == other.createdBy &&
             description == other.description &&
@@ -1613,6 +1805,7 @@ private constructor(
     private val hashCode: Int by lazy {
         Objects.hash(
             id,
+            architecture,
             createdAt,
             createdBy,
             description,
@@ -1641,5 +1834,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "SnapshotResponse{id=$id, createdAt=$createdAt, createdBy=$createdBy, description=$description, dockerImage=$dockerImage, fsCapacityBytes=$fsCapacityBytes, fsUsedBytes=$fsUsedBytes, imageDigest=$imageDigest, included=$included, labels=$labels, memorySnapshotSizeBytes=$memorySnapshotSizeBytes, mountConfig=$mountConfig, name=$name, nestedVirtualization=$nestedVirtualization, proxyConfig=$proxyConfig, registryId=$registryId, runConfig=$runConfig, sourceSandboxId=$sourceSandboxId, status=$status, statusMessage=$statusMessage, tags=$tags, updatedAt=$updatedAt, additionalProperties=$additionalProperties}"
+        "SnapshotResponse{id=$id, architecture=$architecture, createdAt=$createdAt, createdBy=$createdBy, description=$description, dockerImage=$dockerImage, fsCapacityBytes=$fsCapacityBytes, fsUsedBytes=$fsUsedBytes, imageDigest=$imageDigest, included=$included, labels=$labels, memorySnapshotSizeBytes=$memorySnapshotSizeBytes, mountConfig=$mountConfig, name=$name, nestedVirtualization=$nestedVirtualization, proxyConfig=$proxyConfig, registryId=$registryId, runConfig=$runConfig, sourceSandboxId=$sourceSandboxId, status=$status, statusMessage=$statusMessage, tags=$tags, updatedAt=$updatedAt, additionalProperties=$additionalProperties}"
 }

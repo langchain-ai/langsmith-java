@@ -18,6 +18,7 @@ internal class SnapshotListResponseTest {
                 .addItem(
                     SnapshotResponse.builder()
                         .id("id")
+                        .architecture(SnapshotResponse.Architecture.AMD64)
                         .createdAt("created_at")
                         .createdBy("created_by")
                         .description("description")
@@ -303,6 +304,7 @@ internal class SnapshotListResponseTest {
                 .addSnapshot(
                     SnapshotResponse.builder()
                         .id("id")
+                        .architecture(SnapshotResponse.Architecture.AMD64)
                         .createdAt("created_at")
                         .createdBy("created_by")
                         .description("description")
@@ -589,6 +591,7 @@ internal class SnapshotListResponseTest {
             .containsExactly(
                 SnapshotResponse.builder()
                     .id("id")
+                    .architecture(SnapshotResponse.Architecture.AMD64)
                     .createdAt("created_at")
                     .createdBy("created_by")
                     .description("description")
@@ -861,6 +864,7 @@ internal class SnapshotListResponseTest {
             .containsExactly(
                 SnapshotResponse.builder()
                     .id("id")
+                    .architecture(SnapshotResponse.Architecture.AMD64)
                     .createdAt("created_at")
                     .createdBy("created_by")
                     .description("description")
@@ -1137,6 +1141,7 @@ internal class SnapshotListResponseTest {
                 .addItem(
                     SnapshotResponse.builder()
                         .id("id")
+                        .architecture(SnapshotResponse.Architecture.AMD64)
                         .createdAt("created_at")
                         .createdBy("created_by")
                         .description("description")
@@ -1422,6 +1427,7 @@ internal class SnapshotListResponseTest {
                 .addSnapshot(
                     SnapshotResponse.builder()
                         .id("id")
+                        .architecture(SnapshotResponse.Architecture.AMD64)
                         .createdAt("created_at")
                         .createdBy("created_by")
                         .description("description")

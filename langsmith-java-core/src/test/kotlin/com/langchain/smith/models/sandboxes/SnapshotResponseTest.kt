@@ -16,6 +16,7 @@ internal class SnapshotResponseTest {
         val snapshotResponse =
             SnapshotResponse.builder()
                 .id("id")
+                .architecture(SnapshotResponse.Architecture.AMD64)
                 .createdAt("created_at")
                 .createdBy("created_by")
                 .description("description")
@@ -264,6 +265,7 @@ internal class SnapshotResponseTest {
                 .build()
 
         assertThat(snapshotResponse.id()).contains("id")
+        assertThat(snapshotResponse.architecture()).contains(SnapshotResponse.Architecture.AMD64)
         assertThat(snapshotResponse.createdAt()).contains("created_at")
         assertThat(snapshotResponse.createdBy()).contains("created_by")
         assertThat(snapshotResponse.description()).contains("description")
@@ -511,6 +513,7 @@ internal class SnapshotResponseTest {
         val snapshotResponse =
             SnapshotResponse.builder()
                 .id("id")
+                .architecture(SnapshotResponse.Architecture.AMD64)
                 .createdAt("created_at")
                 .createdBy("created_by")
                 .description("description")

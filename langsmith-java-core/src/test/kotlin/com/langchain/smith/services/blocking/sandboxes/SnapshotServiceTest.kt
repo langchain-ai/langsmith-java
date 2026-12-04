@@ -23,6 +23,7 @@ internal class SnapshotServiceTest {
                     .dockerImage("docker_image")
                     .fsCapacityBytes(0L)
                     .name("name")
+                    .architecture(SnapshotCreateParams.Architecture.AMD64)
                     .description("description")
                     .labels(
                         SnapshotCreateParams.Labels.builder()

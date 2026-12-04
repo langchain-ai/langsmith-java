@@ -14,6 +14,7 @@ internal class SnapshotCreateParamsTest {
             .dockerImage("docker_image")
             .fsCapacityBytes(0L)
             .name("name")
+            .architecture(SnapshotCreateParams.Architecture.AMD64)
             .description("description")
             .labels(
                 SnapshotCreateParams.Labels.builder()
@@ -44,6 +45,7 @@ internal class SnapshotCreateParamsTest {
                 .dockerImage("docker_image")
                 .fsCapacityBytes(0L)
                 .name("name")
+                .architecture(SnapshotCreateParams.Architecture.AMD64)
                 .description("description")
                 .labels(
                     SnapshotCreateParams.Labels.builder()
@@ -71,6 +73,7 @@ internal class SnapshotCreateParamsTest {
         assertThat(body.dockerImage()).isEqualTo("docker_image")
         assertThat(body.fsCapacityBytes()).isEqualTo(0L)
         assertThat(body.name()).isEqualTo("name")
+        assertThat(body.architecture()).contains(SnapshotCreateParams.Architecture.AMD64)
         assertThat(body.description()).contains("description")
         assertThat(body.labels())
             .contains(

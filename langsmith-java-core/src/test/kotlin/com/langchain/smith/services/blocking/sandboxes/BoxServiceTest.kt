@@ -34,6 +34,7 @@ internal class BoxServiceTest {
                             .addPermission("string")
                             .build()
                     )
+                    .architecture(BoxCreateParams.Architecture.AMD64)
                     .cpuMillicores(0L)
                     .deleteAfterStopSeconds(0L)
                     .envVars(

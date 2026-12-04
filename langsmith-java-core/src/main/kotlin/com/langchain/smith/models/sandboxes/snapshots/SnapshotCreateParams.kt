@@ -6,6 +6,7 @@ import com.fasterxml.jackson.annotation.JsonAnyGetter
 import com.fasterxml.jackson.annotation.JsonAnySetter
 import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonProperty
+import com.langchain.smith.core.Enum
 import com.langchain.smith.core.ExcludeMissing
 import com.langchain.smith.core.JsonField
 import com.langchain.smith.core.JsonMissing
@@ -49,6 +50,17 @@ private constructor(
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
     fun name(): String = body.name()
+
+    /**
+     * Architecture is the CPU architecture to build the snapshot for: amd64 (x86-64) or arm64. The
+     * image must have a build for it, and sandboxes created from the snapshot run on it. Omitted,
+     * the snapshot is built for the deployment's default architecture. A deployment with no hosts
+     * of the architecture rejects the request.
+     *
+     * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun architecture(): Optional<Architecture> = body.architecture()
 
     /**
      * Description says what this snapshot's image can do, so a caller can hand it to an agent as a
@@ -122,6 +134,13 @@ private constructor(
      * Unlike [name], this method doesn't throw if the JSON field has an unexpected type.
      */
     fun _name(): JsonField<String> = body._name()
+
+    /**
+     * Returns the raw JSON value of [architecture].
+     *
+     * Unlike [architecture], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _architecture(): JsonField<Architecture> = body._architecture()
 
     /**
      * Returns the raw JSON value of [description].
@@ -213,8 +232,8 @@ private constructor(
          * - [dockerImage]
          * - [fsCapacityBytes]
          * - [name]
+         * - [architecture]
          * - [description]
-         * - [labels]
          * - etc.
          */
         fun body(body: Body) = apply { this.body = body.toBuilder() }
@@ -252,6 +271,25 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun name(name: JsonField<String>) = apply { body.name(name) }
+
+        /**
+         * Architecture is the CPU architecture to build the snapshot for: amd64 (x86-64) or arm64.
+         * The image must have a build for it, and sandboxes created from the snapshot run on it.
+         * Omitted, the snapshot is built for the deployment's default architecture. A deployment
+         * with no hosts of the architecture rejects the request.
+         */
+        fun architecture(architecture: Architecture) = apply { body.architecture(architecture) }
+
+        /**
+         * Sets [Builder.architecture] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.architecture] with a well-typed [Architecture] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun architecture(architecture: JsonField<Architecture>) = apply {
+            body.architecture(architecture)
+        }
 
         /**
          * Description says what this snapshot's image can do, so a caller can hand it to an agent
@@ -491,6 +529,7 @@ private constructor(
         private val dockerImage: JsonField<String>,
         private val fsCapacityBytes: JsonField<Long>,
         private val name: JsonField<String>,
+        private val architecture: JsonField<Architecture>,
         private val description: JsonField<String>,
         private val labels: JsonField<Labels>,
         private val nestedVirtualization: JsonField<Boolean>,
@@ -509,6 +548,9 @@ private constructor(
             @ExcludeMissing
             fsCapacityBytes: JsonField<Long> = JsonMissing.of(),
             @JsonProperty("name") @ExcludeMissing name: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("architecture")
+            @ExcludeMissing
+            architecture: JsonField<Architecture> = JsonMissing.of(),
             @JsonProperty("description")
             @ExcludeMissing
             description: JsonField<String> = JsonMissing.of(),
@@ -527,6 +569,7 @@ private constructor(
             dockerImage,
             fsCapacityBytes,
             name,
+            architecture,
             description,
             labels,
             nestedVirtualization,
@@ -553,6 +596,17 @@ private constructor(
          *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
          */
         fun name(): String = name.getRequired("name")
+
+        /**
+         * Architecture is the CPU architecture to build the snapshot for: amd64 (x86-64) or arm64.
+         * The image must have a build for it, and sandboxes created from the snapshot run on it.
+         * Omitted, the snapshot is built for the deployment's default architecture. A deployment
+         * with no hosts of the architecture rejects the request.
+         *
+         * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
+         *   the server responded with an unexpected value).
+         */
+        fun architecture(): Optional<Architecture> = architecture.getOptional("architecture")
 
         /**
          * Description says what this snapshot's image can do, so a caller can hand it to an agent
@@ -632,6 +686,16 @@ private constructor(
          * Unlike [name], this method doesn't throw if the JSON field has an unexpected type.
          */
         @JsonProperty("name") @ExcludeMissing fun _name(): JsonField<String> = name
+
+        /**
+         * Returns the raw JSON value of [architecture].
+         *
+         * Unlike [architecture], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("architecture")
+        @ExcludeMissing
+        fun _architecture(): JsonField<Architecture> = architecture
 
         /**
          * Returns the raw JSON value of [description].
@@ -717,6 +781,7 @@ private constructor(
             private var dockerImage: JsonField<String>? = null
             private var fsCapacityBytes: JsonField<Long>? = null
             private var name: JsonField<String>? = null
+            private var architecture: JsonField<Architecture> = JsonMissing.of()
             private var description: JsonField<String> = JsonMissing.of()
             private var labels: JsonField<Labels> = JsonMissing.of()
             private var nestedVirtualization: JsonField<Boolean> = JsonMissing.of()
@@ -730,6 +795,7 @@ private constructor(
                 dockerImage = body.dockerImage
                 fsCapacityBytes = body.fsCapacityBytes
                 name = body.name
+                architecture = body.architecture
                 description = body.description
                 labels = body.labels
                 nestedVirtualization = body.nestedVirtualization
@@ -776,6 +842,25 @@ private constructor(
              * value.
              */
             fun name(name: JsonField<String>) = apply { this.name = name }
+
+            /**
+             * Architecture is the CPU architecture to build the snapshot for: amd64 (x86-64) or
+             * arm64. The image must have a build for it, and sandboxes created from the snapshot
+             * run on it. Omitted, the snapshot is built for the deployment's default architecture.
+             * A deployment with no hosts of the architecture rejects the request.
+             */
+            fun architecture(architecture: Architecture) = architecture(JsonField.of(architecture))
+
+            /**
+             * Sets [Builder.architecture] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.architecture] with a well-typed [Architecture] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun architecture(architecture: JsonField<Architecture>) = apply {
+                this.architecture = architecture
+            }
 
             /**
              * Description says what this snapshot's image can do, so a caller can hand it to an
@@ -906,6 +991,7 @@ private constructor(
                     checkRequired("dockerImage", dockerImage),
                     checkRequired("fsCapacityBytes", fsCapacityBytes),
                     checkRequired("name", name),
+                    architecture,
                     description,
                     labels,
                     nestedVirtualization,
@@ -935,6 +1021,7 @@ private constructor(
             dockerImage()
             fsCapacityBytes()
             name()
+            architecture().ifPresent { it.validate() }
             description()
             labels().ifPresent { it.validate() }
             nestedVirtualization()
@@ -963,6 +1050,7 @@ private constructor(
             (if (dockerImage.asKnown().isPresent) 1 else 0) +
                 (if (fsCapacityBytes.asKnown().isPresent) 1 else 0) +
                 (if (name.asKnown().isPresent) 1 else 0) +
+                (architecture.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (description.asKnown().isPresent) 1 else 0) +
                 (labels.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (nestedVirtualization.asKnown().isPresent) 1 else 0) +
@@ -979,6 +1067,7 @@ private constructor(
                 dockerImage == other.dockerImage &&
                 fsCapacityBytes == other.fsCapacityBytes &&
                 name == other.name &&
+                architecture == other.architecture &&
                 description == other.description &&
                 labels == other.labels &&
                 nestedVirtualization == other.nestedVirtualization &&
@@ -993,6 +1082,7 @@ private constructor(
                 dockerImage,
                 fsCapacityBytes,
                 name,
+                architecture,
                 description,
                 labels,
                 nestedVirtualization,
@@ -1006,7 +1096,152 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{dockerImage=$dockerImage, fsCapacityBytes=$fsCapacityBytes, name=$name, description=$description, labels=$labels, nestedVirtualization=$nestedVirtualization, registryId=$registryId, runConfig=$runConfig, tag=$tag, additionalProperties=$additionalProperties}"
+            "Body{dockerImage=$dockerImage, fsCapacityBytes=$fsCapacityBytes, name=$name, architecture=$architecture, description=$description, labels=$labels, nestedVirtualization=$nestedVirtualization, registryId=$registryId, runConfig=$runConfig, tag=$tag, additionalProperties=$additionalProperties}"
+    }
+
+    /**
+     * Architecture is the CPU architecture to build the snapshot for: amd64 (x86-64) or arm64. The
+     * image must have a build for it, and sandboxes created from the snapshot run on it. Omitted,
+     * the snapshot is built for the deployment's default architecture. A deployment with no hosts
+     * of the architecture rejects the request.
+     */
+    class Architecture @JsonCreator private constructor(private val value: JsonField<String>) :
+        Enum {
+
+        /**
+         * Returns this class instance's raw value.
+         *
+         * This is usually only useful if this instance was deserialized from data that doesn't
+         * match any known member, and you want to know that value. For example, if the SDK is on an
+         * older version than the API, then the API may respond with new members that the SDK is
+         * unaware of.
+         */
+        @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+        companion object {
+
+            @JvmField val AMD64 = of("amd64")
+
+            @JvmField val ARM64 = of("arm64")
+
+            @JvmStatic fun of(value: String) = Architecture(JsonField.of(value))
+        }
+
+        /** An enum containing [Architecture]'s known values. */
+        enum class Known {
+            AMD64,
+            ARM64,
+        }
+
+        /**
+         * An enum containing [Architecture]'s known values, as well as an [_UNKNOWN] member.
+         *
+         * An instance of [Architecture] can contain an unknown value in a couple of cases:
+         * - It was deserialized from data that doesn't match any known member. For example, if the
+         *   SDK is on an older version than the API, then the API may respond with new members that
+         *   the SDK is unaware of.
+         * - It was constructed with an arbitrary value using the [of] method.
+         */
+        enum class Value {
+            AMD64,
+            ARM64,
+            /**
+             * An enum member indicating that [Architecture] was instantiated with an unknown value.
+             */
+            _UNKNOWN,
+        }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN]
+         * if the class was instantiated with an unknown value.
+         *
+         * Use the [known] method instead if you're certain the value is always known or if you want
+         * to throw for the unknown case.
+         */
+        fun value(): Value =
+            when (this) {
+                AMD64 -> Value.AMD64
+                ARM64 -> Value.ARM64
+                else -> Value._UNKNOWN
+            }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value.
+         *
+         * Use the [value] method instead if you're uncertain the value is always known and don't
+         * want to throw for the unknown case.
+         *
+         * @throws LangChainInvalidDataException if this class instance's value is a not a known
+         *   member.
+         */
+        fun known(): Known =
+            when (this) {
+                AMD64 -> Known.AMD64
+                ARM64 -> Known.ARM64
+                else -> throw LangChainInvalidDataException("Unknown Architecture: $value")
+            }
+
+        /**
+         * Returns this class instance's primitive wire representation.
+         *
+         * This differs from the [toString] method because that method is primarily for debugging
+         * and generally doesn't throw.
+         *
+         * @throws LangChainInvalidDataException if this class instance's value does not have the
+         *   expected primitive type.
+         */
+        fun asString(): String =
+            _value().asString().orElseThrow {
+                LangChainInvalidDataException("Value is not a String")
+            }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws LangChainInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): Architecture = apply {
+            if (validated) {
+                return@apply
+            }
+
+            known()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: LangChainInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is Architecture && value == other.value
+        }
+
+        override fun hashCode() = value.hashCode()
+
+        override fun toString() = value.toString()
     }
 
     /**

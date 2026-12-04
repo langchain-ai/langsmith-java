@@ -20,6 +20,7 @@ internal class BoxCreateParamsTest {
                     .addPermission("string")
                     .build()
             )
+            .architecture(BoxCreateParams.Architecture.AMD64)
             .cpuMillicores(0L)
             .deleteAfterStopSeconds(0L)
             .envVars(
@@ -277,6 +278,7 @@ internal class BoxCreateParamsTest {
                         .addPermission("string")
                         .build()
                 )
+                .architecture(BoxCreateParams.Architecture.AMD64)
                 .cpuMillicores(0L)
                 .deleteAfterStopSeconds(0L)
                 .envVars(
@@ -543,6 +545,7 @@ internal class BoxCreateParamsTest {
                     .addPermission("string")
                     .build()
             )
+        assertThat(body.architecture()).contains(BoxCreateParams.Architecture.AMD64)
         assertThat(body.cpuMillicores()).contains(0L)
         assertThat(body.deleteAfterStopSeconds()).contains(0L)
         assertThat(body.envVars())
