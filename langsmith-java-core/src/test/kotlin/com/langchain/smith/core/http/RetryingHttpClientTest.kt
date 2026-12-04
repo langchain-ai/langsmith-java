@@ -126,6 +126,30 @@ internal class RetryingHttpClientTest {
 
     @ParameterizedTest
     @ValueSource(booleans = [false, true])
+    fun execute_withRequestMaxRetries(async: Boolean) {
+        stubFor(post(urlPathEqualTo("/something")).willReturn(serviceUnavailable()))
+        val sleeper = RecordingSleeper()
+        val retryingClient = retryingHttpClientBuilder(sleeper).maxRetries(2).build()
+
+        val response =
+            retryingClient.execute(
+                HttpRequest.builder()
+                    .method(HttpMethod.POST)
+                    .baseUrl(baseUrl)
+                    .addPathSegment("something")
+                    .build(),
+                async,
+                RequestOptions.builder().maxRetries(0).build(),
+            )
+
+        assertThat(response.statusCode()).isEqualTo(503)
+        verify(1, postRequestedFor(urlPathEqualTo("/something")))
+        assertThat(sleeper.durations).isEmpty()
+        assertNoResponseLeaks()
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
     fun execute_withIdempotencyHeader(async: Boolean) {
         stubFor(
             post(urlPathEqualTo("/something"))
@@ -518,8 +542,12 @@ internal class RetryingHttpClientTest {
         clock: Clock = Clock.systemUTC(),
     ) = RetryingHttpClient.builder().httpClient(httpClient).sleeper(sleeper).clock(clock)
 
-    private fun HttpClient.execute(request: HttpRequest, async: Boolean): HttpResponse =
-        if (async) executeAsync(request).get() else execute(request)
+    private fun HttpClient.execute(
+        request: HttpRequest,
+        async: Boolean,
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): HttpResponse =
+        if (async) executeAsync(request, requestOptions).get() else execute(request, requestOptions)
 
     // When retrying, all failed responses should be closed. Only the final returned response should
     // be open.

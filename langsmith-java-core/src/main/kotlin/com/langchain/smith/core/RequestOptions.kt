@@ -2,7 +2,8 @@ package com.langchain.smith.core
 
 import java.time.Duration
 
-class RequestOptions private constructor(val responseValidation: Boolean?, val timeout: Timeout?) {
+class RequestOptions
+private constructor(val responseValidation: Boolean?, val timeout: Timeout?, val maxRetries: Int?) {
 
     companion object {
 
@@ -26,12 +27,14 @@ class RequestOptions private constructor(val responseValidation: Boolean?, val t
             timeout =
                 if (options.timeout != null && timeout != null) timeout.assign(options.timeout)
                 else timeout ?: options.timeout,
+            maxRetries = maxRetries ?: options.maxRetries,
         )
 
     class Builder internal constructor() {
 
         private var responseValidation: Boolean? = null
         private var timeout: Timeout? = null
+        private var maxRetries: Int? = null
 
         /**
          * Whether to call `validate` on the response before returning it.
@@ -50,6 +53,14 @@ class RequestOptions private constructor(val responseValidation: Boolean?, val t
 
         fun timeout(timeout: Duration) = timeout(Timeout.builder().request(timeout).build())
 
-        fun build(): RequestOptions = RequestOptions(responseValidation, timeout)
+        /**
+         * The maximum number of times to retry this request.
+         *
+         * Defaults to the method's default, if it has one, and otherwise to the client's
+         * `maxRetries`.
+         */
+        fun maxRetries(maxRetries: Int) = apply { this.maxRetries = maxRetries }
+
+        fun build(): RequestOptions = RequestOptions(responseValidation, timeout, maxRetries)
     }
 }

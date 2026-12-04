@@ -40,6 +40,7 @@ private constructor(
             !modifiedRequest.headers.names().contains("X-Stainless-Retry-Count")
 
         var retries = 0
+        val requestMaxRetries = requestOptions.maxRetries ?: maxRetries
 
         while (true) {
             if (shouldSendRetryCount) {
@@ -53,13 +54,13 @@ private constructor(
             val response =
                 try {
                     val response = httpClient.execute(modifiedRequest, requestOptions)
-                    if (++retries > maxRetries || !shouldRetry(response)) {
+                    if (++retries > requestMaxRetries || !shouldRetry(response)) {
                         return response
                     }
 
                     response
                 } catch (throwable: Throwable) {
-                    if (++retries > maxRetries || !shouldRetry(throwable)) {
+                    if (++retries > requestMaxRetries || !shouldRetry(throwable)) {
                         throw throwable
                     }
 
@@ -84,6 +85,7 @@ private constructor(
             !modifiedRequest.headers.names().contains("X-Stainless-Retry-Count")
 
         var retries = 0
+        val requestMaxRetries = requestOptions.maxRetries ?: maxRetries
 
         fun executeWithRetries(
             request: HttpRequest,
@@ -104,11 +106,11 @@ private constructor(
                         throwable: Throwable?,
                     ): CompletableFuture<HttpResponse> {
                         if (response != null) {
-                            if (++retries > maxRetries || !shouldRetry(response)) {
+                            if (++retries > requestMaxRetries || !shouldRetry(response)) {
                                 return CompletableFuture.completedFuture(response)
                             }
                         } else {
-                            if (++retries > maxRetries || !shouldRetry(throwable!!)) {
+                            if (++retries > requestMaxRetries || !shouldRetry(throwable!!)) {
                                 val failedFuture = CompletableFuture<HttpResponse>()
                                 failedFuture.completeExceptionally(throwable)
                                 return failedFuture
