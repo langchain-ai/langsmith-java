@@ -60,7 +60,9 @@ private constructor(
 
     /**
      * Call this endpoint directly instead of through the LangSmith gateway, with the workspace's
-     * TYPESAFE_API_KEY or OPENAI_API_KEY secret. Required for typesafe_compatible.
+     * TYPESAFE_API_KEY or OPENAI_API_KEY secret. Required for typesafe_compatible. For
+     * azure_openai_decisions, the Azure OpenAI resource endpoint (required), called with the
+     * AZURE_OPENAI_API_KEY secret.
      *
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -93,7 +95,8 @@ private constructor(
     fun groupBy(): Optional<GroupBy> = body.groupBy()
 
     /**
-     * How many times to retry a failed model call. openai_decisions only.
+     * How many times to retry a failed model call. openai_decisions and azure_openai_decisions
+     * only.
      *
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -102,7 +105,7 @@ private constructor(
 
     /**
      * Defaults to jev-latest for typesafe and gpt-6-luna for openai_decisions. Use semif-qwen3.5-4b
-     * for SemIf.
+     * for SemIf. For azure_openai_decisions, the deployment name (required).
      *
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -128,8 +131,9 @@ private constructor(
     fun playgroundSettingsId(): Optional<String> = body.playgroundSettingsId()
 
     /**
-     * typesafe for Jev and SemIf, typesafe_compatible for a TypeSafe-compatible endpoint, or
-     * openai_decisions.
+     * typesafe for Jev and SemIf, typesafe_compatible for a TypeSafe-compatible endpoint,
+     * openai_decisions, or azure_openai_decisions for the Decisions API on an Azure OpenAI
+     * resource.
      *
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -159,7 +163,7 @@ private constructor(
     fun templateFormat(): Optional<TemplateFormat> = body.templateFormat()
 
     /**
-     * Seconds to wait for each model call. openai_decisions only.
+     * Seconds to wait for each model call. openai_decisions and azure_openai_decisions only.
      *
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -396,6 +400,8 @@ private constructor(
         /**
          * Call this endpoint directly instead of through the LangSmith gateway, with the
          * workspace's TYPESAFE_API_KEY or OPENAI_API_KEY secret. Required for typesafe_compatible.
+         * For azure_openai_decisions, the Azure OpenAI resource endpoint (required), called with
+         * the AZURE_OPENAI_API_KEY secret.
          */
         fun baseUrl(baseUrl: String?) = apply { body.baseUrl(baseUrl) }
 
@@ -456,7 +462,10 @@ private constructor(
          */
         fun groupBy(groupBy: JsonField<GroupBy>) = apply { body.groupBy(groupBy) }
 
-        /** How many times to retry a failed model call. openai_decisions only. */
+        /**
+         * How many times to retry a failed model call. openai_decisions and azure_openai_decisions
+         * only.
+         */
         fun maxRetries(maxRetries: Long?) = apply { body.maxRetries(maxRetries) }
 
         /**
@@ -479,7 +488,7 @@ private constructor(
 
         /**
          * Defaults to jev-latest for typesafe and gpt-6-luna for openai_decisions. Use
-         * semif-qwen3.5-4b for SemIf.
+         * semif-qwen3.5-4b for SemIf. For azure_openai_decisions, the deployment name (required).
          */
         fun model(model: String?) = apply { body.model(model) }
 
@@ -542,8 +551,9 @@ private constructor(
         }
 
         /**
-         * typesafe for Jev and SemIf, typesafe_compatible for a TypeSafe-compatible endpoint, or
-         * openai_decisions.
+         * typesafe for Jev and SemIf, typesafe_compatible for a TypeSafe-compatible endpoint,
+         * openai_decisions, or azure_openai_decisions for the Decisions API on an Azure OpenAI
+         * resource.
          */
         fun provider(provider: Provider) = apply { body.provider(provider) }
 
@@ -600,7 +610,9 @@ private constructor(
             body.templateFormat(templateFormat)
         }
 
-        /** Seconds to wait for each model call. openai_decisions only. */
+        /**
+         * Seconds to wait for each model call. openai_decisions and azure_openai_decisions only.
+         */
         fun timeoutSeconds(timeoutSeconds: Long?) = apply { body.timeoutSeconds(timeoutSeconds) }
 
         /**
@@ -909,6 +921,8 @@ private constructor(
         /**
          * Call this endpoint directly instead of through the LangSmith gateway, with the
          * workspace's TYPESAFE_API_KEY or OPENAI_API_KEY secret. Required for typesafe_compatible.
+         * For azure_openai_decisions, the Azure OpenAI resource endpoint (required), called with
+         * the AZURE_OPENAI_API_KEY secret.
          *
          * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
@@ -941,7 +955,8 @@ private constructor(
         fun groupBy(): Optional<GroupBy> = groupBy.getOptional("group_by")
 
         /**
-         * How many times to retry a failed model call. openai_decisions only.
+         * How many times to retry a failed model call. openai_decisions and azure_openai_decisions
+         * only.
          *
          * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
@@ -950,7 +965,7 @@ private constructor(
 
         /**
          * Defaults to jev-latest for typesafe and gpt-6-luna for openai_decisions. Use
-         * semif-qwen3.5-4b for SemIf.
+         * semif-qwen3.5-4b for SemIf. For azure_openai_decisions, the deployment name (required).
          *
          * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
@@ -977,8 +992,9 @@ private constructor(
             playgroundSettingsId.getOptional("playground_settings_id")
 
         /**
-         * typesafe for Jev and SemIf, typesafe_compatible for a TypeSafe-compatible endpoint, or
-         * openai_decisions.
+         * typesafe for Jev and SemIf, typesafe_compatible for a TypeSafe-compatible endpoint,
+         * openai_decisions, or azure_openai_decisions for the Decisions API on an Azure OpenAI
+         * resource.
          *
          * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
@@ -1009,7 +1025,7 @@ private constructor(
             templateFormat.getOptional("template_format")
 
         /**
-         * Seconds to wait for each model call. openai_decisions only.
+         * Seconds to wait for each model call. openai_decisions and azure_openai_decisions only.
          *
          * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
@@ -1294,7 +1310,8 @@ private constructor(
             /**
              * Call this endpoint directly instead of through the LangSmith gateway, with the
              * workspace's TYPESAFE_API_KEY or OPENAI_API_KEY secret. Required for
-             * typesafe_compatible.
+             * typesafe_compatible. For azure_openai_decisions, the Azure OpenAI resource endpoint
+             * (required), called with the AZURE_OPENAI_API_KEY secret.
              */
             fun baseUrl(baseUrl: String?) = baseUrl(JsonField.ofNullable(baseUrl))
 
@@ -1358,7 +1375,10 @@ private constructor(
              */
             fun groupBy(groupBy: JsonField<GroupBy>) = apply { this.groupBy = groupBy }
 
-            /** How many times to retry a failed model call. openai_decisions only. */
+            /**
+             * How many times to retry a failed model call. openai_decisions and
+             * azure_openai_decisions only.
+             */
             fun maxRetries(maxRetries: Long?) = maxRetries(JsonField.ofNullable(maxRetries))
 
             /**
@@ -1382,7 +1402,8 @@ private constructor(
 
             /**
              * Defaults to jev-latest for typesafe and gpt-6-luna for openai_decisions. Use
-             * semif-qwen3.5-4b for SemIf.
+             * semif-qwen3.5-4b for SemIf. For azure_openai_decisions, the deployment name
+             * (required).
              */
             fun model(model: String?) = model(JsonField.ofNullable(model))
 
@@ -1447,7 +1468,8 @@ private constructor(
 
             /**
              * typesafe for Jev and SemIf, typesafe_compatible for a TypeSafe-compatible endpoint,
-             * or openai_decisions.
+             * openai_decisions, or azure_openai_decisions for the Decisions API on an Azure OpenAI
+             * resource.
              */
             fun provider(provider: Provider) = provider(JsonField.of(provider))
 
@@ -1503,7 +1525,10 @@ private constructor(
                 this.templateFormat = templateFormat
             }
 
-            /** Seconds to wait for each model call. openai_decisions only. */
+            /**
+             * Seconds to wait for each model call. openai_decisions and azure_openai_decisions
+             * only.
+             */
             fun timeoutSeconds(timeoutSeconds: Long?) =
                 timeoutSeconds(JsonField.ofNullable(timeoutSeconds))
 
@@ -2085,8 +2110,9 @@ private constructor(
     }
 
     /**
-     * typesafe for Jev and SemIf, typesafe_compatible for a TypeSafe-compatible endpoint, or
-     * openai_decisions.
+     * typesafe for Jev and SemIf, typesafe_compatible for a TypeSafe-compatible endpoint,
+     * openai_decisions, or azure_openai_decisions for the Decisions API on an Azure OpenAI
+     * resource.
      */
     class Provider @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
 
@@ -2108,6 +2134,8 @@ private constructor(
 
             @JvmField val OPENAI_DECISIONS = of("openai_decisions")
 
+            @JvmField val AZURE_OPENAI_DECISIONS = of("azure_openai_decisions")
+
             @JvmStatic fun of(value: String) = Provider(JsonField.of(value))
         }
 
@@ -2116,6 +2144,7 @@ private constructor(
             TYPESAFE,
             TYPESAFE_COMPATIBLE,
             OPENAI_DECISIONS,
+            AZURE_OPENAI_DECISIONS,
         }
 
         /**
@@ -2131,6 +2160,7 @@ private constructor(
             TYPESAFE,
             TYPESAFE_COMPATIBLE,
             OPENAI_DECISIONS,
+            AZURE_OPENAI_DECISIONS,
             /** An enum member indicating that [Provider] was instantiated with an unknown value. */
             _UNKNOWN,
         }
@@ -2147,6 +2177,7 @@ private constructor(
                 TYPESAFE -> Value.TYPESAFE
                 TYPESAFE_COMPATIBLE -> Value.TYPESAFE_COMPATIBLE
                 OPENAI_DECISIONS -> Value.OPENAI_DECISIONS
+                AZURE_OPENAI_DECISIONS -> Value.AZURE_OPENAI_DECISIONS
                 else -> Value._UNKNOWN
             }
 
@@ -2164,6 +2195,7 @@ private constructor(
                 TYPESAFE -> Known.TYPESAFE
                 TYPESAFE_COMPATIBLE -> Known.TYPESAFE_COMPATIBLE
                 OPENAI_DECISIONS -> Known.OPENAI_DECISIONS
+                AZURE_OPENAI_DECISIONS -> Known.AZURE_OPENAI_DECISIONS
                 else -> throw LangChainInvalidDataException("Unknown Provider: $value")
             }
 
