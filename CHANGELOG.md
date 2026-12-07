@@ -1,5 +1,35 @@
 # Changelog
 
+## [0.1.0-beta.31](https://github.com/langchain-ai/langsmith-java/compare/v0.1.0-beta.30...v0.1.0-beta.31) (2026-12-07)
+
+
+### Features
+
+* add Azure OpenAI as a decision-model provider ([803a401](https://github.com/langchain-ai/langsmith-java/commit/803a401259a185860d2a156d446bbb27cf2956df))
+* **annotation-queues:** record finals as feedback on the item's run ([e3cd810](https://github.com/langchain-ai/langsmith-java/commit/e3cd810fac84ec19f0faa47182aaefa71f545eb9))
+* **annotation-queues:** separate Disagreed from Completed in the review sidebar and queue Overview ([5d6218f](https://github.com/langchain-ai/langsmith-java/commit/5d6218fac4a05527e09ca66c44e9e6553507eb0c))
+* **authz:** switch checks to the renamed permissions [resolves ENT-2053] ([d03cd98](https://github.com/langchain-ai/langsmith-java/commit/d03cd9811f2045a875789b978bc2fc6ca2190c4f))
+* **deprecation:** move the v1 SaaS sunset to Feb 15, 2027 ([38a027b](https://github.com/langchain-ai/langsmith-java/commit/38a027bc58a915d3969855bbb465dec25c1b5602))
+* **mcp:** let agents set up online evaluation and automation rules ([beffd52](https://github.com/langchain-ai/langsmith-java/commit/beffd52cd388e5e8f8a713355895bd96a6afcb4e))
+* **sandboxes:** publish the sandbox architecture field ([f68063d](https://github.com/langchain-ai/langsmith-java/commit/f68063d644a1d87f374c855c1acfb934605ccd90))
+* **sql:** stream SQL query results on request ([dc5480d](https://github.com/langchain-ai/langsmith-java/commit/dc5480d3efb77074b6f2e3c4fa24a993f1fde9a8))
+
+
+### Bug Fixes
+
+* **annotation-queues:** restore legacy single-review completion for service accounts ([c814481](https://github.com/langchain-ai/langsmith-java/commit/c814481749d04130ecbd76b3957a25af823a9953))
+* **sdk:** don't retry datasets clone ([2717dc9](https://github.com/langchain-ai/langsmith-java/commit/2717dc91be2b4a6f56a7a98bbdcb91a61e925ed2))
+
+
+### Chores
+
+* **deps:** bump the minor-and-patch group across 1 directory with 3 updates ([509fc9c](https://github.com/langchain-ai/langsmith-java/commit/509fc9cc2068b0457eb032a672c8e23aafd93bba))
+
+
+### Documentation
+
+* document v2 query filter syntax ([391bc75](https://github.com/langchain-ai/langsmith-java/commit/391bc7567a882b81af24a70cc163ae6dc65a1480))
+
 ## [0.1.0-beta.30](https://github.com/langchain-ai/langsmith-java/compare/v0.1.0-beta.29...v0.1.0-beta.30) (2026-12-02)
 
 
