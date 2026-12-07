@@ -102,7 +102,7 @@ class AnnotationQueueServiceImpl internal constructor(private val clientOptions:
         withRawResponse().annotationQueues(params, requestOptions).parse()
 
     @Deprecated(
-        "Deprecated: use the annotation queue items create_status method (POST /api/v1/platform/annotation-queues/items/{queue_item_id}/status) instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items create_status method (POST /api/v1/platform/annotation-queues/items/{queue_item_id}/status) instead. Will be removed after Feb 15, 2027."
     )
     override fun createRunStatus(
         params: AnnotationQueueCreateRunStatusParams,
@@ -140,7 +140,7 @@ class AnnotationQueueServiceImpl internal constructor(private val clientOptions:
         withRawResponse().retrieveQueues(params, requestOptions).parse()
 
     @Deprecated(
-        "Deprecated: use the annotation queue items list and retrieve_placement methods instead, which call GET /api/v1/platform/annotation-queues/{queue_id}/items and GET /api/v1/platform/annotation-queues/{queue_id}/items/{item_id}/placement. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items list and retrieve_placement methods instead, which call GET /api/v1/platform/annotation-queues/{queue_id}/items and GET /api/v1/platform/annotation-queues/{queue_id}/items/{item_id}/placement. Will be removed after Feb 15, 2027."
     )
     override fun retrieveRun(
         params: AnnotationQueueRetrieveRunParams,
@@ -150,7 +150,7 @@ class AnnotationQueueServiceImpl internal constructor(private val clientOptions:
         withRawResponse().retrieveRun(params, requestOptions).parse()
 
     @Deprecated(
-        "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count) with the desired status instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count) with the desired status instead. Will be removed after Feb 15, 2027."
     )
     override fun retrieveSize(
         params: AnnotationQueueRetrieveSizeParams,
@@ -160,7 +160,7 @@ class AnnotationQueueServiceImpl internal constructor(private val clientOptions:
         withRawResponse().retrieveSize(params, requestOptions).parse()
 
     @Deprecated(
-        "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=archived) instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=archived) instead. Will be removed after Feb 15, 2027."
     )
     override fun retrieveTotalArchived(
         params: AnnotationQueueRetrieveTotalArchivedParams,
@@ -170,7 +170,7 @@ class AnnotationQueueServiceImpl internal constructor(private val clientOptions:
         withRawResponse().retrieveTotalArchived(params, requestOptions).parse()
 
     @Deprecated(
-        "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=all) instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=all) instead. Will be removed after Feb 15, 2027."
     )
     override fun retrieveTotalSize(
         params: AnnotationQueueRetrieveTotalSizeParams,
@@ -334,7 +334,7 @@ class AnnotationQueueServiceImpl internal constructor(private val clientOptions:
             jsonHandler<AnnotationQueueCreateRunStatusResponse>(clientOptions.jsonMapper)
 
         @Deprecated(
-            "Deprecated: use the annotation queue items create_status method (POST /api/v1/platform/annotation-queues/items/{queue_item_id}/status) instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items create_status method (POST /api/v1/platform/annotation-queues/items/{queue_item_id}/status) instead. Will be removed after Feb 15, 2027."
         )
         override fun createRunStatus(
             params: AnnotationQueueCreateRunStatusParams,
@@ -512,7 +512,7 @@ class AnnotationQueueServiceImpl internal constructor(private val clientOptions:
             jsonHandler<RunSchemaWithAnnotationQueueInfo>(clientOptions.jsonMapper)
 
         @Deprecated(
-            "Deprecated: use the annotation queue items list and retrieve_placement methods instead, which call GET /api/v1/platform/annotation-queues/{queue_id}/items and GET /api/v1/platform/annotation-queues/{queue_id}/items/{item_id}/placement. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items list and retrieve_placement methods instead, which call GET /api/v1/platform/annotation-queues/{queue_id}/items and GET /api/v1/platform/annotation-queues/{queue_id}/items/{item_id}/placement. Will be removed after Feb 15, 2027."
         )
         override fun retrieveRun(
             params: AnnotationQueueRetrieveRunParams,
@@ -552,7 +552,7 @@ class AnnotationQueueServiceImpl internal constructor(private val clientOptions:
             jsonHandler<AnnotationQueueSizeSchema>(clientOptions.jsonMapper)
 
         @Deprecated(
-            "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count) with the desired status instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count) with the desired status instead. Will be removed after Feb 15, 2027."
         )
         override fun retrieveSize(
             params: AnnotationQueueRetrieveSizeParams,
@@ -585,7 +585,7 @@ class AnnotationQueueServiceImpl internal constructor(private val clientOptions:
             jsonHandler<AnnotationQueueSizeSchema>(clientOptions.jsonMapper)
 
         @Deprecated(
-            "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=archived) instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=archived) instead. Will be removed after Feb 15, 2027."
         )
         override fun retrieveTotalArchived(
             params: AnnotationQueueRetrieveTotalArchivedParams,
@@ -624,7 +624,7 @@ class AnnotationQueueServiceImpl internal constructor(private val clientOptions:
             jsonHandler<AnnotationQueueSizeSchema>(clientOptions.jsonMapper)
 
         @Deprecated(
-            "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=all) instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=all) instead. Will be removed after Feb 15, 2027."
         )
         override fun retrieveTotalSize(
             params: AnnotationQueueRetrieveTotalSizeParams,

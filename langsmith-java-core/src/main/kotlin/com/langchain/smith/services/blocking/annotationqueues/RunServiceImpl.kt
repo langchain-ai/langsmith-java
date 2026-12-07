@@ -43,7 +43,7 @@ class RunServiceImpl internal constructor(private val clientOptions: ClientOptio
         RunServiceImpl(clientOptions.toBuilder().apply(modifier::accept).build())
 
     @Deprecated(
-        "Deprecated: use annotationQueues().items().create() instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use annotationQueues().items().create() instead. Will be removed after Feb 15, 2027."
     )
     override fun create(
         params: RunCreateParams,
@@ -53,7 +53,7 @@ class RunServiceImpl internal constructor(private val clientOptions: ClientOptio
         withRawResponse().create(params, requestOptions).parse()
 
     @Deprecated(
-        "Deprecated: use the annotation queue items update method (PATCH /api/v1/platform/annotation-queues/{queue_id}/items/{item_id}) instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items update method (PATCH /api/v1/platform/annotation-queues/{queue_id}/items/{item_id}) instead. Will be removed after Feb 15, 2027."
     )
     override fun update(
         params: RunUpdateParams,
@@ -63,7 +63,7 @@ class RunServiceImpl internal constructor(private val clientOptions: ClientOptio
         withRawResponse().update(params, requestOptions).parse()
 
     @Deprecated(
-        "Deprecated: use the annotation queue items list method (GET /api/v1/platform/annotation-queues/{queue_id}/items) instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items list method (GET /api/v1/platform/annotation-queues/{queue_id}/items) instead. Will be removed after Feb 15, 2027."
     )
     override fun list(
         params: RunListParams,
@@ -73,7 +73,7 @@ class RunServiceImpl internal constructor(private val clientOptions: ClientOptio
         withRawResponse().list(params, requestOptions).parse()
 
     @Deprecated(
-        "Deprecated: use annotationQueues().items().create() instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use annotationQueues().items().create() instead. Will be removed after Feb 15, 2027."
     )
     override fun createByKey(
         params: RunCreateByKeyParams,
@@ -83,7 +83,7 @@ class RunServiceImpl internal constructor(private val clientOptions: ClientOptio
         withRawResponse().createByKey(params, requestOptions).parse()
 
     @Deprecated(
-        "Deprecated: use the annotation queue items delete_all method (POST /api/v1/platform/annotation-queues/{queue_id}/items/delete) instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items delete_all method (POST /api/v1/platform/annotation-queues/{queue_id}/items/delete) instead. Will be removed after Feb 15, 2027."
     )
     override fun deleteAll(
         params: RunDeleteAllParams,
@@ -93,7 +93,7 @@ class RunServiceImpl internal constructor(private val clientOptions: ClientOptio
         withRawResponse().deleteAll(params, requestOptions).parse()
 
     @Deprecated(
-        "Deprecated: use the annotation queue items delete_all method (POST /api/v1/platform/annotation-queues/{queue_id}/items/delete) with the item ID instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items delete_all method (POST /api/v1/platform/annotation-queues/{queue_id}/items/delete) with the item ID instead. Will be removed after Feb 15, 2027."
     )
     override fun deleteQueue(
         params: RunDeleteQueueParams,
@@ -119,7 +119,7 @@ class RunServiceImpl internal constructor(private val clientOptions: ClientOptio
             jsonHandler<List<RunCreateResponse>>(clientOptions.jsonMapper)
 
         @Deprecated(
-            "Deprecated: use annotationQueues().items().create() instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use annotationQueues().items().create() instead. Will be removed after Feb 15, 2027."
         )
         override fun create(
             params: RunCreateParams,
@@ -153,7 +153,7 @@ class RunServiceImpl internal constructor(private val clientOptions: ClientOptio
             jsonHandler<RunUpdateResponse>(clientOptions.jsonMapper)
 
         @Deprecated(
-            "Deprecated: use the annotation queue items update method (PATCH /api/v1/platform/annotation-queues/{queue_id}/items/{item_id}) instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items update method (PATCH /api/v1/platform/annotation-queues/{queue_id}/items/{item_id}) instead. Will be removed after Feb 15, 2027."
         )
         override fun update(
             params: RunUpdateParams,
@@ -194,7 +194,7 @@ class RunServiceImpl internal constructor(private val clientOptions: ClientOptio
             jsonHandler<List<RunSchemaWithAnnotationQueueInfo>>(clientOptions.jsonMapper)
 
         @Deprecated(
-            "Deprecated: use the annotation queue items list method (GET /api/v1/platform/annotation-queues/{queue_id}/items) instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items list method (GET /api/v1/platform/annotation-queues/{queue_id}/items) instead. Will be removed after Feb 15, 2027."
         )
         override fun list(
             params: RunListParams,
@@ -227,7 +227,7 @@ class RunServiceImpl internal constructor(private val clientOptions: ClientOptio
             jsonHandler<List<RunCreateByKeyResponse>>(clientOptions.jsonMapper)
 
         @Deprecated(
-            "Deprecated: use annotationQueues().items().create() instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use annotationQueues().items().create() instead. Will be removed after Feb 15, 2027."
         )
         override fun createByKey(
             params: RunCreateByKeyParams,
@@ -268,7 +268,7 @@ class RunServiceImpl internal constructor(private val clientOptions: ClientOptio
             jsonHandler<RunDeleteAllResponse>(clientOptions.jsonMapper)
 
         @Deprecated(
-            "Deprecated: use the annotation queue items delete_all method (POST /api/v1/platform/annotation-queues/{queue_id}/items/delete) instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items delete_all method (POST /api/v1/platform/annotation-queues/{queue_id}/items/delete) instead. Will be removed after Feb 15, 2027."
         )
         override fun deleteAll(
             params: RunDeleteAllParams,
@@ -309,7 +309,7 @@ class RunServiceImpl internal constructor(private val clientOptions: ClientOptio
             jsonHandler<RunDeleteQueueResponse>(clientOptions.jsonMapper)
 
         @Deprecated(
-            "Deprecated: use the annotation queue items delete_all method (POST /api/v1/platform/annotation-queues/{queue_id}/items/delete) with the item ID instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items delete_all method (POST /api/v1/platform/annotation-queues/{queue_id}/items/delete) with the item ID instead. Will be removed after Feb 15, 2027."
         )
         override fun deleteQueue(
             params: RunDeleteQueueParams,

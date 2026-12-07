@@ -178,7 +178,7 @@ interface AnnotationQueueServiceAsync {
 
     /** Create Identity Annotation Queue Run Status */
     @Deprecated(
-        "Deprecated: use the annotation queue items create_status method (POST /api/v1/platform/annotation-queues/items/{queue_item_id}/status) instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items create_status method (POST /api/v1/platform/annotation-queues/items/{queue_item_id}/status) instead. Will be removed after Feb 15, 2027."
     )
     fun createRunStatus(
         annotationQueueRunId: String
@@ -187,7 +187,7 @@ interface AnnotationQueueServiceAsync {
 
     /** @see createRunStatus */
     @Deprecated(
-        "Deprecated: use the annotation queue items create_status method (POST /api/v1/platform/annotation-queues/items/{queue_item_id}/status) instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items create_status method (POST /api/v1/platform/annotation-queues/items/{queue_item_id}/status) instead. Will be removed after Feb 15, 2027."
     )
     fun createRunStatus(
         annotationQueueRunId: String,
@@ -201,7 +201,7 @@ interface AnnotationQueueServiceAsync {
 
     /** @see createRunStatus */
     @Deprecated(
-        "Deprecated: use the annotation queue items create_status method (POST /api/v1/platform/annotation-queues/items/{queue_item_id}/status) instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items create_status method (POST /api/v1/platform/annotation-queues/items/{queue_item_id}/status) instead. Will be removed after Feb 15, 2027."
     )
     fun createRunStatus(
         annotationQueueRunId: String,
@@ -211,7 +211,7 @@ interface AnnotationQueueServiceAsync {
 
     /** @see createRunStatus */
     @Deprecated(
-        "Deprecated: use the annotation queue items create_status method (POST /api/v1/platform/annotation-queues/items/{queue_item_id}/status) instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items create_status method (POST /api/v1/platform/annotation-queues/items/{queue_item_id}/status) instead. Will be removed after Feb 15, 2027."
     )
     fun createRunStatus(
         params: AnnotationQueueCreateRunStatusParams,
@@ -220,7 +220,7 @@ interface AnnotationQueueServiceAsync {
 
     /** @see createRunStatus */
     @Deprecated(
-        "Deprecated: use the annotation queue items create_status method (POST /api/v1/platform/annotation-queues/items/{queue_item_id}/status) instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items create_status method (POST /api/v1/platform/annotation-queues/items/{queue_item_id}/status) instead. Will be removed after Feb 15, 2027."
     )
     fun createRunStatus(
         params: AnnotationQueueCreateRunStatusParams
@@ -229,7 +229,7 @@ interface AnnotationQueueServiceAsync {
 
     /** @see createRunStatus */
     @Deprecated(
-        "Deprecated: use the annotation queue items create_status method (POST /api/v1/platform/annotation-queues/items/{queue_item_id}/status) instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items create_status method (POST /api/v1/platform/annotation-queues/items/{queue_item_id}/status) instead. Will be removed after Feb 15, 2027."
     )
     fun createRunStatus(
         annotationQueueRunId: String,
@@ -357,7 +357,7 @@ interface AnnotationQueueServiceAsync {
 
     /** Get a run from an annotation queue */
     @Deprecated(
-        "Deprecated: use the annotation queue items list and retrieve_placement methods instead, which call GET /api/v1/platform/annotation-queues/{queue_id}/items and GET /api/v1/platform/annotation-queues/{queue_id}/items/{item_id}/placement. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items list and retrieve_placement methods instead, which call GET /api/v1/platform/annotation-queues/{queue_id}/items and GET /api/v1/platform/annotation-queues/{queue_id}/items/{item_id}/placement. Will be removed after Feb 15, 2027."
     )
     fun retrieveRun(
         index: Long,
@@ -367,7 +367,7 @@ interface AnnotationQueueServiceAsync {
 
     /** @see retrieveRun */
     @Deprecated(
-        "Deprecated: use the annotation queue items list and retrieve_placement methods instead, which call GET /api/v1/platform/annotation-queues/{queue_id}/items and GET /api/v1/platform/annotation-queues/{queue_id}/items/{item_id}/placement. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items list and retrieve_placement methods instead, which call GET /api/v1/platform/annotation-queues/{queue_id}/items and GET /api/v1/platform/annotation-queues/{queue_id}/items/{item_id}/placement. Will be removed after Feb 15, 2027."
     )
     fun retrieveRun(
         index: Long,
@@ -378,7 +378,7 @@ interface AnnotationQueueServiceAsync {
 
     /** @see retrieveRun */
     @Deprecated(
-        "Deprecated: use the annotation queue items list and retrieve_placement methods instead, which call GET /api/v1/platform/annotation-queues/{queue_id}/items and GET /api/v1/platform/annotation-queues/{queue_id}/items/{item_id}/placement. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items list and retrieve_placement methods instead, which call GET /api/v1/platform/annotation-queues/{queue_id}/items and GET /api/v1/platform/annotation-queues/{queue_id}/items/{item_id}/placement. Will be removed after Feb 15, 2027."
     )
     fun retrieveRun(
         params: AnnotationQueueRetrieveRunParams
@@ -387,7 +387,7 @@ interface AnnotationQueueServiceAsync {
 
     /** @see retrieveRun */
     @Deprecated(
-        "Deprecated: use the annotation queue items list and retrieve_placement methods instead, which call GET /api/v1/platform/annotation-queues/{queue_id}/items and GET /api/v1/platform/annotation-queues/{queue_id}/items/{item_id}/placement. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items list and retrieve_placement methods instead, which call GET /api/v1/platform/annotation-queues/{queue_id}/items and GET /api/v1/platform/annotation-queues/{queue_id}/items/{item_id}/placement. Will be removed after Feb 15, 2027."
     )
     fun retrieveRun(
         params: AnnotationQueueRetrieveRunParams,
@@ -396,14 +396,14 @@ interface AnnotationQueueServiceAsync {
 
     /** Get Size From Annotation Queue */
     @Deprecated(
-        "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count) with the desired status instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count) with the desired status instead. Will be removed after Feb 15, 2027."
     )
     fun retrieveSize(queueId: String): CompletableFuture<AnnotationQueueSizeSchema> =
         retrieveSize(queueId, AnnotationQueueRetrieveSizeParams.none())
 
     /** @see retrieveSize */
     @Deprecated(
-        "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count) with the desired status instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count) with the desired status instead. Will be removed after Feb 15, 2027."
     )
     fun retrieveSize(
         queueId: String,
@@ -414,7 +414,7 @@ interface AnnotationQueueServiceAsync {
 
     /** @see retrieveSize */
     @Deprecated(
-        "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count) with the desired status instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count) with the desired status instead. Will be removed after Feb 15, 2027."
     )
     fun retrieveSize(
         queueId: String,
@@ -424,7 +424,7 @@ interface AnnotationQueueServiceAsync {
 
     /** @see retrieveSize */
     @Deprecated(
-        "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count) with the desired status instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count) with the desired status instead. Will be removed after Feb 15, 2027."
     )
     fun retrieveSize(
         params: AnnotationQueueRetrieveSizeParams,
@@ -433,7 +433,7 @@ interface AnnotationQueueServiceAsync {
 
     /** @see retrieveSize */
     @Deprecated(
-        "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count) with the desired status instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count) with the desired status instead. Will be removed after Feb 15, 2027."
     )
     fun retrieveSize(
         params: AnnotationQueueRetrieveSizeParams
@@ -441,7 +441,7 @@ interface AnnotationQueueServiceAsync {
 
     /** @see retrieveSize */
     @Deprecated(
-        "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count) with the desired status instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count) with the desired status instead. Will be removed after Feb 15, 2027."
     )
     fun retrieveSize(
         queueId: String,
@@ -451,14 +451,14 @@ interface AnnotationQueueServiceAsync {
 
     /** Get Total Archived From Annotation Queue */
     @Deprecated(
-        "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=archived) instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=archived) instead. Will be removed after Feb 15, 2027."
     )
     fun retrieveTotalArchived(queueId: String): CompletableFuture<AnnotationQueueSizeSchema> =
         retrieveTotalArchived(queueId, AnnotationQueueRetrieveTotalArchivedParams.none())
 
     /** @see retrieveTotalArchived */
     @Deprecated(
-        "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=archived) instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=archived) instead. Will be removed after Feb 15, 2027."
     )
     fun retrieveTotalArchived(
         queueId: String,
@@ -470,7 +470,7 @@ interface AnnotationQueueServiceAsync {
 
     /** @see retrieveTotalArchived */
     @Deprecated(
-        "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=archived) instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=archived) instead. Will be removed after Feb 15, 2027."
     )
     fun retrieveTotalArchived(
         queueId: String,
@@ -481,7 +481,7 @@ interface AnnotationQueueServiceAsync {
 
     /** @see retrieveTotalArchived */
     @Deprecated(
-        "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=archived) instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=archived) instead. Will be removed after Feb 15, 2027."
     )
     fun retrieveTotalArchived(
         params: AnnotationQueueRetrieveTotalArchivedParams,
@@ -490,7 +490,7 @@ interface AnnotationQueueServiceAsync {
 
     /** @see retrieveTotalArchived */
     @Deprecated(
-        "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=archived) instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=archived) instead. Will be removed after Feb 15, 2027."
     )
     fun retrieveTotalArchived(
         params: AnnotationQueueRetrieveTotalArchivedParams
@@ -499,7 +499,7 @@ interface AnnotationQueueServiceAsync {
 
     /** @see retrieveTotalArchived */
     @Deprecated(
-        "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=archived) instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=archived) instead. Will be removed after Feb 15, 2027."
     )
     fun retrieveTotalArchived(
         queueId: String,
@@ -513,14 +513,14 @@ interface AnnotationQueueServiceAsync {
 
     /** Get Total Size From Annotation Queue */
     @Deprecated(
-        "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=all) instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=all) instead. Will be removed after Feb 15, 2027."
     )
     fun retrieveTotalSize(queueId: String): CompletableFuture<AnnotationQueueSizeSchema> =
         retrieveTotalSize(queueId, AnnotationQueueRetrieveTotalSizeParams.none())
 
     /** @see retrieveTotalSize */
     @Deprecated(
-        "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=all) instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=all) instead. Will be removed after Feb 15, 2027."
     )
     fun retrieveTotalSize(
         queueId: String,
@@ -532,7 +532,7 @@ interface AnnotationQueueServiceAsync {
 
     /** @see retrieveTotalSize */
     @Deprecated(
-        "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=all) instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=all) instead. Will be removed after Feb 15, 2027."
     )
     fun retrieveTotalSize(
         queueId: String,
@@ -543,7 +543,7 @@ interface AnnotationQueueServiceAsync {
 
     /** @see retrieveTotalSize */
     @Deprecated(
-        "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=all) instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=all) instead. Will be removed after Feb 15, 2027."
     )
     fun retrieveTotalSize(
         params: AnnotationQueueRetrieveTotalSizeParams,
@@ -552,7 +552,7 @@ interface AnnotationQueueServiceAsync {
 
     /** @see retrieveTotalSize */
     @Deprecated(
-        "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=all) instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=all) instead. Will be removed after Feb 15, 2027."
     )
     fun retrieveTotalSize(
         params: AnnotationQueueRetrieveTotalSizeParams
@@ -561,7 +561,7 @@ interface AnnotationQueueServiceAsync {
 
     /** @see retrieveTotalSize */
     @Deprecated(
-        "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=all) instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=all) instead. Will be removed after Feb 15, 2027."
     )
     fun retrieveTotalSize(
         queueId: String,
@@ -740,7 +740,7 @@ interface AnnotationQueueServiceAsync {
          * [AnnotationQueueServiceAsync.createRunStatus].
          */
         @Deprecated(
-            "Deprecated: use the annotation queue items create_status method (POST /api/v1/platform/annotation-queues/items/{queue_item_id}/status) instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items create_status method (POST /api/v1/platform/annotation-queues/items/{queue_item_id}/status) instead. Will be removed after Feb 15, 2027."
         )
         fun createRunStatus(
             annotationQueueRunId: String
@@ -749,7 +749,7 @@ interface AnnotationQueueServiceAsync {
 
         /** @see createRunStatus */
         @Deprecated(
-            "Deprecated: use the annotation queue items create_status method (POST /api/v1/platform/annotation-queues/items/{queue_item_id}/status) instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items create_status method (POST /api/v1/platform/annotation-queues/items/{queue_item_id}/status) instead. Will be removed after Feb 15, 2027."
         )
         fun createRunStatus(
             annotationQueueRunId: String,
@@ -764,7 +764,7 @@ interface AnnotationQueueServiceAsync {
 
         /** @see createRunStatus */
         @Deprecated(
-            "Deprecated: use the annotation queue items create_status method (POST /api/v1/platform/annotation-queues/items/{queue_item_id}/status) instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items create_status method (POST /api/v1/platform/annotation-queues/items/{queue_item_id}/status) instead. Will be removed after Feb 15, 2027."
         )
         fun createRunStatus(
             annotationQueueRunId: String,
@@ -775,7 +775,7 @@ interface AnnotationQueueServiceAsync {
 
         /** @see createRunStatus */
         @Deprecated(
-            "Deprecated: use the annotation queue items create_status method (POST /api/v1/platform/annotation-queues/items/{queue_item_id}/status) instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items create_status method (POST /api/v1/platform/annotation-queues/items/{queue_item_id}/status) instead. Will be removed after Feb 15, 2027."
         )
         fun createRunStatus(
             params: AnnotationQueueCreateRunStatusParams,
@@ -784,7 +784,7 @@ interface AnnotationQueueServiceAsync {
 
         /** @see createRunStatus */
         @Deprecated(
-            "Deprecated: use the annotation queue items create_status method (POST /api/v1/platform/annotation-queues/items/{queue_item_id}/status) instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items create_status method (POST /api/v1/platform/annotation-queues/items/{queue_item_id}/status) instead. Will be removed after Feb 15, 2027."
         )
         fun createRunStatus(
             params: AnnotationQueueCreateRunStatusParams
@@ -793,7 +793,7 @@ interface AnnotationQueueServiceAsync {
 
         /** @see createRunStatus */
         @Deprecated(
-            "Deprecated: use the annotation queue items create_status method (POST /api/v1/platform/annotation-queues/items/{queue_item_id}/status) instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items create_status method (POST /api/v1/platform/annotation-queues/items/{queue_item_id}/status) instead. Will be removed after Feb 15, 2027."
         )
         fun createRunStatus(
             annotationQueueRunId: String,
@@ -943,7 +943,7 @@ interface AnnotationQueueServiceAsync {
          * but is otherwise the same as [AnnotationQueueServiceAsync.retrieveRun].
          */
         @Deprecated(
-            "Deprecated: use the annotation queue items list and retrieve_placement methods instead, which call GET /api/v1/platform/annotation-queues/{queue_id}/items and GET /api/v1/platform/annotation-queues/{queue_id}/items/{item_id}/placement. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items list and retrieve_placement methods instead, which call GET /api/v1/platform/annotation-queues/{queue_id}/items and GET /api/v1/platform/annotation-queues/{queue_id}/items/{item_id}/placement. Will be removed after Feb 15, 2027."
         )
         fun retrieveRun(
             index: Long,
@@ -953,7 +953,7 @@ interface AnnotationQueueServiceAsync {
 
         /** @see retrieveRun */
         @Deprecated(
-            "Deprecated: use the annotation queue items list and retrieve_placement methods instead, which call GET /api/v1/platform/annotation-queues/{queue_id}/items and GET /api/v1/platform/annotation-queues/{queue_id}/items/{item_id}/placement. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items list and retrieve_placement methods instead, which call GET /api/v1/platform/annotation-queues/{queue_id}/items and GET /api/v1/platform/annotation-queues/{queue_id}/items/{item_id}/placement. Will be removed after Feb 15, 2027."
         )
         fun retrieveRun(
             index: Long,
@@ -964,7 +964,7 @@ interface AnnotationQueueServiceAsync {
 
         /** @see retrieveRun */
         @Deprecated(
-            "Deprecated: use the annotation queue items list and retrieve_placement methods instead, which call GET /api/v1/platform/annotation-queues/{queue_id}/items and GET /api/v1/platform/annotation-queues/{queue_id}/items/{item_id}/placement. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items list and retrieve_placement methods instead, which call GET /api/v1/platform/annotation-queues/{queue_id}/items and GET /api/v1/platform/annotation-queues/{queue_id}/items/{item_id}/placement. Will be removed after Feb 15, 2027."
         )
         fun retrieveRun(
             params: AnnotationQueueRetrieveRunParams
@@ -973,7 +973,7 @@ interface AnnotationQueueServiceAsync {
 
         /** @see retrieveRun */
         @Deprecated(
-            "Deprecated: use the annotation queue items list and retrieve_placement methods instead, which call GET /api/v1/platform/annotation-queues/{queue_id}/items and GET /api/v1/platform/annotation-queues/{queue_id}/items/{item_id}/placement. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items list and retrieve_placement methods instead, which call GET /api/v1/platform/annotation-queues/{queue_id}/items and GET /api/v1/platform/annotation-queues/{queue_id}/items/{item_id}/placement. Will be removed after Feb 15, 2027."
         )
         fun retrieveRun(
             params: AnnotationQueueRetrieveRunParams,
@@ -985,7 +985,7 @@ interface AnnotationQueueServiceAsync {
          * otherwise the same as [AnnotationQueueServiceAsync.retrieveSize].
          */
         @Deprecated(
-            "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count) with the desired status instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count) with the desired status instead. Will be removed after Feb 15, 2027."
         )
         fun retrieveSize(
             queueId: String
@@ -994,7 +994,7 @@ interface AnnotationQueueServiceAsync {
 
         /** @see retrieveSize */
         @Deprecated(
-            "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count) with the desired status instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count) with the desired status instead. Will be removed after Feb 15, 2027."
         )
         fun retrieveSize(
             queueId: String,
@@ -1005,7 +1005,7 @@ interface AnnotationQueueServiceAsync {
 
         /** @see retrieveSize */
         @Deprecated(
-            "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count) with the desired status instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count) with the desired status instead. Will be removed after Feb 15, 2027."
         )
         fun retrieveSize(
             queueId: String,
@@ -1015,7 +1015,7 @@ interface AnnotationQueueServiceAsync {
 
         /** @see retrieveSize */
         @Deprecated(
-            "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count) with the desired status instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count) with the desired status instead. Will be removed after Feb 15, 2027."
         )
         fun retrieveSize(
             params: AnnotationQueueRetrieveSizeParams,
@@ -1024,7 +1024,7 @@ interface AnnotationQueueServiceAsync {
 
         /** @see retrieveSize */
         @Deprecated(
-            "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count) with the desired status instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count) with the desired status instead. Will be removed after Feb 15, 2027."
         )
         fun retrieveSize(
             params: AnnotationQueueRetrieveSizeParams
@@ -1033,7 +1033,7 @@ interface AnnotationQueueServiceAsync {
 
         /** @see retrieveSize */
         @Deprecated(
-            "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count) with the desired status instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count) with the desired status instead. Will be removed after Feb 15, 2027."
         )
         fun retrieveSize(
             queueId: String,
@@ -1047,7 +1047,7 @@ interface AnnotationQueueServiceAsync {
          * [AnnotationQueueServiceAsync.retrieveTotalArchived].
          */
         @Deprecated(
-            "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=archived) instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=archived) instead. Will be removed after Feb 15, 2027."
         )
         fun retrieveTotalArchived(
             queueId: String
@@ -1056,7 +1056,7 @@ interface AnnotationQueueServiceAsync {
 
         /** @see retrieveTotalArchived */
         @Deprecated(
-            "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=archived) instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=archived) instead. Will be removed after Feb 15, 2027."
         )
         fun retrieveTotalArchived(
             queueId: String,
@@ -1068,7 +1068,7 @@ interface AnnotationQueueServiceAsync {
 
         /** @see retrieveTotalArchived */
         @Deprecated(
-            "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=archived) instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=archived) instead. Will be removed after Feb 15, 2027."
         )
         fun retrieveTotalArchived(
             queueId: String,
@@ -1079,7 +1079,7 @@ interface AnnotationQueueServiceAsync {
 
         /** @see retrieveTotalArchived */
         @Deprecated(
-            "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=archived) instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=archived) instead. Will be removed after Feb 15, 2027."
         )
         fun retrieveTotalArchived(
             params: AnnotationQueueRetrieveTotalArchivedParams,
@@ -1088,7 +1088,7 @@ interface AnnotationQueueServiceAsync {
 
         /** @see retrieveTotalArchived */
         @Deprecated(
-            "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=archived) instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=archived) instead. Will be removed after Feb 15, 2027."
         )
         fun retrieveTotalArchived(
             params: AnnotationQueueRetrieveTotalArchivedParams
@@ -1097,7 +1097,7 @@ interface AnnotationQueueServiceAsync {
 
         /** @see retrieveTotalArchived */
         @Deprecated(
-            "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=archived) instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=archived) instead. Will be removed after Feb 15, 2027."
         )
         fun retrieveTotalArchived(
             queueId: String,
@@ -1114,7 +1114,7 @@ interface AnnotationQueueServiceAsync {
          * but is otherwise the same as [AnnotationQueueServiceAsync.retrieveTotalSize].
          */
         @Deprecated(
-            "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=all) instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=all) instead. Will be removed after Feb 15, 2027."
         )
         fun retrieveTotalSize(
             queueId: String
@@ -1123,7 +1123,7 @@ interface AnnotationQueueServiceAsync {
 
         /** @see retrieveTotalSize */
         @Deprecated(
-            "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=all) instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=all) instead. Will be removed after Feb 15, 2027."
         )
         fun retrieveTotalSize(
             queueId: String,
@@ -1135,7 +1135,7 @@ interface AnnotationQueueServiceAsync {
 
         /** @see retrieveTotalSize */
         @Deprecated(
-            "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=all) instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=all) instead. Will be removed after Feb 15, 2027."
         )
         fun retrieveTotalSize(
             queueId: String,
@@ -1146,7 +1146,7 @@ interface AnnotationQueueServiceAsync {
 
         /** @see retrieveTotalSize */
         @Deprecated(
-            "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=all) instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=all) instead. Will be removed after Feb 15, 2027."
         )
         fun retrieveTotalSize(
             params: AnnotationQueueRetrieveTotalSizeParams,
@@ -1155,7 +1155,7 @@ interface AnnotationQueueServiceAsync {
 
         /** @see retrieveTotalSize */
         @Deprecated(
-            "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=all) instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=all) instead. Will be removed after Feb 15, 2027."
         )
         fun retrieveTotalSize(
             params: AnnotationQueueRetrieveTotalSizeParams
@@ -1164,7 +1164,7 @@ interface AnnotationQueueServiceAsync {
 
         /** @see retrieveTotalSize */
         @Deprecated(
-            "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=all) instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count?status=all) instead. Will be removed after Feb 15, 2027."
         )
         fun retrieveTotalSize(
             queueId: String,

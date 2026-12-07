@@ -24,7 +24,7 @@ import kotlin.jvm.optionals.getOrNull
 
 /** Self-hosted deployments require LangSmith `v0.16` or later. */
 @Deprecated(
-    "Deprecated: use annotationQueues().items().create() instead. Will be removed after Jan 31, 2027."
+    "Deprecated: use annotationQueues().items().create() instead. Will be removed after Feb 15, 2027."
 )
 class RunCreateByKeyParams
 private constructor(

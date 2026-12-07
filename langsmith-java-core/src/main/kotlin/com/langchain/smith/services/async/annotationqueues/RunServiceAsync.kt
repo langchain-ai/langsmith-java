@@ -36,7 +36,7 @@ interface RunServiceAsync {
 
     /** Add Runs To Annotation Queue */
     @Deprecated(
-        "Deprecated: use annotationQueues().items().create() instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use annotationQueues().items().create() instead. Will be removed after Feb 15, 2027."
     )
     fun create(
         queueId: String,
@@ -45,7 +45,7 @@ interface RunServiceAsync {
 
     /** @see create */
     @Deprecated(
-        "Deprecated: use annotationQueues().items().create() instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use annotationQueues().items().create() instead. Will be removed after Feb 15, 2027."
     )
     fun create(
         queueId: String,
@@ -56,14 +56,14 @@ interface RunServiceAsync {
 
     /** @see create */
     @Deprecated(
-        "Deprecated: use annotationQueues().items().create() instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use annotationQueues().items().create() instead. Will be removed after Feb 15, 2027."
     )
     fun create(params: RunCreateParams): CompletableFuture<List<RunCreateResponse>> =
         create(params, RequestOptions.none())
 
     /** @see create */
     @Deprecated(
-        "Deprecated: use annotationQueues().items().create() instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use annotationQueues().items().create() instead. Will be removed after Feb 15, 2027."
     )
     fun create(
         params: RunCreateParams,
@@ -72,14 +72,14 @@ interface RunServiceAsync {
 
     /** Update Run In Annotation Queue */
     @Deprecated(
-        "Deprecated: use the annotation queue items update method (PATCH /api/v1/platform/annotation-queues/{queue_id}/items/{item_id}) instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items update method (PATCH /api/v1/platform/annotation-queues/{queue_id}/items/{item_id}) instead. Will be removed after Feb 15, 2027."
     )
     fun update(queueRunId: String, params: RunUpdateParams): CompletableFuture<RunUpdateResponse> =
         update(queueRunId, params, RequestOptions.none())
 
     /** @see update */
     @Deprecated(
-        "Deprecated: use the annotation queue items update method (PATCH /api/v1/platform/annotation-queues/{queue_id}/items/{item_id}) instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items update method (PATCH /api/v1/platform/annotation-queues/{queue_id}/items/{item_id}) instead. Will be removed after Feb 15, 2027."
     )
     fun update(
         queueRunId: String,
@@ -90,14 +90,14 @@ interface RunServiceAsync {
 
     /** @see update */
     @Deprecated(
-        "Deprecated: use the annotation queue items update method (PATCH /api/v1/platform/annotation-queues/{queue_id}/items/{item_id}) instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items update method (PATCH /api/v1/platform/annotation-queues/{queue_id}/items/{item_id}) instead. Will be removed after Feb 15, 2027."
     )
     fun update(params: RunUpdateParams): CompletableFuture<RunUpdateResponse> =
         update(params, RequestOptions.none())
 
     /** @see update */
     @Deprecated(
-        "Deprecated: use the annotation queue items update method (PATCH /api/v1/platform/annotation-queues/{queue_id}/items/{item_id}) instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items update method (PATCH /api/v1/platform/annotation-queues/{queue_id}/items/{item_id}) instead. Will be removed after Feb 15, 2027."
     )
     fun update(
         params: RunUpdateParams,
@@ -106,14 +106,14 @@ interface RunServiceAsync {
 
     /** Get Runs From Annotation Queue */
     @Deprecated(
-        "Deprecated: use the annotation queue items list method (GET /api/v1/platform/annotation-queues/{queue_id}/items) instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items list method (GET /api/v1/platform/annotation-queues/{queue_id}/items) instead. Will be removed after Feb 15, 2027."
     )
     fun list(queueId: String): CompletableFuture<List<RunSchemaWithAnnotationQueueInfo>> =
         list(queueId, RunListParams.none())
 
     /** @see list */
     @Deprecated(
-        "Deprecated: use the annotation queue items list method (GET /api/v1/platform/annotation-queues/{queue_id}/items) instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items list method (GET /api/v1/platform/annotation-queues/{queue_id}/items) instead. Will be removed after Feb 15, 2027."
     )
     fun list(
         queueId: String,
@@ -124,7 +124,7 @@ interface RunServiceAsync {
 
     /** @see list */
     @Deprecated(
-        "Deprecated: use the annotation queue items list method (GET /api/v1/platform/annotation-queues/{queue_id}/items) instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items list method (GET /api/v1/platform/annotation-queues/{queue_id}/items) instead. Will be removed after Feb 15, 2027."
     )
     fun list(
         queueId: String,
@@ -134,7 +134,7 @@ interface RunServiceAsync {
 
     /** @see list */
     @Deprecated(
-        "Deprecated: use the annotation queue items list method (GET /api/v1/platform/annotation-queues/{queue_id}/items) instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items list method (GET /api/v1/platform/annotation-queues/{queue_id}/items) instead. Will be removed after Feb 15, 2027."
     )
     fun list(
         params: RunListParams,
@@ -143,14 +143,14 @@ interface RunServiceAsync {
 
     /** @see list */
     @Deprecated(
-        "Deprecated: use the annotation queue items list method (GET /api/v1/platform/annotation-queues/{queue_id}/items) instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items list method (GET /api/v1/platform/annotation-queues/{queue_id}/items) instead. Will be removed after Feb 15, 2027."
     )
     fun list(params: RunListParams): CompletableFuture<List<RunSchemaWithAnnotationQueueInfo>> =
         list(params, RequestOptions.none())
 
     /** @see list */
     @Deprecated(
-        "Deprecated: use the annotation queue items list method (GET /api/v1/platform/annotation-queues/{queue_id}/items) instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items list method (GET /api/v1/platform/annotation-queues/{queue_id}/items) instead. Will be removed after Feb 15, 2027."
     )
     fun list(
         queueId: String,
@@ -160,7 +160,7 @@ interface RunServiceAsync {
 
     /** Self-hosted deployments require LangSmith `v0.16` or later. */
     @Deprecated(
-        "Deprecated: use annotationQueues().items().create() instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use annotationQueues().items().create() instead. Will be removed after Feb 15, 2027."
     )
     fun createByKey(
         queueId: String,
@@ -170,7 +170,7 @@ interface RunServiceAsync {
 
     /** @see createByKey */
     @Deprecated(
-        "Deprecated: use annotationQueues().items().create() instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use annotationQueues().items().create() instead. Will be removed after Feb 15, 2027."
     )
     fun createByKey(
         queueId: String,
@@ -181,14 +181,14 @@ interface RunServiceAsync {
 
     /** @see createByKey */
     @Deprecated(
-        "Deprecated: use annotationQueues().items().create() instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use annotationQueues().items().create() instead. Will be removed after Feb 15, 2027."
     )
     fun createByKey(params: RunCreateByKeyParams): CompletableFuture<List<RunCreateByKeyResponse>> =
         createByKey(params, RequestOptions.none())
 
     /** @see createByKey */
     @Deprecated(
-        "Deprecated: use annotationQueues().items().create() instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use annotationQueues().items().create() instead. Will be removed after Feb 15, 2027."
     )
     fun createByKey(
         params: RunCreateByKeyParams,
@@ -197,14 +197,14 @@ interface RunServiceAsync {
 
     /** Delete Runs From Annotation Queue */
     @Deprecated(
-        "Deprecated: use the annotation queue items delete_all method (POST /api/v1/platform/annotation-queues/{queue_id}/items/delete) instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items delete_all method (POST /api/v1/platform/annotation-queues/{queue_id}/items/delete) instead. Will be removed after Feb 15, 2027."
     )
     fun deleteAll(queueId: String): CompletableFuture<RunDeleteAllResponse> =
         deleteAll(queueId, RunDeleteAllParams.none())
 
     /** @see deleteAll */
     @Deprecated(
-        "Deprecated: use the annotation queue items delete_all method (POST /api/v1/platform/annotation-queues/{queue_id}/items/delete) instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items delete_all method (POST /api/v1/platform/annotation-queues/{queue_id}/items/delete) instead. Will be removed after Feb 15, 2027."
     )
     fun deleteAll(
         queueId: String,
@@ -215,7 +215,7 @@ interface RunServiceAsync {
 
     /** @see deleteAll */
     @Deprecated(
-        "Deprecated: use the annotation queue items delete_all method (POST /api/v1/platform/annotation-queues/{queue_id}/items/delete) instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items delete_all method (POST /api/v1/platform/annotation-queues/{queue_id}/items/delete) instead. Will be removed after Feb 15, 2027."
     )
     fun deleteAll(
         queueId: String,
@@ -224,7 +224,7 @@ interface RunServiceAsync {
 
     /** @see deleteAll */
     @Deprecated(
-        "Deprecated: use the annotation queue items delete_all method (POST /api/v1/platform/annotation-queues/{queue_id}/items/delete) instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items delete_all method (POST /api/v1/platform/annotation-queues/{queue_id}/items/delete) instead. Will be removed after Feb 15, 2027."
     )
     fun deleteAll(
         params: RunDeleteAllParams,
@@ -233,14 +233,14 @@ interface RunServiceAsync {
 
     /** @see deleteAll */
     @Deprecated(
-        "Deprecated: use the annotation queue items delete_all method (POST /api/v1/platform/annotation-queues/{queue_id}/items/delete) instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items delete_all method (POST /api/v1/platform/annotation-queues/{queue_id}/items/delete) instead. Will be removed after Feb 15, 2027."
     )
     fun deleteAll(params: RunDeleteAllParams): CompletableFuture<RunDeleteAllResponse> =
         deleteAll(params, RequestOptions.none())
 
     /** @see deleteAll */
     @Deprecated(
-        "Deprecated: use the annotation queue items delete_all method (POST /api/v1/platform/annotation-queues/{queue_id}/items/delete) instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items delete_all method (POST /api/v1/platform/annotation-queues/{queue_id}/items/delete) instead. Will be removed after Feb 15, 2027."
     )
     fun deleteAll(
         queueId: String,
@@ -250,7 +250,7 @@ interface RunServiceAsync {
 
     /** Delete Run From Annotation Queue */
     @Deprecated(
-        "Deprecated: use the annotation queue items delete_all method (POST /api/v1/platform/annotation-queues/{queue_id}/items/delete) with the item ID instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items delete_all method (POST /api/v1/platform/annotation-queues/{queue_id}/items/delete) with the item ID instead. Will be removed after Feb 15, 2027."
     )
     fun deleteQueue(
         queueRunId: String,
@@ -260,7 +260,7 @@ interface RunServiceAsync {
 
     /** @see deleteQueue */
     @Deprecated(
-        "Deprecated: use the annotation queue items delete_all method (POST /api/v1/platform/annotation-queues/{queue_id}/items/delete) with the item ID instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items delete_all method (POST /api/v1/platform/annotation-queues/{queue_id}/items/delete) with the item ID instead. Will be removed after Feb 15, 2027."
     )
     fun deleteQueue(
         queueRunId: String,
@@ -271,14 +271,14 @@ interface RunServiceAsync {
 
     /** @see deleteQueue */
     @Deprecated(
-        "Deprecated: use the annotation queue items delete_all method (POST /api/v1/platform/annotation-queues/{queue_id}/items/delete) with the item ID instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items delete_all method (POST /api/v1/platform/annotation-queues/{queue_id}/items/delete) with the item ID instead. Will be removed after Feb 15, 2027."
     )
     fun deleteQueue(params: RunDeleteQueueParams): CompletableFuture<RunDeleteQueueResponse> =
         deleteQueue(params, RequestOptions.none())
 
     /** @see deleteQueue */
     @Deprecated(
-        "Deprecated: use the annotation queue items delete_all method (POST /api/v1/platform/annotation-queues/{queue_id}/items/delete) with the item ID instead. Will be removed after Jan 31, 2027."
+        "Deprecated: use the annotation queue items delete_all method (POST /api/v1/platform/annotation-queues/{queue_id}/items/delete) with the item ID instead. Will be removed after Feb 15, 2027."
     )
     fun deleteQueue(
         params: RunDeleteQueueParams,
@@ -300,7 +300,7 @@ interface RunServiceAsync {
          * otherwise the same as [RunServiceAsync.create].
          */
         @Deprecated(
-            "Deprecated: use annotationQueues().items().create() instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use annotationQueues().items().create() instead. Will be removed after Feb 15, 2027."
         )
         fun create(
             queueId: String,
@@ -310,7 +310,7 @@ interface RunServiceAsync {
 
         /** @see create */
         @Deprecated(
-            "Deprecated: use annotationQueues().items().create() instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use annotationQueues().items().create() instead. Will be removed after Feb 15, 2027."
         )
         fun create(
             queueId: String,
@@ -321,7 +321,7 @@ interface RunServiceAsync {
 
         /** @see create */
         @Deprecated(
-            "Deprecated: use annotationQueues().items().create() instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use annotationQueues().items().create() instead. Will be removed after Feb 15, 2027."
         )
         fun create(
             params: RunCreateParams
@@ -330,7 +330,7 @@ interface RunServiceAsync {
 
         /** @see create */
         @Deprecated(
-            "Deprecated: use annotationQueues().items().create() instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use annotationQueues().items().create() instead. Will be removed after Feb 15, 2027."
         )
         fun create(
             params: RunCreateParams,
@@ -343,7 +343,7 @@ interface RunServiceAsync {
          * [RunServiceAsync.update].
          */
         @Deprecated(
-            "Deprecated: use the annotation queue items update method (PATCH /api/v1/platform/annotation-queues/{queue_id}/items/{item_id}) instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items update method (PATCH /api/v1/platform/annotation-queues/{queue_id}/items/{item_id}) instead. Will be removed after Feb 15, 2027."
         )
         fun update(
             queueRunId: String,
@@ -353,7 +353,7 @@ interface RunServiceAsync {
 
         /** @see update */
         @Deprecated(
-            "Deprecated: use the annotation queue items update method (PATCH /api/v1/platform/annotation-queues/{queue_id}/items/{item_id}) instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items update method (PATCH /api/v1/platform/annotation-queues/{queue_id}/items/{item_id}) instead. Will be removed after Feb 15, 2027."
         )
         fun update(
             queueRunId: String,
@@ -364,14 +364,14 @@ interface RunServiceAsync {
 
         /** @see update */
         @Deprecated(
-            "Deprecated: use the annotation queue items update method (PATCH /api/v1/platform/annotation-queues/{queue_id}/items/{item_id}) instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items update method (PATCH /api/v1/platform/annotation-queues/{queue_id}/items/{item_id}) instead. Will be removed after Feb 15, 2027."
         )
         fun update(params: RunUpdateParams): CompletableFuture<HttpResponseFor<RunUpdateResponse>> =
             update(params, RequestOptions.none())
 
         /** @see update */
         @Deprecated(
-            "Deprecated: use the annotation queue items update method (PATCH /api/v1/platform/annotation-queues/{queue_id}/items/{item_id}) instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items update method (PATCH /api/v1/platform/annotation-queues/{queue_id}/items/{item_id}) instead. Will be removed after Feb 15, 2027."
         )
         fun update(
             params: RunUpdateParams,
@@ -383,7 +383,7 @@ interface RunServiceAsync {
          * otherwise the same as [RunServiceAsync.list].
          */
         @Deprecated(
-            "Deprecated: use the annotation queue items list method (GET /api/v1/platform/annotation-queues/{queue_id}/items) instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items list method (GET /api/v1/platform/annotation-queues/{queue_id}/items) instead. Will be removed after Feb 15, 2027."
         )
         fun list(
             queueId: String
@@ -392,7 +392,7 @@ interface RunServiceAsync {
 
         /** @see list */
         @Deprecated(
-            "Deprecated: use the annotation queue items list method (GET /api/v1/platform/annotation-queues/{queue_id}/items) instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items list method (GET /api/v1/platform/annotation-queues/{queue_id}/items) instead. Will be removed after Feb 15, 2027."
         )
         fun list(
             queueId: String,
@@ -403,7 +403,7 @@ interface RunServiceAsync {
 
         /** @see list */
         @Deprecated(
-            "Deprecated: use the annotation queue items list method (GET /api/v1/platform/annotation-queues/{queue_id}/items) instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items list method (GET /api/v1/platform/annotation-queues/{queue_id}/items) instead. Will be removed after Feb 15, 2027."
         )
         fun list(
             queueId: String,
@@ -413,7 +413,7 @@ interface RunServiceAsync {
 
         /** @see list */
         @Deprecated(
-            "Deprecated: use the annotation queue items list method (GET /api/v1/platform/annotation-queues/{queue_id}/items) instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items list method (GET /api/v1/platform/annotation-queues/{queue_id}/items) instead. Will be removed after Feb 15, 2027."
         )
         fun list(
             params: RunListParams,
@@ -422,7 +422,7 @@ interface RunServiceAsync {
 
         /** @see list */
         @Deprecated(
-            "Deprecated: use the annotation queue items list method (GET /api/v1/platform/annotation-queues/{queue_id}/items) instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items list method (GET /api/v1/platform/annotation-queues/{queue_id}/items) instead. Will be removed after Feb 15, 2027."
         )
         fun list(
             params: RunListParams
@@ -431,7 +431,7 @@ interface RunServiceAsync {
 
         /** @see list */
         @Deprecated(
-            "Deprecated: use the annotation queue items list method (GET /api/v1/platform/annotation-queues/{queue_id}/items) instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items list method (GET /api/v1/platform/annotation-queues/{queue_id}/items) instead. Will be removed after Feb 15, 2027."
         )
         fun list(
             queueId: String,
@@ -444,7 +444,7 @@ interface RunServiceAsync {
          * but is otherwise the same as [RunServiceAsync.createByKey].
          */
         @Deprecated(
-            "Deprecated: use annotationQueues().items().create() instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use annotationQueues().items().create() instead. Will be removed after Feb 15, 2027."
         )
         fun createByKey(
             queueId: String,
@@ -454,7 +454,7 @@ interface RunServiceAsync {
 
         /** @see createByKey */
         @Deprecated(
-            "Deprecated: use annotationQueues().items().create() instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use annotationQueues().items().create() instead. Will be removed after Feb 15, 2027."
         )
         fun createByKey(
             queueId: String,
@@ -465,7 +465,7 @@ interface RunServiceAsync {
 
         /** @see createByKey */
         @Deprecated(
-            "Deprecated: use annotationQueues().items().create() instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use annotationQueues().items().create() instead. Will be removed after Feb 15, 2027."
         )
         fun createByKey(
             params: RunCreateByKeyParams
@@ -474,7 +474,7 @@ interface RunServiceAsync {
 
         /** @see createByKey */
         @Deprecated(
-            "Deprecated: use annotationQueues().items().create() instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use annotationQueues().items().create() instead. Will be removed after Feb 15, 2027."
         )
         fun createByKey(
             params: RunCreateByKeyParams,
@@ -486,14 +486,14 @@ interface RunServiceAsync {
          * but is otherwise the same as [RunServiceAsync.deleteAll].
          */
         @Deprecated(
-            "Deprecated: use the annotation queue items delete_all method (POST /api/v1/platform/annotation-queues/{queue_id}/items/delete) instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items delete_all method (POST /api/v1/platform/annotation-queues/{queue_id}/items/delete) instead. Will be removed after Feb 15, 2027."
         )
         fun deleteAll(queueId: String): CompletableFuture<HttpResponseFor<RunDeleteAllResponse>> =
             deleteAll(queueId, RunDeleteAllParams.none())
 
         /** @see deleteAll */
         @Deprecated(
-            "Deprecated: use the annotation queue items delete_all method (POST /api/v1/platform/annotation-queues/{queue_id}/items/delete) instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items delete_all method (POST /api/v1/platform/annotation-queues/{queue_id}/items/delete) instead. Will be removed after Feb 15, 2027."
         )
         fun deleteAll(
             queueId: String,
@@ -504,7 +504,7 @@ interface RunServiceAsync {
 
         /** @see deleteAll */
         @Deprecated(
-            "Deprecated: use the annotation queue items delete_all method (POST /api/v1/platform/annotation-queues/{queue_id}/items/delete) instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items delete_all method (POST /api/v1/platform/annotation-queues/{queue_id}/items/delete) instead. Will be removed after Feb 15, 2027."
         )
         fun deleteAll(
             queueId: String,
@@ -514,7 +514,7 @@ interface RunServiceAsync {
 
         /** @see deleteAll */
         @Deprecated(
-            "Deprecated: use the annotation queue items delete_all method (POST /api/v1/platform/annotation-queues/{queue_id}/items/delete) instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items delete_all method (POST /api/v1/platform/annotation-queues/{queue_id}/items/delete) instead. Will be removed after Feb 15, 2027."
         )
         fun deleteAll(
             params: RunDeleteAllParams,
@@ -523,7 +523,7 @@ interface RunServiceAsync {
 
         /** @see deleteAll */
         @Deprecated(
-            "Deprecated: use the annotation queue items delete_all method (POST /api/v1/platform/annotation-queues/{queue_id}/items/delete) instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items delete_all method (POST /api/v1/platform/annotation-queues/{queue_id}/items/delete) instead. Will be removed after Feb 15, 2027."
         )
         fun deleteAll(
             params: RunDeleteAllParams
@@ -532,7 +532,7 @@ interface RunServiceAsync {
 
         /** @see deleteAll */
         @Deprecated(
-            "Deprecated: use the annotation queue items delete_all method (POST /api/v1/platform/annotation-queues/{queue_id}/items/delete) instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items delete_all method (POST /api/v1/platform/annotation-queues/{queue_id}/items/delete) instead. Will be removed after Feb 15, 2027."
         )
         fun deleteAll(
             queueId: String,
@@ -546,7 +546,7 @@ interface RunServiceAsync {
          * [RunServiceAsync.deleteQueue].
          */
         @Deprecated(
-            "Deprecated: use the annotation queue items delete_all method (POST /api/v1/platform/annotation-queues/{queue_id}/items/delete) with the item ID instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items delete_all method (POST /api/v1/platform/annotation-queues/{queue_id}/items/delete) with the item ID instead. Will be removed after Feb 15, 2027."
         )
         fun deleteQueue(
             queueRunId: String,
@@ -556,7 +556,7 @@ interface RunServiceAsync {
 
         /** @see deleteQueue */
         @Deprecated(
-            "Deprecated: use the annotation queue items delete_all method (POST /api/v1/platform/annotation-queues/{queue_id}/items/delete) with the item ID instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items delete_all method (POST /api/v1/platform/annotation-queues/{queue_id}/items/delete) with the item ID instead. Will be removed after Feb 15, 2027."
         )
         fun deleteQueue(
             queueRunId: String,
@@ -567,7 +567,7 @@ interface RunServiceAsync {
 
         /** @see deleteQueue */
         @Deprecated(
-            "Deprecated: use the annotation queue items delete_all method (POST /api/v1/platform/annotation-queues/{queue_id}/items/delete) with the item ID instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items delete_all method (POST /api/v1/platform/annotation-queues/{queue_id}/items/delete) with the item ID instead. Will be removed after Feb 15, 2027."
         )
         fun deleteQueue(
             params: RunDeleteQueueParams
@@ -576,7 +576,7 @@ interface RunServiceAsync {
 
         /** @see deleteQueue */
         @Deprecated(
-            "Deprecated: use the annotation queue items delete_all method (POST /api/v1/platform/annotation-queues/{queue_id}/items/delete) with the item ID instead. Will be removed after Jan 31, 2027."
+            "Deprecated: use the annotation queue items delete_all method (POST /api/v1/platform/annotation-queues/{queue_id}/items/delete) with the item ID instead. Will be removed after Feb 15, 2027."
         )
         fun deleteQueue(
             params: RunDeleteQueueParams,

@@ -15,7 +15,7 @@ import kotlin.jvm.optionals.getOrNull
 
 /** Get Size From Annotation Queue */
 @Deprecated(
-    "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count) with the desired status instead. Will be removed after Jan 31, 2027."
+    "Deprecated: use the annotation queue items retrieve_count method (GET /api/v1/platform/annotation-queues/{queue_id}/items/count) with the desired status instead. Will be removed after Feb 15, 2027."
 )
 class AnnotationQueueRetrieveSizeParams
 private constructor(
