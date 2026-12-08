@@ -170,6 +170,7 @@ internal class BoxServiceAsyncTest {
                                             .build()
                                     )
                                     .readOnly(true)
+                                    .refreshIntervalSeconds(1L)
                                     .build()
                             )
                             .build()

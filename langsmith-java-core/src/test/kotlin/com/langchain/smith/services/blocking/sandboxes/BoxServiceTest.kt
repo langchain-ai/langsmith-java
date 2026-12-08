@@ -167,6 +167,7 @@ internal class BoxServiceTest {
                                             .build()
                                     )
                                     .readOnly(true)
+                                    .refreshIntervalSeconds(1L)
                                     .build()
                             )
                             .build()

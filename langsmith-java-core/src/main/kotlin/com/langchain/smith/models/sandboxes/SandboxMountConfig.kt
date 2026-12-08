@@ -5759,6 +5759,7 @@ private constructor(
             private val gcs: JsonField<Gcs>,
             private val git: JsonField<Git>,
             private val readOnly: JsonField<Boolean>,
+            private val refreshIntervalSeconds: JsonField<Long>,
             private val additionalProperties: MutableMap<String, JsonValue>,
         ) {
 
@@ -5785,6 +5786,9 @@ private constructor(
                 @JsonProperty("read_only")
                 @ExcludeMissing
                 readOnly: JsonField<Boolean> = JsonMissing.of(),
+                @JsonProperty("refresh_interval_seconds")
+                @ExcludeMissing
+                refreshIntervalSeconds: JsonField<Long> = JsonMissing.of(),
             ) : this(
                 id,
                 mountPath,
@@ -5797,6 +5801,7 @@ private constructor(
                 gcs,
                 git,
                 readOnly,
+                refreshIntervalSeconds,
                 mutableMapOf(),
             )
 
@@ -5869,6 +5874,19 @@ private constructor(
              *   if the server responded with an unexpected value).
              */
             fun readOnly(): Optional<Boolean> = readOnly.getOptional("read_only")
+
+            /**
+             * RefreshIntervalSeconds is the longest a bucket or git mount goes without picking up a
+             * change made at its source, such as an object another client added to the bucket.
+             * Defaults to 300 for bucket mounts and 30 for git mounts. A bucket mount lists each
+             * directory it reads again once per interval, so a short interval on a very large
+             * directory slows access to it.
+             *
+             * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g.
+             *   if the server responded with an unexpected value).
+             */
+            fun refreshIntervalSeconds(): Optional<Long> =
+                refreshIntervalSeconds.getOptional("refresh_interval_seconds")
 
             /**
              * Returns the raw JSON value of [id].
@@ -5962,6 +5980,16 @@ private constructor(
             @ExcludeMissing
             fun _readOnly(): JsonField<Boolean> = readOnly
 
+            /**
+             * Returns the raw JSON value of [refreshIntervalSeconds].
+             *
+             * Unlike [refreshIntervalSeconds], this method doesn't throw if the JSON field has an
+             * unexpected type.
+             */
+            @JsonProperty("refresh_interval_seconds")
+            @ExcludeMissing
+            fun _refreshIntervalSeconds(): JsonField<Long> = refreshIntervalSeconds
+
             @JsonAnySetter
             private fun putAdditionalProperty(key: String, value: JsonValue) {
                 additionalProperties.put(key, value)
@@ -6005,6 +6033,7 @@ private constructor(
                 private var gcs: JsonField<Gcs> = JsonMissing.of()
                 private var git: JsonField<Git> = JsonMissing.of()
                 private var readOnly: JsonField<Boolean> = JsonMissing.of()
+                private var refreshIntervalSeconds: JsonField<Long> = JsonMissing.of()
                 private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
                 @JvmSynthetic
@@ -6021,6 +6050,7 @@ private constructor(
                         gcs = sandboxapiS3BucketMountSpec.gcs
                         git = sandboxapiS3BucketMountSpec.git
                         readOnly = sandboxapiS3BucketMountSpec.readOnly
+                        refreshIntervalSeconds = sandboxapiS3BucketMountSpec.refreshIntervalSeconds
                         additionalProperties =
                             sandboxapiS3BucketMountSpec.additionalProperties.toMutableMap()
                     }
@@ -6152,6 +6182,27 @@ private constructor(
                  */
                 fun readOnly(readOnly: JsonField<Boolean>) = apply { this.readOnly = readOnly }
 
+                /**
+                 * RefreshIntervalSeconds is the longest a bucket or git mount goes without picking
+                 * up a change made at its source, such as an object another client added to the
+                 * bucket. Defaults to 300 for bucket mounts and 30 for git mounts. A bucket mount
+                 * lists each directory it reads again once per interval, so a short interval on a
+                 * very large directory slows access to it.
+                 */
+                fun refreshIntervalSeconds(refreshIntervalSeconds: Long) =
+                    refreshIntervalSeconds(JsonField.of(refreshIntervalSeconds))
+
+                /**
+                 * Sets [Builder.refreshIntervalSeconds] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.refreshIntervalSeconds] with a well-typed [Long]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun refreshIntervalSeconds(refreshIntervalSeconds: JsonField<Long>) = apply {
+                    this.refreshIntervalSeconds = refreshIntervalSeconds
+                }
+
                 fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                     this.additionalProperties.clear()
                     putAllAdditionalProperties(additionalProperties)
@@ -6202,6 +6253,7 @@ private constructor(
                         gcs,
                         git,
                         readOnly,
+                        refreshIntervalSeconds,
                         additionalProperties.toMutableMap(),
                     )
             }
@@ -6234,6 +6286,7 @@ private constructor(
                 gcs().ifPresent { it.validate() }
                 git().ifPresent { it.validate() }
                 readOnly()
+                refreshIntervalSeconds()
                 validated = true
             }
 
@@ -6263,7 +6316,8 @@ private constructor(
                     (encryption.asKnown().getOrNull()?.validity() ?: 0) +
                     (gcs.asKnown().getOrNull()?.validity() ?: 0) +
                     (git.asKnown().getOrNull()?.validity() ?: 0) +
-                    (if (readOnly.asKnown().isPresent) 1 else 0)
+                    (if (readOnly.asKnown().isPresent) 1 else 0) +
+                    (if (refreshIntervalSeconds.asKnown().isPresent) 1 else 0)
 
             class S3
             @JsonCreator(mode = JsonCreator.Mode.DISABLED)
@@ -7887,6 +7941,9 @@ private constructor(
                 fun ref(): Optional<Ref> = ref.getOptional("ref")
 
                 /**
+                 * RefreshIntervalSeconds is equivalent to the mount's refresh_interval_seconds. Set
+                 * only one of the two.
+                 *
                  * @throws LangChainInvalidDataException if the JSON field has an unexpected type
                  *   (e.g. if the server responded with an unexpected value).
                  */
@@ -7985,6 +8042,10 @@ private constructor(
                      */
                     fun ref(ref: JsonField<Ref>) = apply { this.ref = ref }
 
+                    /**
+                     * RefreshIntervalSeconds is equivalent to the mount's refresh_interval_seconds.
+                     * Set only one of the two.
+                     */
                     fun refreshIntervalSeconds(refreshIntervalSeconds: Long) =
                         refreshIntervalSeconds(JsonField.of(refreshIntervalSeconds))
 
@@ -8485,6 +8546,7 @@ private constructor(
                     gcs == other.gcs &&
                     git == other.git &&
                     readOnly == other.readOnly &&
+                    refreshIntervalSeconds == other.refreshIntervalSeconds &&
                     additionalProperties == other.additionalProperties
             }
 
@@ -8501,6 +8563,7 @@ private constructor(
                     gcs,
                     git,
                     readOnly,
+                    refreshIntervalSeconds,
                     additionalProperties,
                 )
             }
@@ -8508,7 +8571,7 @@ private constructor(
             override fun hashCode(): Int = hashCode
 
             override fun toString() =
-                "SandboxapiS3BucketMountSpec{id=$id, mountPath=$mountPath, s3=$s3, type=$type, azureBlob=$azureBlob, cache=$cache, contexthub=$contexthub, encryption=$encryption, gcs=$gcs, git=$git, readOnly=$readOnly, additionalProperties=$additionalProperties}"
+                "SandboxapiS3BucketMountSpec{id=$id, mountPath=$mountPath, s3=$s3, type=$type, azureBlob=$azureBlob, cache=$cache, contexthub=$contexthub, encryption=$encryption, gcs=$gcs, git=$git, readOnly=$readOnly, refreshIntervalSeconds=$refreshIntervalSeconds, additionalProperties=$additionalProperties}"
         }
 
         class SandboxapiGcsBucketMountSpec
@@ -8524,6 +8587,7 @@ private constructor(
             private val encryption: JsonField<Encryption>,
             private val git: JsonField<Git>,
             private val readOnly: JsonField<Boolean>,
+            private val refreshIntervalSeconds: JsonField<Long>,
             private val s3: JsonField<S3>,
             private val additionalProperties: MutableMap<String, JsonValue>,
         ) {
@@ -8550,6 +8614,9 @@ private constructor(
                 @JsonProperty("read_only")
                 @ExcludeMissing
                 readOnly: JsonField<Boolean> = JsonMissing.of(),
+                @JsonProperty("refresh_interval_seconds")
+                @ExcludeMissing
+                refreshIntervalSeconds: JsonField<Long> = JsonMissing.of(),
                 @JsonProperty("s3") @ExcludeMissing s3: JsonField<S3> = JsonMissing.of(),
             ) : this(
                 id,
@@ -8562,6 +8629,7 @@ private constructor(
                 encryption,
                 git,
                 readOnly,
+                refreshIntervalSeconds,
                 s3,
                 mutableMapOf(),
             )
@@ -8629,6 +8697,19 @@ private constructor(
              *   if the server responded with an unexpected value).
              */
             fun readOnly(): Optional<Boolean> = readOnly.getOptional("read_only")
+
+            /**
+             * RefreshIntervalSeconds is the longest a bucket or git mount goes without picking up a
+             * change made at its source, such as an object another client added to the bucket.
+             * Defaults to 300 for bucket mounts and 30 for git mounts. A bucket mount lists each
+             * directory it reads again once per interval, so a short interval on a very large
+             * directory slows access to it.
+             *
+             * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g.
+             *   if the server responded with an unexpected value).
+             */
+            fun refreshIntervalSeconds(): Optional<Long> =
+                refreshIntervalSeconds.getOptional("refresh_interval_seconds")
 
             /**
              * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g.
@@ -8722,6 +8803,16 @@ private constructor(
             fun _readOnly(): JsonField<Boolean> = readOnly
 
             /**
+             * Returns the raw JSON value of [refreshIntervalSeconds].
+             *
+             * Unlike [refreshIntervalSeconds], this method doesn't throw if the JSON field has an
+             * unexpected type.
+             */
+            @JsonProperty("refresh_interval_seconds")
+            @ExcludeMissing
+            fun _refreshIntervalSeconds(): JsonField<Long> = refreshIntervalSeconds
+
+            /**
              * Returns the raw JSON value of [s3].
              *
              * Unlike [s3], this method doesn't throw if the JSON field has an unexpected type.
@@ -8770,6 +8861,7 @@ private constructor(
                 private var encryption: JsonField<Encryption> = JsonMissing.of()
                 private var git: JsonField<Git> = JsonMissing.of()
                 private var readOnly: JsonField<Boolean> = JsonMissing.of()
+                private var refreshIntervalSeconds: JsonField<Long> = JsonMissing.of()
                 private var s3: JsonField<S3> = JsonMissing.of()
                 private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
@@ -8786,6 +8878,7 @@ private constructor(
                         encryption = sandboxapiGcsBucketMountSpec.encryption
                         git = sandboxapiGcsBucketMountSpec.git
                         readOnly = sandboxapiGcsBucketMountSpec.readOnly
+                        refreshIntervalSeconds = sandboxapiGcsBucketMountSpec.refreshIntervalSeconds
                         s3 = sandboxapiGcsBucketMountSpec.s3
                         additionalProperties =
                             sandboxapiGcsBucketMountSpec.additionalProperties.toMutableMap()
@@ -8907,6 +9000,27 @@ private constructor(
                  */
                 fun readOnly(readOnly: JsonField<Boolean>) = apply { this.readOnly = readOnly }
 
+                /**
+                 * RefreshIntervalSeconds is the longest a bucket or git mount goes without picking
+                 * up a change made at its source, such as an object another client added to the
+                 * bucket. Defaults to 300 for bucket mounts and 30 for git mounts. A bucket mount
+                 * lists each directory it reads again once per interval, so a short interval on a
+                 * very large directory slows access to it.
+                 */
+                fun refreshIntervalSeconds(refreshIntervalSeconds: Long) =
+                    refreshIntervalSeconds(JsonField.of(refreshIntervalSeconds))
+
+                /**
+                 * Sets [Builder.refreshIntervalSeconds] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.refreshIntervalSeconds] with a well-typed [Long]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun refreshIntervalSeconds(refreshIntervalSeconds: JsonField<Long>) = apply {
+                    this.refreshIntervalSeconds = refreshIntervalSeconds
+                }
+
                 fun s3(s3: S3) = s3(JsonField.of(s3))
 
                 /**
@@ -8967,6 +9081,7 @@ private constructor(
                         encryption,
                         git,
                         readOnly,
+                        refreshIntervalSeconds,
                         s3,
                         additionalProperties.toMutableMap(),
                     )
@@ -8999,6 +9114,7 @@ private constructor(
                 encryption().ifPresent { it.validate() }
                 git().ifPresent { it.validate() }
                 readOnly()
+                refreshIntervalSeconds()
                 s3().ifPresent { it.validate() }
                 validated = true
             }
@@ -9029,6 +9145,7 @@ private constructor(
                     (encryption.asKnown().getOrNull()?.validity() ?: 0) +
                     (git.asKnown().getOrNull()?.validity() ?: 0) +
                     (if (readOnly.asKnown().isPresent) 1 else 0) +
+                    (if (refreshIntervalSeconds.asKnown().isPresent) 1 else 0) +
                     (s3.asKnown().getOrNull()?.validity() ?: 0)
 
             class Gcs
@@ -10318,6 +10435,9 @@ private constructor(
                 fun ref(): Optional<Ref> = ref.getOptional("ref")
 
                 /**
+                 * RefreshIntervalSeconds is equivalent to the mount's refresh_interval_seconds. Set
+                 * only one of the two.
+                 *
                  * @throws LangChainInvalidDataException if the JSON field has an unexpected type
                  *   (e.g. if the server responded with an unexpected value).
                  */
@@ -10416,6 +10536,10 @@ private constructor(
                      */
                     fun ref(ref: JsonField<Ref>) = apply { this.ref = ref }
 
+                    /**
+                     * RefreshIntervalSeconds is equivalent to the mount's refresh_interval_seconds.
+                     * Set only one of the two.
+                     */
                     fun refreshIntervalSeconds(refreshIntervalSeconds: Long) =
                         refreshIntervalSeconds(JsonField.of(refreshIntervalSeconds))
 
@@ -11250,6 +11374,7 @@ private constructor(
                     encryption == other.encryption &&
                     git == other.git &&
                     readOnly == other.readOnly &&
+                    refreshIntervalSeconds == other.refreshIntervalSeconds &&
                     s3 == other.s3 &&
                     additionalProperties == other.additionalProperties
             }
@@ -11266,6 +11391,7 @@ private constructor(
                     encryption,
                     git,
                     readOnly,
+                    refreshIntervalSeconds,
                     s3,
                     additionalProperties,
                 )
@@ -11274,7 +11400,7 @@ private constructor(
             override fun hashCode(): Int = hashCode
 
             override fun toString() =
-                "SandboxapiGcsBucketMountSpec{id=$id, gcs=$gcs, mountPath=$mountPath, type=$type, azureBlob=$azureBlob, cache=$cache, contexthub=$contexthub, encryption=$encryption, git=$git, readOnly=$readOnly, s3=$s3, additionalProperties=$additionalProperties}"
+                "SandboxapiGcsBucketMountSpec{id=$id, gcs=$gcs, mountPath=$mountPath, type=$type, azureBlob=$azureBlob, cache=$cache, contexthub=$contexthub, encryption=$encryption, git=$git, readOnly=$readOnly, refreshIntervalSeconds=$refreshIntervalSeconds, s3=$s3, additionalProperties=$additionalProperties}"
         }
 
         class SandboxapiGitRepoMountSpec
@@ -11290,6 +11416,7 @@ private constructor(
             private val encryption: JsonField<Encryption>,
             private val gcs: JsonField<Gcs>,
             private val readOnly: JsonField<Boolean>,
+            private val refreshIntervalSeconds: JsonField<Long>,
             private val s3: JsonField<S3>,
             private val additionalProperties: MutableMap<String, JsonValue>,
         ) {
@@ -11316,6 +11443,9 @@ private constructor(
                 @JsonProperty("read_only")
                 @ExcludeMissing
                 readOnly: JsonField<Boolean> = JsonMissing.of(),
+                @JsonProperty("refresh_interval_seconds")
+                @ExcludeMissing
+                refreshIntervalSeconds: JsonField<Long> = JsonMissing.of(),
                 @JsonProperty("s3") @ExcludeMissing s3: JsonField<S3> = JsonMissing.of(),
             ) : this(
                 id,
@@ -11328,6 +11458,7 @@ private constructor(
                 encryption,
                 gcs,
                 readOnly,
+                refreshIntervalSeconds,
                 s3,
                 mutableMapOf(),
             )
@@ -11395,6 +11526,19 @@ private constructor(
              *   if the server responded with an unexpected value).
              */
             fun readOnly(): Optional<Boolean> = readOnly.getOptional("read_only")
+
+            /**
+             * RefreshIntervalSeconds is the longest a bucket or git mount goes without picking up a
+             * change made at its source, such as an object another client added to the bucket.
+             * Defaults to 300 for bucket mounts and 30 for git mounts. A bucket mount lists each
+             * directory it reads again once per interval, so a short interval on a very large
+             * directory slows access to it.
+             *
+             * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g.
+             *   if the server responded with an unexpected value).
+             */
+            fun refreshIntervalSeconds(): Optional<Long> =
+                refreshIntervalSeconds.getOptional("refresh_interval_seconds")
 
             /**
              * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g.
@@ -11488,6 +11632,16 @@ private constructor(
             fun _readOnly(): JsonField<Boolean> = readOnly
 
             /**
+             * Returns the raw JSON value of [refreshIntervalSeconds].
+             *
+             * Unlike [refreshIntervalSeconds], this method doesn't throw if the JSON field has an
+             * unexpected type.
+             */
+            @JsonProperty("refresh_interval_seconds")
+            @ExcludeMissing
+            fun _refreshIntervalSeconds(): JsonField<Long> = refreshIntervalSeconds
+
+            /**
              * Returns the raw JSON value of [s3].
              *
              * Unlike [s3], this method doesn't throw if the JSON field has an unexpected type.
@@ -11536,6 +11690,7 @@ private constructor(
                 private var encryption: JsonField<Encryption> = JsonMissing.of()
                 private var gcs: JsonField<Gcs> = JsonMissing.of()
                 private var readOnly: JsonField<Boolean> = JsonMissing.of()
+                private var refreshIntervalSeconds: JsonField<Long> = JsonMissing.of()
                 private var s3: JsonField<S3> = JsonMissing.of()
                 private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
@@ -11551,6 +11706,7 @@ private constructor(
                     encryption = sandboxapiGitRepoMountSpec.encryption
                     gcs = sandboxapiGitRepoMountSpec.gcs
                     readOnly = sandboxapiGitRepoMountSpec.readOnly
+                    refreshIntervalSeconds = sandboxapiGitRepoMountSpec.refreshIntervalSeconds
                     s3 = sandboxapiGitRepoMountSpec.s3
                     additionalProperties =
                         sandboxapiGitRepoMountSpec.additionalProperties.toMutableMap()
@@ -11672,6 +11828,27 @@ private constructor(
                  */
                 fun readOnly(readOnly: JsonField<Boolean>) = apply { this.readOnly = readOnly }
 
+                /**
+                 * RefreshIntervalSeconds is the longest a bucket or git mount goes without picking
+                 * up a change made at its source, such as an object another client added to the
+                 * bucket. Defaults to 300 for bucket mounts and 30 for git mounts. A bucket mount
+                 * lists each directory it reads again once per interval, so a short interval on a
+                 * very large directory slows access to it.
+                 */
+                fun refreshIntervalSeconds(refreshIntervalSeconds: Long) =
+                    refreshIntervalSeconds(JsonField.of(refreshIntervalSeconds))
+
+                /**
+                 * Sets [Builder.refreshIntervalSeconds] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.refreshIntervalSeconds] with a well-typed [Long]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun refreshIntervalSeconds(refreshIntervalSeconds: JsonField<Long>) = apply {
+                    this.refreshIntervalSeconds = refreshIntervalSeconds
+                }
+
                 fun s3(s3: S3) = s3(JsonField.of(s3))
 
                 /**
@@ -11732,6 +11909,7 @@ private constructor(
                         encryption,
                         gcs,
                         readOnly,
+                        refreshIntervalSeconds,
                         s3,
                         additionalProperties.toMutableMap(),
                     )
@@ -11764,6 +11942,7 @@ private constructor(
                 encryption().ifPresent { it.validate() }
                 gcs().ifPresent { it.validate() }
                 readOnly()
+                refreshIntervalSeconds()
                 s3().ifPresent { it.validate() }
                 validated = true
             }
@@ -11794,6 +11973,7 @@ private constructor(
                     (encryption.asKnown().getOrNull()?.validity() ?: 0) +
                     (gcs.asKnown().getOrNull()?.validity() ?: 0) +
                     (if (readOnly.asKnown().isPresent) 1 else 0) +
+                    (if (refreshIntervalSeconds.asKnown().isPresent) 1 else 0) +
                     (s3.asKnown().getOrNull()?.validity() ?: 0)
 
             class Git
@@ -11830,6 +12010,9 @@ private constructor(
                 fun ref(): Optional<Ref> = ref.getOptional("ref")
 
                 /**
+                 * RefreshIntervalSeconds is equivalent to the mount's refresh_interval_seconds. Set
+                 * only one of the two.
+                 *
                  * @throws LangChainInvalidDataException if the JSON field has an unexpected type
                  *   (e.g. if the server responded with an unexpected value).
                  */
@@ -11928,6 +12111,10 @@ private constructor(
                      */
                     fun ref(ref: JsonField<Ref>) = apply { this.ref = ref }
 
+                    /**
+                     * RefreshIntervalSeconds is equivalent to the mount's refresh_interval_seconds.
+                     * Set only one of the two.
+                     */
                     fun refreshIntervalSeconds(refreshIntervalSeconds: Long) =
                         refreshIntervalSeconds(JsonField.of(refreshIntervalSeconds))
 
@@ -14015,6 +14202,7 @@ private constructor(
                     encryption == other.encryption &&
                     gcs == other.gcs &&
                     readOnly == other.readOnly &&
+                    refreshIntervalSeconds == other.refreshIntervalSeconds &&
                     s3 == other.s3 &&
                     additionalProperties == other.additionalProperties
             }
@@ -14031,6 +14219,7 @@ private constructor(
                     encryption,
                     gcs,
                     readOnly,
+                    refreshIntervalSeconds,
                     s3,
                     additionalProperties,
                 )
@@ -14039,7 +14228,7 @@ private constructor(
             override fun hashCode(): Int = hashCode
 
             override fun toString() =
-                "SandboxapiGitRepoMountSpec{id=$id, git=$git, mountPath=$mountPath, type=$type, azureBlob=$azureBlob, cache=$cache, contexthub=$contexthub, encryption=$encryption, gcs=$gcs, readOnly=$readOnly, s3=$s3, additionalProperties=$additionalProperties}"
+                "SandboxapiGitRepoMountSpec{id=$id, git=$git, mountPath=$mountPath, type=$type, azureBlob=$azureBlob, cache=$cache, contexthub=$contexthub, encryption=$encryption, gcs=$gcs, readOnly=$readOnly, refreshIntervalSeconds=$refreshIntervalSeconds, s3=$s3, additionalProperties=$additionalProperties}"
         }
 
         class SandboxapiContextHubRepoMountSpec
@@ -14055,6 +14244,7 @@ private constructor(
             private val gcs: JsonField<Gcs>,
             private val git: JsonField<Git>,
             private val readOnly: JsonField<Boolean>,
+            private val refreshIntervalSeconds: JsonField<Long>,
             private val s3: JsonField<S3>,
             private val additionalProperties: MutableMap<String, JsonValue>,
         ) {
@@ -14081,6 +14271,9 @@ private constructor(
                 @JsonProperty("read_only")
                 @ExcludeMissing
                 readOnly: JsonField<Boolean> = JsonMissing.of(),
+                @JsonProperty("refresh_interval_seconds")
+                @ExcludeMissing
+                refreshIntervalSeconds: JsonField<Long> = JsonMissing.of(),
                 @JsonProperty("s3") @ExcludeMissing s3: JsonField<S3> = JsonMissing.of(),
             ) : this(
                 id,
@@ -14093,6 +14286,7 @@ private constructor(
                 gcs,
                 git,
                 readOnly,
+                refreshIntervalSeconds,
                 s3,
                 mutableMapOf(),
             )
@@ -14160,6 +14354,19 @@ private constructor(
              *   if the server responded with an unexpected value).
              */
             fun readOnly(): Optional<Boolean> = readOnly.getOptional("read_only")
+
+            /**
+             * RefreshIntervalSeconds is the longest a bucket or git mount goes without picking up a
+             * change made at its source, such as an object another client added to the bucket.
+             * Defaults to 300 for bucket mounts and 30 for git mounts. A bucket mount lists each
+             * directory it reads again once per interval, so a short interval on a very large
+             * directory slows access to it.
+             *
+             * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g.
+             *   if the server responded with an unexpected value).
+             */
+            fun refreshIntervalSeconds(): Optional<Long> =
+                refreshIntervalSeconds.getOptional("refresh_interval_seconds")
 
             /**
              * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g.
@@ -14253,6 +14460,16 @@ private constructor(
             fun _readOnly(): JsonField<Boolean> = readOnly
 
             /**
+             * Returns the raw JSON value of [refreshIntervalSeconds].
+             *
+             * Unlike [refreshIntervalSeconds], this method doesn't throw if the JSON field has an
+             * unexpected type.
+             */
+            @JsonProperty("refresh_interval_seconds")
+            @ExcludeMissing
+            fun _refreshIntervalSeconds(): JsonField<Long> = refreshIntervalSeconds
+
+            /**
              * Returns the raw JSON value of [s3].
              *
              * Unlike [s3], this method doesn't throw if the JSON field has an unexpected type.
@@ -14301,6 +14518,7 @@ private constructor(
                 private var gcs: JsonField<Gcs> = JsonMissing.of()
                 private var git: JsonField<Git> = JsonMissing.of()
                 private var readOnly: JsonField<Boolean> = JsonMissing.of()
+                private var refreshIntervalSeconds: JsonField<Long> = JsonMissing.of()
                 private var s3: JsonField<S3> = JsonMissing.of()
                 private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
@@ -14318,6 +14536,8 @@ private constructor(
                     gcs = sandboxapiContextHubRepoMountSpec.gcs
                     git = sandboxapiContextHubRepoMountSpec.git
                     readOnly = sandboxapiContextHubRepoMountSpec.readOnly
+                    refreshIntervalSeconds =
+                        sandboxapiContextHubRepoMountSpec.refreshIntervalSeconds
                     s3 = sandboxapiContextHubRepoMountSpec.s3
                     additionalProperties =
                         sandboxapiContextHubRepoMountSpec.additionalProperties.toMutableMap()
@@ -14439,6 +14659,27 @@ private constructor(
                  */
                 fun readOnly(readOnly: JsonField<Boolean>) = apply { this.readOnly = readOnly }
 
+                /**
+                 * RefreshIntervalSeconds is the longest a bucket or git mount goes without picking
+                 * up a change made at its source, such as an object another client added to the
+                 * bucket. Defaults to 300 for bucket mounts and 30 for git mounts. A bucket mount
+                 * lists each directory it reads again once per interval, so a short interval on a
+                 * very large directory slows access to it.
+                 */
+                fun refreshIntervalSeconds(refreshIntervalSeconds: Long) =
+                    refreshIntervalSeconds(JsonField.of(refreshIntervalSeconds))
+
+                /**
+                 * Sets [Builder.refreshIntervalSeconds] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.refreshIntervalSeconds] with a well-typed [Long]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun refreshIntervalSeconds(refreshIntervalSeconds: JsonField<Long>) = apply {
+                    this.refreshIntervalSeconds = refreshIntervalSeconds
+                }
+
                 fun s3(s3: S3) = s3(JsonField.of(s3))
 
                 /**
@@ -14499,6 +14740,7 @@ private constructor(
                         gcs,
                         git,
                         readOnly,
+                        refreshIntervalSeconds,
                         s3,
                         additionalProperties.toMutableMap(),
                     )
@@ -14531,6 +14773,7 @@ private constructor(
                 gcs().ifPresent { it.validate() }
                 git().ifPresent { it.validate() }
                 readOnly()
+                refreshIntervalSeconds()
                 s3().ifPresent { it.validate() }
                 validated = true
             }
@@ -14561,6 +14804,7 @@ private constructor(
                     (gcs.asKnown().getOrNull()?.validity() ?: 0) +
                     (git.asKnown().getOrNull()?.validity() ?: 0) +
                     (if (readOnly.asKnown().isPresent) 1 else 0) +
+                    (if (refreshIntervalSeconds.asKnown().isPresent) 1 else 0) +
                     (s3.asKnown().getOrNull()?.validity() ?: 0)
 
             class Contexthub
@@ -15850,6 +16094,9 @@ private constructor(
                 fun ref(): Optional<Ref> = ref.getOptional("ref")
 
                 /**
+                 * RefreshIntervalSeconds is equivalent to the mount's refresh_interval_seconds. Set
+                 * only one of the two.
+                 *
                  * @throws LangChainInvalidDataException if the JSON field has an unexpected type
                  *   (e.g. if the server responded with an unexpected value).
                  */
@@ -15948,6 +16195,10 @@ private constructor(
                      */
                     fun ref(ref: JsonField<Ref>) = apply { this.ref = ref }
 
+                    /**
+                     * RefreshIntervalSeconds is equivalent to the mount's refresh_interval_seconds.
+                     * Set only one of the two.
+                     */
                     fun refreshIntervalSeconds(refreshIntervalSeconds: Long) =
                         refreshIntervalSeconds(JsonField.of(refreshIntervalSeconds))
 
@@ -16782,6 +17033,7 @@ private constructor(
                     gcs == other.gcs &&
                     git == other.git &&
                     readOnly == other.readOnly &&
+                    refreshIntervalSeconds == other.refreshIntervalSeconds &&
                     s3 == other.s3 &&
                     additionalProperties == other.additionalProperties
             }
@@ -16798,6 +17050,7 @@ private constructor(
                     gcs,
                     git,
                     readOnly,
+                    refreshIntervalSeconds,
                     s3,
                     additionalProperties,
                 )
@@ -16806,7 +17059,7 @@ private constructor(
             override fun hashCode(): Int = hashCode
 
             override fun toString() =
-                "SandboxapiContextHubRepoMountSpec{id=$id, contexthub=$contexthub, mountPath=$mountPath, type=$type, azureBlob=$azureBlob, cache=$cache, encryption=$encryption, gcs=$gcs, git=$git, readOnly=$readOnly, s3=$s3, additionalProperties=$additionalProperties}"
+                "SandboxapiContextHubRepoMountSpec{id=$id, contexthub=$contexthub, mountPath=$mountPath, type=$type, azureBlob=$azureBlob, cache=$cache, encryption=$encryption, gcs=$gcs, git=$git, readOnly=$readOnly, refreshIntervalSeconds=$refreshIntervalSeconds, s3=$s3, additionalProperties=$additionalProperties}"
         }
 
         class SandboxapiAzureBlobContainerMountSpec
@@ -16822,6 +17075,7 @@ private constructor(
             private val gcs: JsonField<Gcs>,
             private val git: JsonField<Git>,
             private val readOnly: JsonField<Boolean>,
+            private val refreshIntervalSeconds: JsonField<Long>,
             private val s3: JsonField<S3>,
             private val additionalProperties: MutableMap<String, JsonValue>,
         ) {
@@ -16848,6 +17102,9 @@ private constructor(
                 @JsonProperty("read_only")
                 @ExcludeMissing
                 readOnly: JsonField<Boolean> = JsonMissing.of(),
+                @JsonProperty("refresh_interval_seconds")
+                @ExcludeMissing
+                refreshIntervalSeconds: JsonField<Long> = JsonMissing.of(),
                 @JsonProperty("s3") @ExcludeMissing s3: JsonField<S3> = JsonMissing.of(),
             ) : this(
                 id,
@@ -16860,6 +17117,7 @@ private constructor(
                 gcs,
                 git,
                 readOnly,
+                refreshIntervalSeconds,
                 s3,
                 mutableMapOf(),
             )
@@ -16927,6 +17185,19 @@ private constructor(
              *   if the server responded with an unexpected value).
              */
             fun readOnly(): Optional<Boolean> = readOnly.getOptional("read_only")
+
+            /**
+             * RefreshIntervalSeconds is the longest a bucket or git mount goes without picking up a
+             * change made at its source, such as an object another client added to the bucket.
+             * Defaults to 300 for bucket mounts and 30 for git mounts. A bucket mount lists each
+             * directory it reads again once per interval, so a short interval on a very large
+             * directory slows access to it.
+             *
+             * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g.
+             *   if the server responded with an unexpected value).
+             */
+            fun refreshIntervalSeconds(): Optional<Long> =
+                refreshIntervalSeconds.getOptional("refresh_interval_seconds")
 
             /**
              * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g.
@@ -17020,6 +17291,16 @@ private constructor(
             fun _readOnly(): JsonField<Boolean> = readOnly
 
             /**
+             * Returns the raw JSON value of [refreshIntervalSeconds].
+             *
+             * Unlike [refreshIntervalSeconds], this method doesn't throw if the JSON field has an
+             * unexpected type.
+             */
+            @JsonProperty("refresh_interval_seconds")
+            @ExcludeMissing
+            fun _refreshIntervalSeconds(): JsonField<Long> = refreshIntervalSeconds
+
+            /**
              * Returns the raw JSON value of [s3].
              *
              * Unlike [s3], this method doesn't throw if the JSON field has an unexpected type.
@@ -17068,6 +17349,7 @@ private constructor(
                 private var gcs: JsonField<Gcs> = JsonMissing.of()
                 private var git: JsonField<Git> = JsonMissing.of()
                 private var readOnly: JsonField<Boolean> = JsonMissing.of()
+                private var refreshIntervalSeconds: JsonField<Long> = JsonMissing.of()
                 private var s3: JsonField<S3> = JsonMissing.of()
                 private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
@@ -17085,6 +17367,8 @@ private constructor(
                     gcs = sandboxapiAzureBlobContainerMountSpec.gcs
                     git = sandboxapiAzureBlobContainerMountSpec.git
                     readOnly = sandboxapiAzureBlobContainerMountSpec.readOnly
+                    refreshIntervalSeconds =
+                        sandboxapiAzureBlobContainerMountSpec.refreshIntervalSeconds
                     s3 = sandboxapiAzureBlobContainerMountSpec.s3
                     additionalProperties =
                         sandboxapiAzureBlobContainerMountSpec.additionalProperties.toMutableMap()
@@ -17206,6 +17490,27 @@ private constructor(
                  */
                 fun readOnly(readOnly: JsonField<Boolean>) = apply { this.readOnly = readOnly }
 
+                /**
+                 * RefreshIntervalSeconds is the longest a bucket or git mount goes without picking
+                 * up a change made at its source, such as an object another client added to the
+                 * bucket. Defaults to 300 for bucket mounts and 30 for git mounts. A bucket mount
+                 * lists each directory it reads again once per interval, so a short interval on a
+                 * very large directory slows access to it.
+                 */
+                fun refreshIntervalSeconds(refreshIntervalSeconds: Long) =
+                    refreshIntervalSeconds(JsonField.of(refreshIntervalSeconds))
+
+                /**
+                 * Sets [Builder.refreshIntervalSeconds] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.refreshIntervalSeconds] with a well-typed [Long]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun refreshIntervalSeconds(refreshIntervalSeconds: JsonField<Long>) = apply {
+                    this.refreshIntervalSeconds = refreshIntervalSeconds
+                }
+
                 fun s3(s3: S3) = s3(JsonField.of(s3))
 
                 /**
@@ -17266,6 +17571,7 @@ private constructor(
                         gcs,
                         git,
                         readOnly,
+                        refreshIntervalSeconds,
                         s3,
                         additionalProperties.toMutableMap(),
                     )
@@ -17298,6 +17604,7 @@ private constructor(
                 gcs().ifPresent { it.validate() }
                 git().ifPresent { it.validate() }
                 readOnly()
+                refreshIntervalSeconds()
                 s3().ifPresent { it.validate() }
                 validated = true
             }
@@ -17328,6 +17635,7 @@ private constructor(
                     (gcs.asKnown().getOrNull()?.validity() ?: 0) +
                     (git.asKnown().getOrNull()?.validity() ?: 0) +
                     (if (readOnly.asKnown().isPresent) 1 else 0) +
+                    (if (refreshIntervalSeconds.asKnown().isPresent) 1 else 0) +
                     (s3.asKnown().getOrNull()?.validity() ?: 0)
 
             class AzureBlob
@@ -18617,6 +18925,9 @@ private constructor(
                 fun ref(): Optional<Ref> = ref.getOptional("ref")
 
                 /**
+                 * RefreshIntervalSeconds is equivalent to the mount's refresh_interval_seconds. Set
+                 * only one of the two.
+                 *
                  * @throws LangChainInvalidDataException if the JSON field has an unexpected type
                  *   (e.g. if the server responded with an unexpected value).
                  */
@@ -18715,6 +19026,10 @@ private constructor(
                      */
                     fun ref(ref: JsonField<Ref>) = apply { this.ref = ref }
 
+                    /**
+                     * RefreshIntervalSeconds is equivalent to the mount's refresh_interval_seconds.
+                     * Set only one of the two.
+                     */
                     fun refreshIntervalSeconds(refreshIntervalSeconds: Long) =
                         refreshIntervalSeconds(JsonField.of(refreshIntervalSeconds))
 
@@ -19549,6 +19864,7 @@ private constructor(
                     gcs == other.gcs &&
                     git == other.git &&
                     readOnly == other.readOnly &&
+                    refreshIntervalSeconds == other.refreshIntervalSeconds &&
                     s3 == other.s3 &&
                     additionalProperties == other.additionalProperties
             }
@@ -19565,6 +19881,7 @@ private constructor(
                     gcs,
                     git,
                     readOnly,
+                    refreshIntervalSeconds,
                     s3,
                     additionalProperties,
                 )
@@ -19573,7 +19890,7 @@ private constructor(
             override fun hashCode(): Int = hashCode
 
             override fun toString() =
-                "SandboxapiAzureBlobContainerMountSpec{id=$id, azureBlob=$azureBlob, mountPath=$mountPath, type=$type, cache=$cache, contexthub=$contexthub, encryption=$encryption, gcs=$gcs, git=$git, readOnly=$readOnly, s3=$s3, additionalProperties=$additionalProperties}"
+                "SandboxapiAzureBlobContainerMountSpec{id=$id, azureBlob=$azureBlob, mountPath=$mountPath, type=$type, cache=$cache, contexthub=$contexthub, encryption=$encryption, gcs=$gcs, git=$git, readOnly=$readOnly, refreshIntervalSeconds=$refreshIntervalSeconds, s3=$s3, additionalProperties=$additionalProperties}"
         }
     }
 
