@@ -44,7 +44,12 @@ private constructor(
     fun projectIds(): List<String> = body.projectIds()
 
     /**
-     * Query is a single read-only SQL statement. Queries over runs need a start_time lower bound.
+     * Query is a single read-only SQL statement in PostgreSQL-style syntax. Queries over runs need
+     * a `start_time` lower bound. Read JSON fields such as metadata with `->` and `->>`, e.g.
+     * `metadata->>'key'`; `->>` also reads JSON stored as text, e.g.
+     * `(outputs->>'content')->>'status'`. Count conditionally with `count(*) FILTER (WHERE ...)`.
+     * inputs, outputs and error can be selected but not used in conditions; match text in them with
+     * `SEARCH(column, 'text')` in `WHERE`.
      *
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -133,8 +138,12 @@ private constructor(
         fun addProjectId(projectId: String) = apply { body.addProjectId(projectId) }
 
         /**
-         * Query is a single read-only SQL statement. Queries over runs need a start_time lower
-         * bound.
+         * Query is a single read-only SQL statement in PostgreSQL-style syntax. Queries over runs
+         * need a `start_time` lower bound. Read JSON fields such as metadata with `->` and `->>`,
+         * e.g. `metadata->>'key'`; `->>` also reads JSON stored as text, e.g.
+         * `(outputs->>'content')->>'status'`. Count conditionally with `count(*) FILTER (WHERE
+         * ...)`. inputs, outputs and error can be selected but not used in conditions; match text
+         * in them with `SEARCH(column, 'text')` in `WHERE`.
          */
         fun query(query: String) = apply { body.query(query) }
 
@@ -311,8 +320,12 @@ private constructor(
         fun projectIds(): List<String> = projectIds.getRequired("project_ids")
 
         /**
-         * Query is a single read-only SQL statement. Queries over runs need a start_time lower
-         * bound.
+         * Query is a single read-only SQL statement in PostgreSQL-style syntax. Queries over runs
+         * need a `start_time` lower bound. Read JSON fields such as metadata with `->` and `->>`,
+         * e.g. `metadata->>'key'`; `->>` also reads JSON stored as text, e.g.
+         * `(outputs->>'content')->>'status'`. Count conditionally with `count(*) FILTER (WHERE
+         * ...)`. inputs, outputs and error can be selected but not used in conditions; match text
+         * in them with `SEARCH(column, 'text')` in `WHERE`.
          *
          * @throws LangChainInvalidDataException if the JSON field has an unexpected type or is
          *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -402,8 +415,12 @@ private constructor(
             }
 
             /**
-             * Query is a single read-only SQL statement. Queries over runs need a start_time lower
-             * bound.
+             * Query is a single read-only SQL statement in PostgreSQL-style syntax. Queries over
+             * runs need a `start_time` lower bound. Read JSON fields such as metadata with `->` and
+             * `->>`, e.g. `metadata->>'key'`; `->>` also reads JSON stored as text, e.g.
+             * `(outputs->>'content')->>'status'`. Count conditionally with `count(*) FILTER (WHERE
+             * ...)`. inputs, outputs and error can be selected but not used in conditions; match
+             * text in them with `SEARCH(column, 'text')` in `WHERE`.
              */
             fun query(query: String) = query(JsonField.of(query))
 
