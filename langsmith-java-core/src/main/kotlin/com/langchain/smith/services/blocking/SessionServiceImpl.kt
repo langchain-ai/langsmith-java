@@ -22,7 +22,10 @@ import com.langchain.smith.models.sessions.Session
 import com.langchain.smith.models.sessions.SessionCreateParams
 import com.langchain.smith.models.sessions.SessionCreateV2Params
 import com.langchain.smith.models.sessions.SessionDashboardParams
+import com.langchain.smith.models.sessions.SessionDeleteManyParams
+import com.langchain.smith.models.sessions.SessionDeleteManyResponse
 import com.langchain.smith.models.sessions.SessionDeleteParams
+import com.langchain.smith.models.sessions.SessionDeleteV2Params
 import com.langchain.smith.models.sessions.SessionListPage
 import com.langchain.smith.models.sessions.SessionListParams
 import com.langchain.smith.models.sessions.SessionListV1Page
@@ -89,6 +92,9 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
         // patch /api/v1/sessions/{session_id}
         withRawResponse().update(params, requestOptions).parse()
 
+    @Deprecated(
+        "Deprecated: use deleteV2 instead, which calls DELETE /api/v2/sessions/{session_id}. The v1 endpoint is scheduled for removal on Jul 1, 2027."
+    )
     override fun delete(params: SessionDeleteParams, requestOptions: RequestOptions) {
         // delete /api/v1/sessions/{session_id}
         withRawResponse().delete(params, requestOptions)
@@ -104,6 +110,18 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
     ): CustomChartsSection =
         // post /api/v1/sessions/{session_id}/dashboard
         withRawResponse().dashboard(params, requestOptions).parse()
+
+    override fun deleteMany(
+        params: SessionDeleteManyParams,
+        requestOptions: RequestOptions,
+    ): SessionDeleteManyResponse =
+        // delete /api/v2/sessions
+        withRawResponse().deleteMany(params, requestOptions).parse()
+
+    override fun deleteV2(params: SessionDeleteV2Params, requestOptions: RequestOptions) {
+        // delete /api/v2/sessions/{session_id}
+        withRawResponse().deleteV2(params, requestOptions)
+    }
 
     @Deprecated(
         "Deprecated: use listV2 instead, which calls GET /api/v2/sessions and pages with a cursor. The v1 endpoint is scheduled for removal on Jul 1, 2027."
@@ -263,6 +281,9 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
 
         private val deleteHandler: Handler<Void?> = emptyHandler()
 
+        @Deprecated(
+            "Deprecated: use deleteV2 instead, which calls DELETE /api/v2/sessions/{session_id}. The v1 endpoint is scheduled for removal on Jul 1, 2027."
+        )
         override fun delete(
             params: SessionDeleteParams,
             requestOptions: RequestOptions,
@@ -341,6 +362,58 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
                             it.validate()
                         }
                     }
+            }
+        }
+
+        private val deleteManyHandler: Handler<SessionDeleteManyResponse> =
+            jsonHandler<SessionDeleteManyResponse>(clientOptions.jsonMapper)
+
+        override fun deleteMany(
+            params: SessionDeleteManyParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<SessionDeleteManyResponse> {
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.DELETE)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("api", "v2", "sessions")
+                    .apply { params._body().ifPresent { body(json(clientOptions.jsonMapper, it)) } }
+                    .build()
+                    .prepare(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            val response = clientOptions.httpClient.execute(request, requestOptions)
+            return errorHandler.handle(response).parseable {
+                response
+                    .use { deleteManyHandler.handle(it) }
+                    .also {
+                        if (requestOptions.responseValidation!!) {
+                            it.validate()
+                        }
+                    }
+            }
+        }
+
+        private val deleteV2Handler: Handler<Void?> = emptyHandler()
+
+        override fun deleteV2(
+            params: SessionDeleteV2Params,
+            requestOptions: RequestOptions,
+        ): HttpResponse {
+            // We check here instead of in the params builder because this can be specified
+            // positionally or in the params class.
+            checkRequired("sessionId", params.sessionId().getOrNull())
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.DELETE)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("api", "v2", "sessions", params._pathParam(0))
+                    .apply { params._body().ifPresent { body(json(clientOptions.jsonMapper, it)) } }
+                    .build()
+                    .prepare(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            val response = clientOptions.httpClient.execute(request, requestOptions)
+            return errorHandler.handle(response).parseable {
+                response.use { deleteV2Handler.handle(it) }
             }
         }
 

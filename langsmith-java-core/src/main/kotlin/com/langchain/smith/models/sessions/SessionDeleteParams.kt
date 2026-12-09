@@ -20,6 +20,9 @@ import kotlin.jvm.optionals.getOrNull
  * 404 does not confirm that background trace cleanup has finished. Polling for cleanup completion
  * is not supported.
  */
+@Deprecated(
+    "Deprecated: use deleteV2 instead, which calls DELETE /api/v2/sessions/{session_id}. The v1 endpoint is scheduled for removal on Jul 1, 2027."
+)
 class SessionDeleteParams
 private constructor(
     private val sessionId: String?,

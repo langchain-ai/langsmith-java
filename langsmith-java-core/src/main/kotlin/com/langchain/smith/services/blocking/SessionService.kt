@@ -12,7 +12,10 @@ import com.langchain.smith.models.sessions.Session
 import com.langchain.smith.models.sessions.SessionCreateParams
 import com.langchain.smith.models.sessions.SessionCreateV2Params
 import com.langchain.smith.models.sessions.SessionDashboardParams
+import com.langchain.smith.models.sessions.SessionDeleteManyParams
+import com.langchain.smith.models.sessions.SessionDeleteManyResponse
 import com.langchain.smith.models.sessions.SessionDeleteParams
+import com.langchain.smith.models.sessions.SessionDeleteV2Params
 import com.langchain.smith.models.sessions.SessionListPage
 import com.langchain.smith.models.sessions.SessionListParams
 import com.langchain.smith.models.sessions.SessionListV1Page
@@ -202,9 +205,15 @@ interface SessionService {
      * removed. A 404 does not confirm that background trace cleanup has finished. Polling for
      * cleanup completion is not supported.
      */
+    @Deprecated(
+        "Deprecated: use deleteV2 instead, which calls DELETE /api/v2/sessions/{session_id}. The v1 endpoint is scheduled for removal on Jul 1, 2027."
+    )
     fun delete(sessionId: String) = delete(sessionId, SessionDeleteParams.none())
 
     /** @see delete */
+    @Deprecated(
+        "Deprecated: use deleteV2 instead, which calls DELETE /api/v2/sessions/{session_id}. The v1 endpoint is scheduled for removal on Jul 1, 2027."
+    )
     fun delete(
         sessionId: String,
         params: SessionDeleteParams = SessionDeleteParams.none(),
@@ -212,16 +221,28 @@ interface SessionService {
     ) = delete(params.toBuilder().sessionId(sessionId).build(), requestOptions)
 
     /** @see delete */
+    @Deprecated(
+        "Deprecated: use deleteV2 instead, which calls DELETE /api/v2/sessions/{session_id}. The v1 endpoint is scheduled for removal on Jul 1, 2027."
+    )
     fun delete(sessionId: String, params: SessionDeleteParams = SessionDeleteParams.none()) =
         delete(sessionId, params, RequestOptions.none())
 
     /** @see delete */
+    @Deprecated(
+        "Deprecated: use deleteV2 instead, which calls DELETE /api/v2/sessions/{session_id}. The v1 endpoint is scheduled for removal on Jul 1, 2027."
+    )
     fun delete(params: SessionDeleteParams, requestOptions: RequestOptions = RequestOptions.none())
 
     /** @see delete */
+    @Deprecated(
+        "Deprecated: use deleteV2 instead, which calls DELETE /api/v2/sessions/{session_id}. The v1 endpoint is scheduled for removal on Jul 1, 2027."
+    )
     fun delete(params: SessionDeleteParams) = delete(params, RequestOptions.none())
 
     /** @see delete */
+    @Deprecated(
+        "Deprecated: use deleteV2 instead, which calls DELETE /api/v2/sessions/{session_id}. The v1 endpoint is scheduled for removal on Jul 1, 2027."
+    )
     fun delete(sessionId: String, requestOptions: RequestOptions) =
         delete(sessionId, SessionDeleteParams.none(), requestOptions)
 
@@ -261,6 +282,55 @@ interface SessionService {
         params: SessionDashboardParams,
         requestOptions: RequestOptions = RequestOptions.none(),
     ): CustomChartsSection
+
+    /**
+     * Deletes up to 100 tracing projects or experiments, each independently: a project that cannot
+     * be deleted is kept and reported as FAILED without stopping the others. Returns one status per
+     * distinct ID, in request order. A project that does not exist, including one already deleted,
+     * is reported as DELETED, so the request is safe to retry. Deleted projects are removed before
+     * the response; their runs, feedback and stored files are cleaned up in the background shortly
+     * after.
+     */
+    fun deleteMany(params: SessionDeleteManyParams): SessionDeleteManyResponse =
+        deleteMany(params, RequestOptions.none())
+
+    /** @see deleteMany */
+    fun deleteMany(
+        params: SessionDeleteManyParams,
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): SessionDeleteManyResponse
+
+    /**
+     * Deletes a tracing project or experiment. The project is removed before the response; its
+     * runs, feedback and stored files are cleaned up in the background shortly after. Deleting a
+     * project that does not exist, including one already deleted, also returns 204, so the request
+     * is safe to retry.
+     */
+    fun deleteV2(sessionId: String) = deleteV2(sessionId, SessionDeleteV2Params.none())
+
+    /** @see deleteV2 */
+    fun deleteV2(
+        sessionId: String,
+        params: SessionDeleteV2Params = SessionDeleteV2Params.none(),
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ) = deleteV2(params.toBuilder().sessionId(sessionId).build(), requestOptions)
+
+    /** @see deleteV2 */
+    fun deleteV2(sessionId: String, params: SessionDeleteV2Params = SessionDeleteV2Params.none()) =
+        deleteV2(sessionId, params, RequestOptions.none())
+
+    /** @see deleteV2 */
+    fun deleteV2(
+        params: SessionDeleteV2Params,
+        requestOptions: RequestOptions = RequestOptions.none(),
+    )
+
+    /** @see deleteV2 */
+    fun deleteV2(params: SessionDeleteV2Params) = deleteV2(params, RequestOptions.none())
+
+    /** @see deleteV2 */
+    fun deleteV2(sessionId: String, requestOptions: RequestOptions) =
+        deleteV2(sessionId, SessionDeleteV2Params.none(), requestOptions)
 
     /**
      * List all projects.
@@ -608,10 +678,16 @@ interface SessionService {
          * Returns a raw HTTP response for `delete /api/v1/sessions/{session_id}`, but is otherwise
          * the same as [SessionService.delete].
          */
+        @Deprecated(
+            "Deprecated: use deleteV2 instead, which calls DELETE /api/v2/sessions/{session_id}. The v1 endpoint is scheduled for removal on Jul 1, 2027."
+        )
         @MustBeClosed
         fun delete(sessionId: String): HttpResponse = delete(sessionId, SessionDeleteParams.none())
 
         /** @see delete */
+        @Deprecated(
+            "Deprecated: use deleteV2 instead, which calls DELETE /api/v2/sessions/{session_id}. The v1 endpoint is scheduled for removal on Jul 1, 2027."
+        )
         @MustBeClosed
         fun delete(
             sessionId: String,
@@ -620,6 +696,9 @@ interface SessionService {
         ): HttpResponse = delete(params.toBuilder().sessionId(sessionId).build(), requestOptions)
 
         /** @see delete */
+        @Deprecated(
+            "Deprecated: use deleteV2 instead, which calls DELETE /api/v2/sessions/{session_id}. The v1 endpoint is scheduled for removal on Jul 1, 2027."
+        )
         @MustBeClosed
         fun delete(
             sessionId: String,
@@ -627,6 +706,9 @@ interface SessionService {
         ): HttpResponse = delete(sessionId, params, RequestOptions.none())
 
         /** @see delete */
+        @Deprecated(
+            "Deprecated: use deleteV2 instead, which calls DELETE /api/v2/sessions/{session_id}. The v1 endpoint is scheduled for removal on Jul 1, 2027."
+        )
         @MustBeClosed
         fun delete(
             params: SessionDeleteParams,
@@ -634,11 +716,17 @@ interface SessionService {
         ): HttpResponse
 
         /** @see delete */
+        @Deprecated(
+            "Deprecated: use deleteV2 instead, which calls DELETE /api/v2/sessions/{session_id}. The v1 endpoint is scheduled for removal on Jul 1, 2027."
+        )
         @MustBeClosed
         fun delete(params: SessionDeleteParams): HttpResponse =
             delete(params, RequestOptions.none())
 
         /** @see delete */
+        @Deprecated(
+            "Deprecated: use deleteV2 instead, which calls DELETE /api/v2/sessions/{session_id}. The v1 endpoint is scheduled for removal on Jul 1, 2027."
+        )
         @MustBeClosed
         fun delete(sessionId: String, requestOptions: RequestOptions): HttpResponse =
             delete(sessionId, SessionDeleteParams.none(), requestOptions)
@@ -689,6 +777,62 @@ interface SessionService {
             params: SessionDashboardParams,
             requestOptions: RequestOptions = RequestOptions.none(),
         ): HttpResponseFor<CustomChartsSection>
+
+        /**
+         * Returns a raw HTTP response for `delete /api/v2/sessions`, but is otherwise the same as
+         * [SessionService.deleteMany].
+         */
+        @MustBeClosed
+        fun deleteMany(
+            params: SessionDeleteManyParams
+        ): HttpResponseFor<SessionDeleteManyResponse> = deleteMany(params, RequestOptions.none())
+
+        /** @see deleteMany */
+        @MustBeClosed
+        fun deleteMany(
+            params: SessionDeleteManyParams,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<SessionDeleteManyResponse>
+
+        /**
+         * Returns a raw HTTP response for `delete /api/v2/sessions/{session_id}`, but is otherwise
+         * the same as [SessionService.deleteV2].
+         */
+        @MustBeClosed
+        fun deleteV2(sessionId: String): HttpResponse =
+            deleteV2(sessionId, SessionDeleteV2Params.none())
+
+        /** @see deleteV2 */
+        @MustBeClosed
+        fun deleteV2(
+            sessionId: String,
+            params: SessionDeleteV2Params = SessionDeleteV2Params.none(),
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponse = deleteV2(params.toBuilder().sessionId(sessionId).build(), requestOptions)
+
+        /** @see deleteV2 */
+        @MustBeClosed
+        fun deleteV2(
+            sessionId: String,
+            params: SessionDeleteV2Params = SessionDeleteV2Params.none(),
+        ): HttpResponse = deleteV2(sessionId, params, RequestOptions.none())
+
+        /** @see deleteV2 */
+        @MustBeClosed
+        fun deleteV2(
+            params: SessionDeleteV2Params,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponse
+
+        /** @see deleteV2 */
+        @MustBeClosed
+        fun deleteV2(params: SessionDeleteV2Params): HttpResponse =
+            deleteV2(params, RequestOptions.none())
+
+        /** @see deleteV2 */
+        @MustBeClosed
+        fun deleteV2(sessionId: String, requestOptions: RequestOptions): HttpResponse =
+            deleteV2(sessionId, SessionDeleteV2Params.none(), requestOptions)
 
         /**
          * Returns a raw HTTP response for `get /api/v1/sessions`, but is otherwise the same as

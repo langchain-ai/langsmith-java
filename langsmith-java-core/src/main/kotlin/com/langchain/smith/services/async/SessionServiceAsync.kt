@@ -11,7 +11,10 @@ import com.langchain.smith.models.sessions.Session
 import com.langchain.smith.models.sessions.SessionCreateParams
 import com.langchain.smith.models.sessions.SessionCreateV2Params
 import com.langchain.smith.models.sessions.SessionDashboardParams
+import com.langchain.smith.models.sessions.SessionDeleteManyParams
+import com.langchain.smith.models.sessions.SessionDeleteManyResponse
 import com.langchain.smith.models.sessions.SessionDeleteParams
+import com.langchain.smith.models.sessions.SessionDeleteV2Params
 import com.langchain.smith.models.sessions.SessionListPageAsync
 import com.langchain.smith.models.sessions.SessionListParams
 import com.langchain.smith.models.sessions.SessionListV1PageAsync
@@ -210,10 +213,16 @@ interface SessionServiceAsync {
      * removed. A 404 does not confirm that background trace cleanup has finished. Polling for
      * cleanup completion is not supported.
      */
+    @Deprecated(
+        "Deprecated: use deleteV2 instead, which calls DELETE /api/v2/sessions/{session_id}. The v1 endpoint is scheduled for removal on Jul 1, 2027."
+    )
     fun delete(sessionId: String): CompletableFuture<Void?> =
         delete(sessionId, SessionDeleteParams.none())
 
     /** @see delete */
+    @Deprecated(
+        "Deprecated: use deleteV2 instead, which calls DELETE /api/v2/sessions/{session_id}. The v1 endpoint is scheduled for removal on Jul 1, 2027."
+    )
     fun delete(
         sessionId: String,
         params: SessionDeleteParams = SessionDeleteParams.none(),
@@ -222,22 +231,34 @@ interface SessionServiceAsync {
         delete(params.toBuilder().sessionId(sessionId).build(), requestOptions)
 
     /** @see delete */
+    @Deprecated(
+        "Deprecated: use deleteV2 instead, which calls DELETE /api/v2/sessions/{session_id}. The v1 endpoint is scheduled for removal on Jul 1, 2027."
+    )
     fun delete(
         sessionId: String,
         params: SessionDeleteParams = SessionDeleteParams.none(),
     ): CompletableFuture<Void?> = delete(sessionId, params, RequestOptions.none())
 
     /** @see delete */
+    @Deprecated(
+        "Deprecated: use deleteV2 instead, which calls DELETE /api/v2/sessions/{session_id}. The v1 endpoint is scheduled for removal on Jul 1, 2027."
+    )
     fun delete(
         params: SessionDeleteParams,
         requestOptions: RequestOptions = RequestOptions.none(),
     ): CompletableFuture<Void?>
 
     /** @see delete */
+    @Deprecated(
+        "Deprecated: use deleteV2 instead, which calls DELETE /api/v2/sessions/{session_id}. The v1 endpoint is scheduled for removal on Jul 1, 2027."
+    )
     fun delete(params: SessionDeleteParams): CompletableFuture<Void?> =
         delete(params, RequestOptions.none())
 
     /** @see delete */
+    @Deprecated(
+        "Deprecated: use deleteV2 instead, which calls DELETE /api/v2/sessions/{session_id}. The v1 endpoint is scheduled for removal on Jul 1, 2027."
+    )
     fun delete(sessionId: String, requestOptions: RequestOptions): CompletableFuture<Void?> =
         delete(sessionId, SessionDeleteParams.none(), requestOptions)
 
@@ -280,6 +301,60 @@ interface SessionServiceAsync {
         params: SessionDashboardParams,
         requestOptions: RequestOptions = RequestOptions.none(),
     ): CompletableFuture<CustomChartsSection>
+
+    /**
+     * Deletes up to 100 tracing projects or experiments, each independently: a project that cannot
+     * be deleted is kept and reported as FAILED without stopping the others. Returns one status per
+     * distinct ID, in request order. A project that does not exist, including one already deleted,
+     * is reported as DELETED, so the request is safe to retry. Deleted projects are removed before
+     * the response; their runs, feedback and stored files are cleaned up in the background shortly
+     * after.
+     */
+    fun deleteMany(params: SessionDeleteManyParams): CompletableFuture<SessionDeleteManyResponse> =
+        deleteMany(params, RequestOptions.none())
+
+    /** @see deleteMany */
+    fun deleteMany(
+        params: SessionDeleteManyParams,
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): CompletableFuture<SessionDeleteManyResponse>
+
+    /**
+     * Deletes a tracing project or experiment. The project is removed before the response; its
+     * runs, feedback and stored files are cleaned up in the background shortly after. Deleting a
+     * project that does not exist, including one already deleted, also returns 204, so the request
+     * is safe to retry.
+     */
+    fun deleteV2(sessionId: String): CompletableFuture<Void?> =
+        deleteV2(sessionId, SessionDeleteV2Params.none())
+
+    /** @see deleteV2 */
+    fun deleteV2(
+        sessionId: String,
+        params: SessionDeleteV2Params = SessionDeleteV2Params.none(),
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): CompletableFuture<Void?> =
+        deleteV2(params.toBuilder().sessionId(sessionId).build(), requestOptions)
+
+    /** @see deleteV2 */
+    fun deleteV2(
+        sessionId: String,
+        params: SessionDeleteV2Params = SessionDeleteV2Params.none(),
+    ): CompletableFuture<Void?> = deleteV2(sessionId, params, RequestOptions.none())
+
+    /** @see deleteV2 */
+    fun deleteV2(
+        params: SessionDeleteV2Params,
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): CompletableFuture<Void?>
+
+    /** @see deleteV2 */
+    fun deleteV2(params: SessionDeleteV2Params): CompletableFuture<Void?> =
+        deleteV2(params, RequestOptions.none())
+
+    /** @see deleteV2 */
+    fun deleteV2(sessionId: String, requestOptions: RequestOptions): CompletableFuture<Void?> =
+        deleteV2(sessionId, SessionDeleteV2Params.none(), requestOptions)
 
     /**
      * List all projects.
@@ -627,10 +702,16 @@ interface SessionServiceAsync {
          * Returns a raw HTTP response for `delete /api/v1/sessions/{session_id}`, but is otherwise
          * the same as [SessionServiceAsync.delete].
          */
+        @Deprecated(
+            "Deprecated: use deleteV2 instead, which calls DELETE /api/v2/sessions/{session_id}. The v1 endpoint is scheduled for removal on Jul 1, 2027."
+        )
         fun delete(sessionId: String): CompletableFuture<HttpResponse> =
             delete(sessionId, SessionDeleteParams.none())
 
         /** @see delete */
+        @Deprecated(
+            "Deprecated: use deleteV2 instead, which calls DELETE /api/v2/sessions/{session_id}. The v1 endpoint is scheduled for removal on Jul 1, 2027."
+        )
         fun delete(
             sessionId: String,
             params: SessionDeleteParams = SessionDeleteParams.none(),
@@ -639,22 +720,34 @@ interface SessionServiceAsync {
             delete(params.toBuilder().sessionId(sessionId).build(), requestOptions)
 
         /** @see delete */
+        @Deprecated(
+            "Deprecated: use deleteV2 instead, which calls DELETE /api/v2/sessions/{session_id}. The v1 endpoint is scheduled for removal on Jul 1, 2027."
+        )
         fun delete(
             sessionId: String,
             params: SessionDeleteParams = SessionDeleteParams.none(),
         ): CompletableFuture<HttpResponse> = delete(sessionId, params, RequestOptions.none())
 
         /** @see delete */
+        @Deprecated(
+            "Deprecated: use deleteV2 instead, which calls DELETE /api/v2/sessions/{session_id}. The v1 endpoint is scheduled for removal on Jul 1, 2027."
+        )
         fun delete(
             params: SessionDeleteParams,
             requestOptions: RequestOptions = RequestOptions.none(),
         ): CompletableFuture<HttpResponse>
 
         /** @see delete */
+        @Deprecated(
+            "Deprecated: use deleteV2 instead, which calls DELETE /api/v2/sessions/{session_id}. The v1 endpoint is scheduled for removal on Jul 1, 2027."
+        )
         fun delete(params: SessionDeleteParams): CompletableFuture<HttpResponse> =
             delete(params, RequestOptions.none())
 
         /** @see delete */
+        @Deprecated(
+            "Deprecated: use deleteV2 instead, which calls DELETE /api/v2/sessions/{session_id}. The v1 endpoint is scheduled for removal on Jul 1, 2027."
+        )
         fun delete(
             sessionId: String,
             requestOptions: RequestOptions,
@@ -703,6 +796,59 @@ interface SessionServiceAsync {
             params: SessionDashboardParams,
             requestOptions: RequestOptions = RequestOptions.none(),
         ): CompletableFuture<HttpResponseFor<CustomChartsSection>>
+
+        /**
+         * Returns a raw HTTP response for `delete /api/v2/sessions`, but is otherwise the same as
+         * [SessionServiceAsync.deleteMany].
+         */
+        fun deleteMany(
+            params: SessionDeleteManyParams
+        ): CompletableFuture<HttpResponseFor<SessionDeleteManyResponse>> =
+            deleteMany(params, RequestOptions.none())
+
+        /** @see deleteMany */
+        fun deleteMany(
+            params: SessionDeleteManyParams,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): CompletableFuture<HttpResponseFor<SessionDeleteManyResponse>>
+
+        /**
+         * Returns a raw HTTP response for `delete /api/v2/sessions/{session_id}`, but is otherwise
+         * the same as [SessionServiceAsync.deleteV2].
+         */
+        fun deleteV2(sessionId: String): CompletableFuture<HttpResponse> =
+            deleteV2(sessionId, SessionDeleteV2Params.none())
+
+        /** @see deleteV2 */
+        fun deleteV2(
+            sessionId: String,
+            params: SessionDeleteV2Params = SessionDeleteV2Params.none(),
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): CompletableFuture<HttpResponse> =
+            deleteV2(params.toBuilder().sessionId(sessionId).build(), requestOptions)
+
+        /** @see deleteV2 */
+        fun deleteV2(
+            sessionId: String,
+            params: SessionDeleteV2Params = SessionDeleteV2Params.none(),
+        ): CompletableFuture<HttpResponse> = deleteV2(sessionId, params, RequestOptions.none())
+
+        /** @see deleteV2 */
+        fun deleteV2(
+            params: SessionDeleteV2Params,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): CompletableFuture<HttpResponse>
+
+        /** @see deleteV2 */
+        fun deleteV2(params: SessionDeleteV2Params): CompletableFuture<HttpResponse> =
+            deleteV2(params, RequestOptions.none())
+
+        /** @see deleteV2 */
+        fun deleteV2(
+            sessionId: String,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponse> =
+            deleteV2(sessionId, SessionDeleteV2Params.none(), requestOptions)
 
         /**
          * Returns a raw HTTP response for `get /api/v1/sessions`, but is otherwise the same as

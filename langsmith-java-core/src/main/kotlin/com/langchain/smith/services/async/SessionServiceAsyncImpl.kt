@@ -22,7 +22,10 @@ import com.langchain.smith.models.sessions.Session
 import com.langchain.smith.models.sessions.SessionCreateParams
 import com.langchain.smith.models.sessions.SessionCreateV2Params
 import com.langchain.smith.models.sessions.SessionDashboardParams
+import com.langchain.smith.models.sessions.SessionDeleteManyParams
+import com.langchain.smith.models.sessions.SessionDeleteManyResponse
 import com.langchain.smith.models.sessions.SessionDeleteParams
+import com.langchain.smith.models.sessions.SessionDeleteV2Params
 import com.langchain.smith.models.sessions.SessionListPageAsync
 import com.langchain.smith.models.sessions.SessionListParams
 import com.langchain.smith.models.sessions.SessionListV1PageAsync
@@ -90,6 +93,9 @@ class SessionServiceAsyncImpl internal constructor(private val clientOptions: Cl
         // patch /api/v1/sessions/{session_id}
         withRawResponse().update(params, requestOptions).thenApply { it.parse() }
 
+    @Deprecated(
+        "Deprecated: use deleteV2 instead, which calls DELETE /api/v2/sessions/{session_id}. The v1 endpoint is scheduled for removal on Jul 1, 2027."
+    )
     override fun delete(
         params: SessionDeleteParams,
         requestOptions: RequestOptions,
@@ -110,6 +116,20 @@ class SessionServiceAsyncImpl internal constructor(private val clientOptions: Cl
     ): CompletableFuture<CustomChartsSection> =
         // post /api/v1/sessions/{session_id}/dashboard
         withRawResponse().dashboard(params, requestOptions).thenApply { it.parse() }
+
+    override fun deleteMany(
+        params: SessionDeleteManyParams,
+        requestOptions: RequestOptions,
+    ): CompletableFuture<SessionDeleteManyResponse> =
+        // delete /api/v2/sessions
+        withRawResponse().deleteMany(params, requestOptions).thenApply { it.parse() }
+
+    override fun deleteV2(
+        params: SessionDeleteV2Params,
+        requestOptions: RequestOptions,
+    ): CompletableFuture<Void?> =
+        // delete /api/v2/sessions/{session_id}
+        withRawResponse().deleteV2(params, requestOptions).thenAccept {}
 
     @Deprecated(
         "Deprecated: use listV2 instead, which calls GET /api/v2/sessions and pages with a cursor. The v1 endpoint is scheduled for removal on Jul 1, 2027."
@@ -284,6 +304,9 @@ class SessionServiceAsyncImpl internal constructor(private val clientOptions: Cl
 
         private val deleteHandler: Handler<Void?> = emptyHandler()
 
+        @Deprecated(
+            "Deprecated: use deleteV2 instead, which calls DELETE /api/v2/sessions/{session_id}. The v1 endpoint is scheduled for removal on Jul 1, 2027."
+        )
         override fun delete(
             params: SessionDeleteParams,
             requestOptions: RequestOptions,
@@ -370,6 +393,64 @@ class SessionServiceAsyncImpl internal constructor(private val clientOptions: Cl
                                     it.validate()
                                 }
                             }
+                    }
+                }
+        }
+
+        private val deleteManyHandler: Handler<SessionDeleteManyResponse> =
+            jsonHandler<SessionDeleteManyResponse>(clientOptions.jsonMapper)
+
+        override fun deleteMany(
+            params: SessionDeleteManyParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<SessionDeleteManyResponse>> {
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.DELETE)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("api", "v2", "sessions")
+                    .apply { params._body().ifPresent { body(json(clientOptions.jsonMapper, it)) } }
+                    .build()
+                    .prepareAsync(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            return request
+                .thenComposeAsync { clientOptions.httpClient.executeAsync(it, requestOptions) }
+                .thenApply { response ->
+                    errorHandler.handle(response).parseable {
+                        response
+                            .use { deleteManyHandler.handle(it) }
+                            .also {
+                                if (requestOptions.responseValidation!!) {
+                                    it.validate()
+                                }
+                            }
+                    }
+                }
+        }
+
+        private val deleteV2Handler: Handler<Void?> = emptyHandler()
+
+        override fun deleteV2(
+            params: SessionDeleteV2Params,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponse> {
+            // We check here instead of in the params builder because this can be specified
+            // positionally or in the params class.
+            checkRequired("sessionId", params.sessionId().getOrNull())
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.DELETE)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("api", "v2", "sessions", params._pathParam(0))
+                    .apply { params._body().ifPresent { body(json(clientOptions.jsonMapper, it)) } }
+                    .build()
+                    .prepareAsync(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            return request
+                .thenComposeAsync { clientOptions.httpClient.executeAsync(it, requestOptions) }
+                .thenApply { response ->
+                    errorHandler.handle(response).parseable {
+                        response.use { deleteV2Handler.handle(it) }
                     }
                 }
         }

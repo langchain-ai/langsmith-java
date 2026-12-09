@@ -9,6 +9,7 @@ import com.langchain.smith.models.sessions.RunStatsGroupBy
 import com.langchain.smith.models.sessions.SessionCreateParams
 import com.langchain.smith.models.sessions.SessionCreateV2Params
 import com.langchain.smith.models.sessions.SessionDashboardParams
+import com.langchain.smith.models.sessions.SessionDeleteManyParams
 import com.langchain.smith.models.sessions.SessionResolveParams
 import com.langchain.smith.models.sessions.SessionRetrieveParams
 import com.langchain.smith.models.sessions.SessionRetrieveV2Params
@@ -209,6 +210,42 @@ internal class SessionServiceAsyncTest {
 
         val customChartsSection = customChartsSectionFuture.get()
         customChartsSection.validate()
+    }
+
+    @Disabled("Mock server tests are disabled")
+    @Test
+    fun deleteMany() {
+        val client =
+            LangsmithOkHttpClientAsync.builder()
+                .apiKey("My API Key")
+                .tenantId("My Tenant ID")
+                .build()
+        val sessionServiceAsync = client.sessions()
+
+        val responseFuture =
+            sessionServiceAsync.deleteMany(
+                SessionDeleteManyParams.builder()
+                    .addSessionId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                    .build()
+            )
+
+        val response = responseFuture.get()
+        response.validate()
+    }
+
+    @Disabled("Mock server tests are disabled")
+    @Test
+    fun deleteV2() {
+        val client =
+            LangsmithOkHttpClientAsync.builder()
+                .apiKey("My API Key")
+                .tenantId("My Tenant ID")
+                .build()
+        val sessionServiceAsync = client.sessions()
+
+        val future = sessionServiceAsync.deleteV2("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+
+        val response = future.get()
     }
 
     @Disabled("Mock server tests are disabled")

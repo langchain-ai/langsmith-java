@@ -9,6 +9,7 @@ import com.langchain.smith.models.sessions.RunStatsGroupBy
 import com.langchain.smith.models.sessions.SessionCreateParams
 import com.langchain.smith.models.sessions.SessionCreateV2Params
 import com.langchain.smith.models.sessions.SessionDashboardParams
+import com.langchain.smith.models.sessions.SessionDeleteManyParams
 import com.langchain.smith.models.sessions.SessionResolveParams
 import com.langchain.smith.models.sessions.SessionRetrieveParams
 import com.langchain.smith.models.sessions.SessionRetrieveV2Params
@@ -184,6 +185,33 @@ internal class SessionServiceTest {
             )
 
         customChartsSection.validate()
+    }
+
+    @Disabled("Mock server tests are disabled")
+    @Test
+    fun deleteMany() {
+        val client =
+            LangsmithOkHttpClient.builder().apiKey("My API Key").tenantId("My Tenant ID").build()
+        val sessionService = client.sessions()
+
+        val response =
+            sessionService.deleteMany(
+                SessionDeleteManyParams.builder()
+                    .addSessionId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                    .build()
+            )
+
+        response.validate()
+    }
+
+    @Disabled("Mock server tests are disabled")
+    @Test
+    fun deleteV2() {
+        val client =
+            LangsmithOkHttpClient.builder().apiKey("My API Key").tenantId("My Tenant ID").build()
+        val sessionService = client.sessions()
+
+        sessionService.deleteV2("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
     }
 
     @Disabled("Mock server tests are disabled")
