@@ -38,6 +38,7 @@ private constructor(
     private val id: JsonField<String>,
     private val charts: JsonField<List<Chart>>,
     private val title: JsonField<String>,
+    private val createdBy: JsonField<String>,
     private val description: JsonField<String>,
     private val index: JsonField<Long>,
     private val layout: JsonField<Layout>,
@@ -51,6 +52,7 @@ private constructor(
         @JsonProperty("id") @ExcludeMissing id: JsonField<String> = JsonMissing.of(),
         @JsonProperty("charts") @ExcludeMissing charts: JsonField<List<Chart>> = JsonMissing.of(),
         @JsonProperty("title") @ExcludeMissing title: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("created_by") @ExcludeMissing createdBy: JsonField<String> = JsonMissing.of(),
         @JsonProperty("description")
         @ExcludeMissing
         description: JsonField<String> = JsonMissing.of(),
@@ -60,7 +62,18 @@ private constructor(
         @JsonProperty("sub_sections")
         @ExcludeMissing
         subSections: JsonField<List<SubSection>> = JsonMissing.of(),
-    ) : this(id, charts, title, description, index, layout, sessionId, subSections, mutableMapOf())
+    ) : this(
+        id,
+        charts,
+        title,
+        createdBy,
+        description,
+        index,
+        layout,
+        sessionId,
+        subSections,
+        mutableMapOf(),
+    )
 
     /**
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type or is
@@ -79,6 +92,14 @@ private constructor(
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
     fun title(): String = title.getRequired("title")
+
+    /**
+     * Display name of the dashboard creator, when visible.
+     *
+     * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun createdBy(): Optional<String> = createdBy.getOptional("created_by")
 
     /**
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -130,6 +151,13 @@ private constructor(
      * Unlike [title], this method doesn't throw if the JSON field has an unexpected type.
      */
     @JsonProperty("title") @ExcludeMissing fun _title(): JsonField<String> = title
+
+    /**
+     * Returns the raw JSON value of [createdBy].
+     *
+     * Unlike [createdBy], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("created_by") @ExcludeMissing fun _createdBy(): JsonField<String> = createdBy
 
     /**
      * Returns the raw JSON value of [description].
@@ -201,6 +229,7 @@ private constructor(
         private var id: JsonField<String>? = null
         private var charts: JsonField<MutableList<Chart>>? = null
         private var title: JsonField<String>? = null
+        private var createdBy: JsonField<String> = JsonMissing.of()
         private var description: JsonField<String> = JsonMissing.of()
         private var index: JsonField<Long> = JsonMissing.of()
         private var layout: JsonField<Layout> = JsonMissing.of()
@@ -213,6 +242,7 @@ private constructor(
             id = customChartsSection.id
             charts = customChartsSection.charts.map { it.toMutableList() }
             title = customChartsSection.title
+            createdBy = customChartsSection.createdBy
             description = customChartsSection.description
             index = customChartsSection.index
             layout = customChartsSection.layout
@@ -279,6 +309,21 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun title(title: JsonField<String>) = apply { this.title = title }
+
+        /** Display name of the dashboard creator, when visible. */
+        fun createdBy(createdBy: String?) = createdBy(JsonField.ofNullable(createdBy))
+
+        /** Alias for calling [Builder.createdBy] with `createdBy.orElse(null)`. */
+        fun createdBy(createdBy: Optional<String>) = createdBy(createdBy.getOrNull())
+
+        /**
+         * Sets [Builder.createdBy] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.createdBy] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun createdBy(createdBy: JsonField<String>) = apply { this.createdBy = createdBy }
 
         fun description(description: String?) = description(JsonField.ofNullable(description))
 
@@ -409,6 +454,7 @@ private constructor(
                 checkRequired("id", id),
                 checkRequired("charts", charts).map { it.toImmutable() },
                 checkRequired("title", title),
+                createdBy,
                 description,
                 index,
                 layout,
@@ -436,6 +482,7 @@ private constructor(
         id()
         charts().forEach { it.validate() }
         title()
+        createdBy()
         description()
         index()
         layout().ifPresent { it.validate() }
@@ -462,6 +509,7 @@ private constructor(
         (if (id.asKnown().isPresent) 1 else 0) +
             (charts.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
             (if (title.asKnown().isPresent) 1 else 0) +
+            (if (createdBy.asKnown().isPresent) 1 else 0) +
             (if (description.asKnown().isPresent) 1 else 0) +
             (if (index.asKnown().isPresent) 1 else 0) +
             (layout.asKnown().getOrNull()?.validity() ?: 0) +
@@ -42416,6 +42464,7 @@ private constructor(
             id == other.id &&
             charts == other.charts &&
             title == other.title &&
+            createdBy == other.createdBy &&
             description == other.description &&
             index == other.index &&
             layout == other.layout &&
@@ -42429,6 +42478,7 @@ private constructor(
             id,
             charts,
             title,
+            createdBy,
             description,
             index,
             layout,
@@ -42441,5 +42491,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "CustomChartsSection{id=$id, charts=$charts, title=$title, description=$description, index=$index, layout=$layout, sessionId=$sessionId, subSections=$subSections, additionalProperties=$additionalProperties}"
+        "CustomChartsSection{id=$id, charts=$charts, title=$title, createdBy=$createdBy, description=$description, index=$index, layout=$layout, sessionId=$sessionId, subSections=$subSections, additionalProperties=$additionalProperties}"
 }

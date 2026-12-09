@@ -178,6 +178,7 @@ internal class CustomChartsSectionTest {
                         .build()
                 )
                 .title("title")
+                .createdBy("created_by")
                 .description("description")
                 .index(0L)
                 .layout(
@@ -534,6 +535,7 @@ internal class CustomChartsSectionTest {
                 )
             )
         assertThat(customChartsSection.title()).isEqualTo("title")
+        assertThat(customChartsSection.createdBy()).contains("created_by")
         assertThat(customChartsSection.description()).contains("description")
         assertThat(customChartsSection.index()).contains(0L)
         assertThat(customChartsSection.layout())
@@ -880,6 +882,7 @@ internal class CustomChartsSectionTest {
                         .build()
                 )
                 .title("title")
+                .createdBy("created_by")
                 .description("description")
                 .index(0L)
                 .layout(
