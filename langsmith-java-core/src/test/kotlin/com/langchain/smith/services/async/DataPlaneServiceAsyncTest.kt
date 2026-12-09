@@ -152,6 +152,13 @@ internal class DataPlaneServiceAsyncTest {
                             .build()
                     )
                     .maintenanceWindow("maintenance_window")
+                    .sandboxHosts(
+                        DataPlaneUpdateParams.SandboxHosts.builder()
+                            .headroomHosts(0L)
+                            .maxHosts(1L)
+                            .minHosts(1L)
+                            .build()
+                    )
                     .ttl(
                         DataPlaneUpdateParams.Ttl.builder()
                             .enabled(true)

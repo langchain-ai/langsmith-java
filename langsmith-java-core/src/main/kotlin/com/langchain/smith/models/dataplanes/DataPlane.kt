@@ -33,6 +33,7 @@ private constructor(
     private val name: JsonField<String>,
     private val provisioningSettings: JsonField<ProvisioningSettings>,
     private val region: JsonField<String>,
+    private val sandboxHosts: JsonField<SandboxHosts>,
     private val status: JsonField<Status>,
     private val statusUpdatedAt: JsonField<String>,
     private val ttl: JsonField<Ttl>,
@@ -58,6 +59,9 @@ private constructor(
         @ExcludeMissing
         provisioningSettings: JsonField<ProvisioningSettings> = JsonMissing.of(),
         @JsonProperty("region") @ExcludeMissing region: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("sandbox_hosts")
+        @ExcludeMissing
+        sandboxHosts: JsonField<SandboxHosts> = JsonMissing.of(),
         @JsonProperty("status") @ExcludeMissing status: JsonField<Status> = JsonMissing.of(),
         @JsonProperty("status_updated_at")
         @ExcludeMissing
@@ -77,6 +81,7 @@ private constructor(
         name,
         provisioningSettings,
         region,
+        sandboxHosts,
         status,
         statusUpdatedAt,
         ttl,
@@ -144,6 +149,15 @@ private constructor(
      *   server responded with an unexpected value).
      */
     fun region(): Optional<String> = region.getOptional("region")
+
+    /**
+     * SandboxHosts sizes the pool of hosts that run sandboxes. AWS only; omitted when sandboxes are
+     * off.
+     *
+     * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun sandboxHosts(): Optional<SandboxHosts> = sandboxHosts.getOptional("sandbox_hosts")
 
     /**
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -246,6 +260,15 @@ private constructor(
     @JsonProperty("region") @ExcludeMissing fun _region(): JsonField<String> = region
 
     /**
+     * Returns the raw JSON value of [sandboxHosts].
+     *
+     * Unlike [sandboxHosts], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("sandbox_hosts")
+    @ExcludeMissing
+    fun _sandboxHosts(): JsonField<SandboxHosts> = sandboxHosts
+
+    /**
      * Returns the raw JSON value of [status].
      *
      * Unlike [status], this method doesn't throw if the JSON field has an unexpected type.
@@ -308,6 +331,7 @@ private constructor(
         private var name: JsonField<String> = JsonMissing.of()
         private var provisioningSettings: JsonField<ProvisioningSettings> = JsonMissing.of()
         private var region: JsonField<String> = JsonMissing.of()
+        private var sandboxHosts: JsonField<SandboxHosts> = JsonMissing.of()
         private var status: JsonField<Status> = JsonMissing.of()
         private var statusUpdatedAt: JsonField<String> = JsonMissing.of()
         private var ttl: JsonField<Ttl> = JsonMissing.of()
@@ -326,6 +350,7 @@ private constructor(
             name = dataPlane.name
             provisioningSettings = dataPlane.provisioningSettings
             region = dataPlane.region
+            sandboxHosts = dataPlane.sandboxHosts
             status = dataPlane.status
             statusUpdatedAt = dataPlane.statusUpdatedAt
             ttl = dataPlane.ttl
@@ -444,6 +469,23 @@ private constructor(
          */
         fun region(region: JsonField<String>) = apply { this.region = region }
 
+        /**
+         * SandboxHosts sizes the pool of hosts that run sandboxes. AWS only; omitted when sandboxes
+         * are off.
+         */
+        fun sandboxHosts(sandboxHosts: SandboxHosts) = sandboxHosts(JsonField.of(sandboxHosts))
+
+        /**
+         * Sets [Builder.sandboxHosts] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.sandboxHosts] with a well-typed [SandboxHosts] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun sandboxHosts(sandboxHosts: JsonField<SandboxHosts>) = apply {
+            this.sandboxHosts = sandboxHosts
+        }
+
         fun status(status: Status) = status(JsonField.of(status))
 
         /**
@@ -539,6 +581,7 @@ private constructor(
                 name,
                 provisioningSettings,
                 region,
+                sandboxHosts,
                 status,
                 statusUpdatedAt,
                 ttl,
@@ -572,6 +615,7 @@ private constructor(
         name()
         provisioningSettings().ifPresent { it.validate() }
         region()
+        sandboxHosts().ifPresent { it.validate() }
         status().ifPresent { it.validate() }
         statusUpdatedAt()
         ttl().ifPresent { it.validate() }
@@ -604,6 +648,7 @@ private constructor(
             (if (name.asKnown().isPresent) 1 else 0) +
             (provisioningSettings.asKnown().getOrNull()?.validity() ?: 0) +
             (if (region.asKnown().isPresent) 1 else 0) +
+            (sandboxHosts.asKnown().getOrNull()?.validity() ?: 0) +
             (status.asKnown().getOrNull()?.validity() ?: 0) +
             (if (statusUpdatedAt.asKnown().isPresent) 1 else 0) +
             (ttl.asKnown().getOrNull()?.validity() ?: 0) +
@@ -3745,6 +3790,315 @@ private constructor(
             "ProvisioningSettings{additionalTags=$additionalTags, azureEntraTenantId=$azureEntraTenantId, byoiam=$byoiam, byovpc=$byovpc, cloud=$cloud, gcpProjectId=$gcpProjectId, isEksApiPrivatelinkDisabled=$isEksApiPrivatelinkDisabled, isGcpByoiamEnabled=$isGcpByoiamEnabled, isPublicLoadBalancer=$isPublicLoadBalancer, isSandboxesEnabled=$isSandboxesEnabled, loadBalancerType=$loadBalancerType, provisionerServiceAccount=$provisionerServiceAccount, resourceGroupId=$resourceGroupId, roleArn=$roleArn, traceStorage=$traceStorage, vpcCidr=$vpcCidr, additionalProperties=$additionalProperties}"
     }
 
+    /**
+     * SandboxHosts sizes the pool of hosts that run sandboxes. AWS only; omitted when sandboxes are
+     * off.
+     */
+    class SandboxHosts
+    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+    private constructor(
+        private val headroomHosts: JsonField<Long>,
+        private val maxHosts: JsonField<Long>,
+        private val maxHostsLimit: JsonField<Long>,
+        private val minHosts: JsonField<Long>,
+        private val additionalProperties: MutableMap<String, JsonValue>,
+    ) {
+
+        @JsonCreator
+        private constructor(
+            @JsonProperty("headroom_hosts")
+            @ExcludeMissing
+            headroomHosts: JsonField<Long> = JsonMissing.of(),
+            @JsonProperty("max_hosts") @ExcludeMissing maxHosts: JsonField<Long> = JsonMissing.of(),
+            @JsonProperty("max_hosts_limit")
+            @ExcludeMissing
+            maxHostsLimit: JsonField<Long> = JsonMissing.of(),
+            @JsonProperty("min_hosts") @ExcludeMissing minHosts: JsonField<Long> = JsonMissing.of(),
+        ) : this(headroomHosts, maxHosts, maxHostsLimit, minHosts, mutableMapOf())
+
+        /**
+         * HeadroomHosts is how many empty hosts are kept ready above current need.
+         *
+         * @throws LangChainInvalidDataException if the JSON field has an unexpected type or is
+         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         */
+        fun headroomHosts(): Long = headroomHosts.getRequired("headroom_hosts")
+
+        /**
+         * MaxHosts is the most sandbox hosts the pool scales up to.
+         *
+         * @throws LangChainInvalidDataException if the JSON field has an unexpected type or is
+         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         */
+        fun maxHosts(): Long = maxHosts.getRequired("max_hosts")
+
+        /**
+         * MaxHostsLimit is the highest max_hosts this data plane accepts. Contact LangChain to
+         * raise it.
+         *
+         * @throws LangChainInvalidDataException if the JSON field has an unexpected type or is
+         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         */
+        fun maxHostsLimit(): Long = maxHostsLimit.getRequired("max_hosts_limit")
+
+        /**
+         * MinHosts is the fewest sandbox hosts kept running, even when no sandboxes run. Raise it
+         * before a large burst so sandboxes start without waiting for new hosts.
+         *
+         * @throws LangChainInvalidDataException if the JSON field has an unexpected type or is
+         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         */
+        fun minHosts(): Long = minHosts.getRequired("min_hosts")
+
+        /**
+         * Returns the raw JSON value of [headroomHosts].
+         *
+         * Unlike [headroomHosts], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("headroom_hosts")
+        @ExcludeMissing
+        fun _headroomHosts(): JsonField<Long> = headroomHosts
+
+        /**
+         * Returns the raw JSON value of [maxHosts].
+         *
+         * Unlike [maxHosts], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("max_hosts") @ExcludeMissing fun _maxHosts(): JsonField<Long> = maxHosts
+
+        /**
+         * Returns the raw JSON value of [maxHostsLimit].
+         *
+         * Unlike [maxHostsLimit], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("max_hosts_limit")
+        @ExcludeMissing
+        fun _maxHostsLimit(): JsonField<Long> = maxHostsLimit
+
+        /**
+         * Returns the raw JSON value of [minHosts].
+         *
+         * Unlike [minHosts], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("min_hosts") @ExcludeMissing fun _minHosts(): JsonField<Long> = minHosts
+
+        @JsonAnySetter
+        private fun putAdditionalProperty(key: String, value: JsonValue) {
+            additionalProperties.put(key, value)
+        }
+
+        @JsonAnyGetter
+        @ExcludeMissing
+        fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
+        fun toBuilder() = Builder().from(this)
+
+        companion object {
+
+            /**
+             * Returns a mutable builder for constructing an instance of [SandboxHosts].
+             *
+             * The following fields are required:
+             * ```java
+             * .headroomHosts()
+             * .maxHosts()
+             * .maxHostsLimit()
+             * .minHosts()
+             * ```
+             */
+            @JvmStatic fun builder() = Builder()
+        }
+
+        /** A builder for [SandboxHosts]. */
+        class Builder internal constructor() {
+
+            private var headroomHosts: JsonField<Long>? = null
+            private var maxHosts: JsonField<Long>? = null
+            private var maxHostsLimit: JsonField<Long>? = null
+            private var minHosts: JsonField<Long>? = null
+            private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+            @JvmSynthetic
+            internal fun from(sandboxHosts: SandboxHosts) = apply {
+                headroomHosts = sandboxHosts.headroomHosts
+                maxHosts = sandboxHosts.maxHosts
+                maxHostsLimit = sandboxHosts.maxHostsLimit
+                minHosts = sandboxHosts.minHosts
+                additionalProperties = sandboxHosts.additionalProperties.toMutableMap()
+            }
+
+            /** HeadroomHosts is how many empty hosts are kept ready above current need. */
+            fun headroomHosts(headroomHosts: Long) = headroomHosts(JsonField.of(headroomHosts))
+
+            /**
+             * Sets [Builder.headroomHosts] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.headroomHosts] with a well-typed [Long] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun headroomHosts(headroomHosts: JsonField<Long>) = apply {
+                this.headroomHosts = headroomHosts
+            }
+
+            /** MaxHosts is the most sandbox hosts the pool scales up to. */
+            fun maxHosts(maxHosts: Long) = maxHosts(JsonField.of(maxHosts))
+
+            /**
+             * Sets [Builder.maxHosts] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.maxHosts] with a well-typed [Long] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun maxHosts(maxHosts: JsonField<Long>) = apply { this.maxHosts = maxHosts }
+
+            /**
+             * MaxHostsLimit is the highest max_hosts this data plane accepts. Contact LangChain to
+             * raise it.
+             */
+            fun maxHostsLimit(maxHostsLimit: Long) = maxHostsLimit(JsonField.of(maxHostsLimit))
+
+            /**
+             * Sets [Builder.maxHostsLimit] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.maxHostsLimit] with a well-typed [Long] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun maxHostsLimit(maxHostsLimit: JsonField<Long>) = apply {
+                this.maxHostsLimit = maxHostsLimit
+            }
+
+            /**
+             * MinHosts is the fewest sandbox hosts kept running, even when no sandboxes run. Raise
+             * it before a large burst so sandboxes start without waiting for new hosts.
+             */
+            fun minHosts(minHosts: Long) = minHosts(JsonField.of(minHosts))
+
+            /**
+             * Sets [Builder.minHosts] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.minHosts] with a well-typed [Long] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun minHosts(minHosts: JsonField<Long>) = apply { this.minHosts = minHosts }
+
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
+
+            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                additionalProperties.put(key, value)
+            }
+
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
+
+            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
+
+            /**
+             * Returns an immutable instance of [SandboxHosts].
+             *
+             * Further updates to this [Builder] will not mutate the returned instance.
+             *
+             * The following fields are required:
+             * ```java
+             * .headroomHosts()
+             * .maxHosts()
+             * .maxHostsLimit()
+             * .minHosts()
+             * ```
+             *
+             * @throws IllegalStateException if any required field is unset.
+             */
+            fun build(): SandboxHosts =
+                SandboxHosts(
+                    checkRequired("headroomHosts", headroomHosts),
+                    checkRequired("maxHosts", maxHosts),
+                    checkRequired("maxHostsLimit", maxHostsLimit),
+                    checkRequired("minHosts", minHosts),
+                    additionalProperties.toMutableMap(),
+                )
+        }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws LangChainInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): SandboxHosts = apply {
+            if (validated) {
+                return@apply
+            }
+
+            headroomHosts()
+            maxHosts()
+            maxHostsLimit()
+            minHosts()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: LangChainInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic
+        internal fun validity(): Int =
+            (if (headroomHosts.asKnown().isPresent) 1 else 0) +
+                (if (maxHosts.asKnown().isPresent) 1 else 0) +
+                (if (maxHostsLimit.asKnown().isPresent) 1 else 0) +
+                (if (minHosts.asKnown().isPresent) 1 else 0)
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is SandboxHosts &&
+                headroomHosts == other.headroomHosts &&
+                maxHosts == other.maxHosts &&
+                maxHostsLimit == other.maxHostsLimit &&
+                minHosts == other.minHosts &&
+                additionalProperties == other.additionalProperties
+        }
+
+        private val hashCode: Int by lazy {
+            Objects.hash(headroomHosts, maxHosts, maxHostsLimit, minHosts, additionalProperties)
+        }
+
+        override fun hashCode(): Int = hashCode
+
+        override fun toString() =
+            "SandboxHosts{headroomHosts=$headroomHosts, maxHosts=$maxHosts, maxHostsLimit=$maxHostsLimit, minHosts=$minHosts, additionalProperties=$additionalProperties}"
+    }
+
     class Status @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
 
         /**
@@ -4366,6 +4720,7 @@ private constructor(
             name == other.name &&
             provisioningSettings == other.provisioningSettings &&
             region == other.region &&
+            sandboxHosts == other.sandboxHosts &&
             status == other.status &&
             statusUpdatedAt == other.statusUpdatedAt &&
             ttl == other.ttl &&
@@ -4385,6 +4740,7 @@ private constructor(
             name,
             provisioningSettings,
             region,
+            sandboxHosts,
             status,
             statusUpdatedAt,
             ttl,
@@ -4396,5 +4752,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "DataPlane{id=$id, apiUrl=$apiUrl, createdAt=$createdAt, firewall=$firewall, fleetOidc=$fleetOidc, ingress=$ingress, maintenanceWindow=$maintenanceWindow, name=$name, provisioningSettings=$provisioningSettings, region=$region, status=$status, statusUpdatedAt=$statusUpdatedAt, ttl=$ttl, workspaces=$workspaces, additionalProperties=$additionalProperties}"
+        "DataPlane{id=$id, apiUrl=$apiUrl, createdAt=$createdAt, firewall=$firewall, fleetOidc=$fleetOidc, ingress=$ingress, maintenanceWindow=$maintenanceWindow, name=$name, provisioningSettings=$provisioningSettings, region=$region, sandboxHosts=$sandboxHosts, status=$status, statusUpdatedAt=$statusUpdatedAt, ttl=$ttl, workspaces=$workspaces, additionalProperties=$additionalProperties}"
 }

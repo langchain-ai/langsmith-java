@@ -42,6 +42,13 @@ internal class DataPlaneUpdateParamsTest {
             )
             .ingress(DataPlaneUpdateParams.Ingress.builder().addAllowedSourceCidr("string").build())
             .maintenanceWindow("maintenance_window")
+            .sandboxHosts(
+                DataPlaneUpdateParams.SandboxHosts.builder()
+                    .headroomHosts(0L)
+                    .maxHosts(1L)
+                    .minHosts(1L)
+                    .build()
+            )
             .ttl(
                 DataPlaneUpdateParams.Ttl.builder().enabled(true).longDays(0L).shortDays(0L).build()
             )
@@ -95,6 +102,13 @@ internal class DataPlaneUpdateParamsTest {
                     DataPlaneUpdateParams.Ingress.builder().addAllowedSourceCidr("string").build()
                 )
                 .maintenanceWindow("maintenance_window")
+                .sandboxHosts(
+                    DataPlaneUpdateParams.SandboxHosts.builder()
+                        .headroomHosts(0L)
+                        .maxHosts(1L)
+                        .minHosts(1L)
+                        .build()
+                )
                 .ttl(
                     DataPlaneUpdateParams.Ttl.builder()
                         .enabled(true)
@@ -141,6 +155,14 @@ internal class DataPlaneUpdateParamsTest {
                 DataPlaneUpdateParams.Ingress.builder().addAllowedSourceCidr("string").build()
             )
         assertThat(body.maintenanceWindow()).contains("maintenance_window")
+        assertThat(body.sandboxHosts())
+            .contains(
+                DataPlaneUpdateParams.SandboxHosts.builder()
+                    .headroomHosts(0L)
+                    .maxHosts(1L)
+                    .minHosts(1L)
+                    .build()
+            )
         assertThat(body.ttl())
             .contains(
                 DataPlaneUpdateParams.Ttl.builder().enabled(true).longDays(0L).shortDays(0L).build()
