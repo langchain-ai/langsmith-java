@@ -1,0 +1,94 @@
+name: Track fork PRs
+
+# Issues sync to Linear and PRs do not. When a PR from a fork links no issue of
+# this repo, open one for it and tell the author in a PR comment, so the change
+# reaches the team without the author doing anything.
+
+on:
+  pull_request_target:
+    # This job has write permissions on fork PRs. Never check out the PR head.
+    types: [opened]
+
+permissions: {}
+
+jobs:
+  track:
+    name: Open an issue for the PR
+    if: github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const pr = context.payload.pull_request;
+
+            // An issue counts when it is open and in this repo: only those have a
+            // live Linear ticket.
+            //
+            // GitHub's own list of issues linked to the PR, by keyword or from the
+            // sidebar. It can hold issues of other repos.
+            const { repository } = await github.graphql(
+              `query($owner: String!, $repo: String!, $number: Int!) {
+                repository(owner: $owner, name: $repo) {
+                  pullRequest(number: $number) {
+                    closingIssuesReferences(first: 10) { nodes { state repository { nameWithOwner } } }
+                  }
+                }
+              }`,
+              { owner, repo, number: pr.number },
+            );
+            const here = `${owner}/${repo}`;
+            const linked = repository.pullRequest.closingIssuesReferences.nodes;
+            if (linked.some((i) => i.state === 'OPEN' && i.repository.nameWithOwner === here)) return;
+
+            // Any mention of an issue of this repo in the description also counts
+            // ("see #12"), so a PR that names its issue without a closing keyword
+            // does not get a second one. It also covers a list that is not filled
+            // yet when the PR has just opened.
+            const re = new RegExp(
+              `(?:(?<![\\w&])#|https://github\\.com/${owner}/${repo}/issues/)(\\d+)`,
+              'gi',
+            );
+            // Text inside HTML comments is hidden on the PR page, so it does not count.
+            const visible = (pr.body || '').replace(/<!--[\s\S]*?-->/g, '');
+            // Code is not scanned: "Run #12 failed" in a log is not an issue mention.
+            const prose = visible.replace(/```[\s\S]*?```|`[^`\n]*`/g, '');
+            const numbers = [...new Set([...prose.matchAll(re)].map((m) => m[1]))];
+            for (const n of numbers.slice(0, 20)) {
+              try {
+                const { data } = await github.rest.issues.get({ owner, repo, issue_number: Number(n) });
+                // The issues API also returns PRs; only a real issue counts.
+                if (!data.pull_request && data.state === 'open') return;
+              } catch (e) {
+                if (e.status !== 404) throw e;
+              }
+            }
+
+            // Workflows do not run on issues opened with GITHUB_TOKEN, so the
+            // `sdk` label is set here.
+            const { data: issue } = await github.rest.issues.create({
+              owner,
+              repo,
+              title: pr.title,
+              labels: ['sdk'],
+              body: [
+                `Opened for ${pr.html_url} by @${pr.user.login}, which links no issue.`,
+                '',
+                '---',
+                '',
+                // Without HTML comments, so text hidden in the PR is not carried
+                // into the issue. GitHub caps an issue body at 65536 characters.
+                visible.slice(0, 60000),
+              ].join('\n'),
+            });
+
+            await github.rest.issues.createComment({
+              owner,
+              repo,
+              issue_number: pr.number,
+              body: `Thanks for the PR @${pr.user.login}! It links no issue, so I opened #${issue.number} to track it. Nothing to do on your side.`,
+            });
