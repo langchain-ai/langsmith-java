@@ -20,12 +20,15 @@ import kotlin.jvm.optionals.getOrNull
  * List RUN and THREAD items in a single annotation queue for one review status section, with opaque
  * cursor pagination. Optional item_type=RUN|THREAD filters the page. Optional
  * min_start_time/max_start_time bound the item's trace start time; items with no start time are
- * excluded when either bound is set. direction=backward returns items before the supplied cursor.
- * The response contains item metadata only, not expanded run or thread payloads. status=open
- * returns every open item in the queue, oldest first, whoever it waits on. status=waiting_on_others
- * returns the active items outside the caller's needs_my_review, oldest first, including items
- * dealt only to other reviewers. status=archived returns items whose queue review requirements have
- * been satisfied, not merely items the caller personally marked completed.
+ * excluded when either bound is set. direction=backward returns the page before the supplied
+ * cursor, or the last page of the list when no cursor is given. Items in a page are always in list
+ * order; use previous_cursor to keep going backward. open, waiting_on_others and needs_my_review
+ * list oldest first; needs_others_review and archived list newest first, so their last page holds
+ * the oldest items. The response contains item metadata only, not expanded run or thread payloads.
+ * status=open returns every open item in the queue, oldest first, whoever it waits on.
+ * status=waiting_on_others returns the active items outside the caller's needs_my_review, oldest
+ * first, including items dealt only to other reviewers. status=archived returns items whose queue
+ * review requirements have been satisfied, not merely items the caller personally marked completed.
  */
 class ItemListParams
 private constructor(
@@ -59,7 +62,7 @@ private constructor(
     /** Opaque pagination cursor */
     fun cursor(): Optional<String> = Optional.ofNullable(cursor)
 
-    /** Pagination direction. backward requires cursor */
+    /** Pagination direction. backward without a cursor starts from the end of the list */
     fun direction(): Optional<Direction> = Optional.ofNullable(direction)
 
     /**
@@ -166,7 +169,7 @@ private constructor(
         /** Alias for calling [Builder.cursor] with `cursor.orElse(null)`. */
         fun cursor(cursor: Optional<String>) = cursor(cursor.getOrNull())
 
-        /** Pagination direction. backward requires cursor */
+        /** Pagination direction. backward without a cursor starts from the end of the list */
         fun direction(direction: Direction?) = apply { this.direction = direction }
 
         /** Alias for calling [Builder.direction] with `direction.orElse(null)`. */
@@ -680,7 +683,7 @@ private constructor(
         override fun toString() = value.toString()
     }
 
-    /** Pagination direction. backward requires cursor */
+    /** Pagination direction. backward without a cursor starts from the end of the list */
     class Direction @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
 
         /**
