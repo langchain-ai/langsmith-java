@@ -25,6 +25,8 @@ private constructor(
     private val region: JsonField<String>,
     private val vpcCidr: JsonField<String>,
     private val byoiamEnabled: JsonField<Boolean>,
+    private val certificateSecretId: JsonField<String>,
+    private val customHostname: JsonField<String>,
     private val mtuBytes: JsonField<Long>,
     private val publicLoadBalancer: JsonField<Boolean>,
     private val sandboxesEnabled: JsonField<Boolean>,
@@ -45,6 +47,12 @@ private constructor(
         @JsonProperty("byoiam_enabled")
         @ExcludeMissing
         byoiamEnabled: JsonField<Boolean> = JsonMissing.of(),
+        @JsonProperty("certificate_secret_id")
+        @ExcludeMissing
+        certificateSecretId: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("custom_hostname")
+        @ExcludeMissing
+        customHostname: JsonField<String> = JsonMissing.of(),
         @JsonProperty("mtu_bytes") @ExcludeMissing mtuBytes: JsonField<Long> = JsonMissing.of(),
         @JsonProperty("public_load_balancer")
         @ExcludeMissing
@@ -59,6 +67,8 @@ private constructor(
         region,
         vpcCidr,
         byoiamEnabled,
+        certificateSecretId,
+        customHostname,
         mtuBytes,
         publicLoadBalancer,
         sandboxesEnabled,
@@ -121,6 +131,32 @@ private constructor(
      *   server responded with an unexpected value).
      */
     fun byoiamEnabled(): Optional<Boolean> = byoiamEnabled.getOptional("byoiam_enabled")
+
+    /**
+     * CertificateSecretID is a Secret Manager secret in gcp_project_id, whose ID starts with ls-
+     * and is at most 100 characters, with the customer's certificate for custom_hostname and
+     * *.custom_hostname: the certificate chain and the unencrypted private key as one PEM. The data
+     * plane reads its latest version every hour, so the customer renews it by adding a version. The
+     * data plane does not wait for it. Required with custom_hostname. It cannot change after
+     * creation.
+     *
+     * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun certificateSecretId(): Optional<String> =
+        certificateSecretId.getOptional("certificate_secret_id")
+
+    /**
+     * CustomHostname is the data plane hostname, such as langsmith.example.com. Requires
+     * certificate_secret_id. The data plane lists the DNS records to add: the hostname, and
+     * *.hostname for scale-to-zero deployments, to the ingress address. LangSmith makes no public
+     * DNS records and no certificate for it. It cannot change after creation. Omit it for <data
+     * plane ID>.<LangSmith BYOC zone>.
+     *
+     * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun customHostname(): Optional<String> = customHostname.getOptional("custom_hostname")
 
     /**
      * MTUBytes is the VPC network's MTU, 1300 to 8896, for example 1440 to match a peered network
@@ -199,6 +235,25 @@ private constructor(
     fun _byoiamEnabled(): JsonField<Boolean> = byoiamEnabled
 
     /**
+     * Returns the raw JSON value of [certificateSecretId].
+     *
+     * Unlike [certificateSecretId], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    @JsonProperty("certificate_secret_id")
+    @ExcludeMissing
+    fun _certificateSecretId(): JsonField<String> = certificateSecretId
+
+    /**
+     * Returns the raw JSON value of [customHostname].
+     *
+     * Unlike [customHostname], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("custom_hostname")
+    @ExcludeMissing
+    fun _customHostname(): JsonField<String> = customHostname
+
+    /**
      * Returns the raw JSON value of [mtuBytes].
      *
      * Unlike [mtuBytes], this method doesn't throw if the JSON field has an unexpected type.
@@ -263,6 +318,8 @@ private constructor(
         private var region: JsonField<String>? = null
         private var vpcCidr: JsonField<String>? = null
         private var byoiamEnabled: JsonField<Boolean> = JsonMissing.of()
+        private var certificateSecretId: JsonField<String> = JsonMissing.of()
+        private var customHostname: JsonField<String> = JsonMissing.of()
         private var mtuBytes: JsonField<Long> = JsonMissing.of()
         private var publicLoadBalancer: JsonField<Boolean> = JsonMissing.of()
         private var sandboxesEnabled: JsonField<Boolean> = JsonMissing.of()
@@ -276,6 +333,8 @@ private constructor(
             region = gcpDataPlaneCreateRequest.region
             vpcCidr = gcpDataPlaneCreateRequest.vpcCidr
             byoiamEnabled = gcpDataPlaneCreateRequest.byoiamEnabled
+            certificateSecretId = gcpDataPlaneCreateRequest.certificateSecretId
+            customHostname = gcpDataPlaneCreateRequest.customHostname
             mtuBytes = gcpDataPlaneCreateRequest.mtuBytes
             publicLoadBalancer = gcpDataPlaneCreateRequest.publicLoadBalancer
             sandboxesEnabled = gcpDataPlaneCreateRequest.sandboxesEnabled
@@ -377,6 +436,48 @@ private constructor(
         }
 
         /**
+         * CertificateSecretID is a Secret Manager secret in gcp_project_id, whose ID starts with
+         * ls- and is at most 100 characters, with the customer's certificate for custom_hostname
+         * and *.custom_hostname: the certificate chain and the unencrypted private key as one PEM.
+         * The data plane reads its latest version every hour, so the customer renews it by adding a
+         * version. The data plane does not wait for it. Required with custom_hostname. It cannot
+         * change after creation.
+         */
+        fun certificateSecretId(certificateSecretId: String) =
+            certificateSecretId(JsonField.of(certificateSecretId))
+
+        /**
+         * Sets [Builder.certificateSecretId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.certificateSecretId] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun certificateSecretId(certificateSecretId: JsonField<String>) = apply {
+            this.certificateSecretId = certificateSecretId
+        }
+
+        /**
+         * CustomHostname is the data plane hostname, such as langsmith.example.com. Requires
+         * certificate_secret_id. The data plane lists the DNS records to add: the hostname, and
+         * *.hostname for scale-to-zero deployments, to the ingress address. LangSmith makes no
+         * public DNS records and no certificate for it. It cannot change after creation. Omit it
+         * for <data plane ID>.<LangSmith BYOC zone>.
+         */
+        fun customHostname(customHostname: String) = customHostname(JsonField.of(customHostname))
+
+        /**
+         * Sets [Builder.customHostname] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.customHostname] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun customHostname(customHostname: JsonField<String>) = apply {
+            this.customHostname = customHostname
+        }
+
+        /**
          * MTUBytes is the VPC network's MTU, 1300 to 8896, for example 1440 to match a peered
          * network or interconnect. Defaults to GCP's 1460.
          */
@@ -466,6 +567,8 @@ private constructor(
                 checkRequired("region", region),
                 checkRequired("vpcCidr", vpcCidr),
                 byoiamEnabled,
+                certificateSecretId,
+                customHostname,
                 mtuBytes,
                 publicLoadBalancer,
                 sandboxesEnabled,
@@ -494,6 +597,8 @@ private constructor(
         region()
         vpcCidr()
         byoiamEnabled()
+        certificateSecretId()
+        customHostname()
         mtuBytes()
         publicLoadBalancer()
         sandboxesEnabled()
@@ -521,6 +626,8 @@ private constructor(
             (if (region.asKnown().isPresent) 1 else 0) +
             (if (vpcCidr.asKnown().isPresent) 1 else 0) +
             (if (byoiamEnabled.asKnown().isPresent) 1 else 0) +
+            (if (certificateSecretId.asKnown().isPresent) 1 else 0) +
+            (if (customHostname.asKnown().isPresent) 1 else 0) +
             (if (mtuBytes.asKnown().isPresent) 1 else 0) +
             (if (publicLoadBalancer.asKnown().isPresent) 1 else 0) +
             (if (sandboxesEnabled.asKnown().isPresent) 1 else 0)
@@ -537,6 +644,8 @@ private constructor(
             region == other.region &&
             vpcCidr == other.vpcCidr &&
             byoiamEnabled == other.byoiamEnabled &&
+            certificateSecretId == other.certificateSecretId &&
+            customHostname == other.customHostname &&
             mtuBytes == other.mtuBytes &&
             publicLoadBalancer == other.publicLoadBalancer &&
             sandboxesEnabled == other.sandboxesEnabled &&
@@ -551,6 +660,8 @@ private constructor(
             region,
             vpcCidr,
             byoiamEnabled,
+            certificateSecretId,
+            customHostname,
             mtuBytes,
             publicLoadBalancer,
             sandboxesEnabled,
@@ -561,5 +672,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "GcpDataPlaneCreateRequest{gcpProjectId=$gcpProjectId, name=$name, provisionerServiceAccount=$provisionerServiceAccount, region=$region, vpcCidr=$vpcCidr, byoiamEnabled=$byoiamEnabled, mtuBytes=$mtuBytes, publicLoadBalancer=$publicLoadBalancer, sandboxesEnabled=$sandboxesEnabled, additionalProperties=$additionalProperties}"
+        "GcpDataPlaneCreateRequest{gcpProjectId=$gcpProjectId, name=$name, provisionerServiceAccount=$provisionerServiceAccount, region=$region, vpcCidr=$vpcCidr, byoiamEnabled=$byoiamEnabled, certificateSecretId=$certificateSecretId, customHostname=$customHostname, mtuBytes=$mtuBytes, publicLoadBalancer=$publicLoadBalancer, sandboxesEnabled=$sandboxesEnabled, additionalProperties=$additionalProperties}"
 }
