@@ -56,6 +56,8 @@ import com.langchain.smith.services.blocking.ThreadService
 import com.langchain.smith.services.blocking.ThreadServiceImpl
 import com.langchain.smith.services.blocking.TraceService
 import com.langchain.smith.services.blocking.TraceServiceImpl
+import com.langchain.smith.services.blocking.UserGroupService
+import com.langchain.smith.services.blocking.UserGroupServiceImpl
 import com.langchain.smith.services.blocking.WorkspaceSecretService
 import com.langchain.smith.services.blocking.WorkspaceSecretServiceImpl
 import com.langchain.smith.services.blocking.WorkspaceService
@@ -153,6 +155,10 @@ class LangsmithClientImpl(private val clientOptions: ClientOptions) : LangsmithC
         WorkspaceTagServiceImpl(clientOptionsWithUserAgent)
     }
 
+    private val userGroups: UserGroupService by lazy {
+        UserGroupServiceImpl(clientOptionsWithUserAgent)
+    }
+
     private val repos: RepoService by lazy { RepoServiceImpl(clientOptionsWithUserAgent) }
 
     private val commits: CommitService by lazy { CommitServiceImpl(clientOptionsWithUserAgent) }
@@ -217,6 +223,8 @@ class LangsmithClientImpl(private val clientOptions: ClientOptions) : LangsmithC
     override fun workspaceSecrets(): WorkspaceSecretService = workspaceSecrets
 
     override fun workspaceTags(): WorkspaceTagService = workspaceTags
+
+    override fun userGroups(): UserGroupService = userGroups
 
     override fun repos(): RepoService = repos
 
@@ -334,6 +342,10 @@ class LangsmithClientImpl(private val clientOptions: ClientOptions) : LangsmithC
             WorkspaceTagServiceImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val userGroups: UserGroupService.WithRawResponse by lazy {
+            UserGroupServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
         private val repos: RepoService.WithRawResponse by lazy {
             RepoServiceImpl.WithRawResponseImpl(clientOptions)
         }
@@ -408,6 +420,8 @@ class LangsmithClientImpl(private val clientOptions: ClientOptions) : LangsmithC
         override fun workspaceSecrets(): WorkspaceSecretService.WithRawResponse = workspaceSecrets
 
         override fun workspaceTags(): WorkspaceTagService.WithRawResponse = workspaceTags
+
+        override fun userGroups(): UserGroupService.WithRawResponse = userGroups
 
         override fun repos(): RepoService.WithRawResponse = repos
 

@@ -56,6 +56,8 @@ import com.langchain.smith.services.async.ThreadServiceAsync
 import com.langchain.smith.services.async.ThreadServiceAsyncImpl
 import com.langchain.smith.services.async.TraceServiceAsync
 import com.langchain.smith.services.async.TraceServiceAsyncImpl
+import com.langchain.smith.services.async.UserGroupServiceAsync
+import com.langchain.smith.services.async.UserGroupServiceAsyncImpl
 import com.langchain.smith.services.async.WorkspaceSecretServiceAsync
 import com.langchain.smith.services.async.WorkspaceSecretServiceAsyncImpl
 import com.langchain.smith.services.async.WorkspaceServiceAsync
@@ -171,6 +173,10 @@ class LangsmithClientAsyncImpl(private val clientOptions: ClientOptions) : Langs
         WorkspaceTagServiceAsyncImpl(clientOptionsWithUserAgent)
     }
 
+    private val userGroups: UserGroupServiceAsync by lazy {
+        UserGroupServiceAsyncImpl(clientOptionsWithUserAgent)
+    }
+
     private val repos: RepoServiceAsync by lazy { RepoServiceAsyncImpl(clientOptionsWithUserAgent) }
 
     private val commits: CommitServiceAsync by lazy {
@@ -243,6 +249,8 @@ class LangsmithClientAsyncImpl(private val clientOptions: ClientOptions) : Langs
     override fun workspaceSecrets(): WorkspaceSecretServiceAsync = workspaceSecrets
 
     override fun workspaceTags(): WorkspaceTagServiceAsync = workspaceTags
+
+    override fun userGroups(): UserGroupServiceAsync = userGroups
 
     override fun repos(): RepoServiceAsync = repos
 
@@ -364,6 +372,10 @@ class LangsmithClientAsyncImpl(private val clientOptions: ClientOptions) : Langs
             WorkspaceTagServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val userGroups: UserGroupServiceAsync.WithRawResponse by lazy {
+            UserGroupServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
         private val repos: RepoServiceAsync.WithRawResponse by lazy {
             RepoServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
@@ -442,6 +454,8 @@ class LangsmithClientAsyncImpl(private val clientOptions: ClientOptions) : Langs
             workspaceSecrets
 
         override fun workspaceTags(): WorkspaceTagServiceAsync.WithRawResponse = workspaceTags
+
+        override fun userGroups(): UserGroupServiceAsync.WithRawResponse = userGroups
 
         override fun repos(): RepoServiceAsync.WithRawResponse = repos
 

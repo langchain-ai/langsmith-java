@@ -29,6 +29,7 @@ import com.langchain.smith.services.async.SettingServiceAsync
 import com.langchain.smith.services.async.SqlServiceAsync
 import com.langchain.smith.services.async.ThreadServiceAsync
 import com.langchain.smith.services.async.TraceServiceAsync
+import com.langchain.smith.services.async.UserGroupServiceAsync
 import com.langchain.smith.services.async.WorkspaceSecretServiceAsync
 import com.langchain.smith.services.async.WorkspaceServiceAsync
 import com.langchain.smith.services.async.WorkspaceTagServiceAsync
@@ -118,6 +119,8 @@ interface LangsmithClientAsync {
 
     fun workspaceTags(): WorkspaceTagServiceAsync
 
+    fun userGroups(): UserGroupServiceAsync
+
     fun repos(): RepoServiceAsync
 
     fun commits(): CommitServiceAsync
@@ -202,6 +205,8 @@ interface LangsmithClientAsync {
         fun workspaceSecrets(): WorkspaceSecretServiceAsync.WithRawResponse
 
         fun workspaceTags(): WorkspaceTagServiceAsync.WithRawResponse
+
+        fun userGroups(): UserGroupServiceAsync.WithRawResponse
 
         fun repos(): RepoServiceAsync.WithRawResponse
 

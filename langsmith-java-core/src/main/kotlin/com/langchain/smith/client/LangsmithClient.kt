@@ -29,6 +29,7 @@ import com.langchain.smith.services.blocking.SettingService
 import com.langchain.smith.services.blocking.SqlService
 import com.langchain.smith.services.blocking.ThreadService
 import com.langchain.smith.services.blocking.TraceService
+import com.langchain.smith.services.blocking.UserGroupService
 import com.langchain.smith.services.blocking.WorkspaceSecretService
 import com.langchain.smith.services.blocking.WorkspaceService
 import com.langchain.smith.services.blocking.WorkspaceTagService
@@ -118,6 +119,8 @@ interface LangsmithClient {
 
     fun workspaceTags(): WorkspaceTagService
 
+    fun userGroups(): UserGroupService
+
     fun repos(): RepoService
 
     fun commits(): CommitService
@@ -198,6 +201,8 @@ interface LangsmithClient {
         fun workspaceSecrets(): WorkspaceSecretService.WithRawResponse
 
         fun workspaceTags(): WorkspaceTagService.WithRawResponse
+
+        fun userGroups(): UserGroupService.WithRawResponse
 
         fun repos(): RepoService.WithRawResponse
 
