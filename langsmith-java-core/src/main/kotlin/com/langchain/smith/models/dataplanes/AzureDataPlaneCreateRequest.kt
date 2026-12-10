@@ -29,6 +29,7 @@ private constructor(
     private val vpcCidr: JsonField<String>,
     private val additionalTags: JsonField<List<AdditionalTag>>,
     private val byoiam: JsonField<Byoiam>,
+    private val customHostname: JsonField<String>,
     private val privateLink: JsonField<Boolean>,
     private val publicLoadBalancer: JsonField<Boolean>,
     private val additionalProperties: MutableMap<String, JsonValue>,
@@ -49,6 +50,9 @@ private constructor(
         @ExcludeMissing
         additionalTags: JsonField<List<AdditionalTag>> = JsonMissing.of(),
         @JsonProperty("byoiam") @ExcludeMissing byoiam: JsonField<Byoiam> = JsonMissing.of(),
+        @JsonProperty("custom_hostname")
+        @ExcludeMissing
+        customHostname: JsonField<String> = JsonMissing.of(),
         @JsonProperty("private_link")
         @ExcludeMissing
         privateLink: JsonField<Boolean> = JsonMissing.of(),
@@ -63,6 +67,7 @@ private constructor(
         vpcCidr,
         additionalTags,
         byoiam,
+        customHostname,
         privateLink,
         publicLoadBalancer,
         mutableMapOf(),
@@ -133,6 +138,18 @@ private constructor(
      *   server responded with an unexpected value).
      */
     fun byoiam(): Optional<Byoiam> = byoiam.getOptional("byoiam")
+
+    /**
+     * CustomHostname is the data plane hostname, such as langsmith.example.com. Write the
+     * certificate chain and the unencrypted PKCS#8 key as one PEM secret, langsmith-tls, in the
+     * data plane Key Vault. Point the hostname and *.hostname at the ingress address. LangSmith
+     * makes no DNS records and no certificates for it. It cannot change after creation. Omit it for
+     * <data plane ID>.<LangSmith BYOC zone>.
+     *
+     * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun customHostname(): Optional<String> = customHostname.getOptional("custom_hostname")
 
     /**
      * PrivateLink adds an Azure Private Link Service, so private endpoints in other VNets reach the
@@ -210,6 +227,15 @@ private constructor(
     @JsonProperty("byoiam") @ExcludeMissing fun _byoiam(): JsonField<Byoiam> = byoiam
 
     /**
+     * Returns the raw JSON value of [customHostname].
+     *
+     * Unlike [customHostname], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("custom_hostname")
+    @ExcludeMissing
+    fun _customHostname(): JsonField<String> = customHostname
+
+    /**
      * Returns the raw JSON value of [privateLink].
      *
      * Unlike [privateLink], this method doesn't throw if the JSON field has an unexpected type.
@@ -267,6 +293,7 @@ private constructor(
         private var vpcCidr: JsonField<String>? = null
         private var additionalTags: JsonField<MutableList<AdditionalTag>>? = null
         private var byoiam: JsonField<Byoiam> = JsonMissing.of()
+        private var customHostname: JsonField<String> = JsonMissing.of()
         private var privateLink: JsonField<Boolean> = JsonMissing.of()
         private var publicLoadBalancer: JsonField<Boolean> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
@@ -280,6 +307,7 @@ private constructor(
             vpcCidr = azureDataPlaneCreateRequest.vpcCidr
             additionalTags = azureDataPlaneCreateRequest.additionalTags.map { it.toMutableList() }
             byoiam = azureDataPlaneCreateRequest.byoiam
+            customHostname = azureDataPlaneCreateRequest.customHostname
             privateLink = azureDataPlaneCreateRequest.privateLink
             publicLoadBalancer = azureDataPlaneCreateRequest.publicLoadBalancer
             additionalProperties = azureDataPlaneCreateRequest.additionalProperties.toMutableMap()
@@ -409,6 +437,26 @@ private constructor(
         fun byoiam(byoiam: JsonField<Byoiam>) = apply { this.byoiam = byoiam }
 
         /**
+         * CustomHostname is the data plane hostname, such as langsmith.example.com. Write the
+         * certificate chain and the unencrypted PKCS#8 key as one PEM secret, langsmith-tls, in the
+         * data plane Key Vault. Point the hostname and *.hostname at the ingress address. LangSmith
+         * makes no DNS records and no certificates for it. It cannot change after creation. Omit it
+         * for <data plane ID>.<LangSmith BYOC zone>.
+         */
+        fun customHostname(customHostname: String) = customHostname(JsonField.of(customHostname))
+
+        /**
+         * Sets [Builder.customHostname] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.customHostname] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun customHostname(customHostname: JsonField<String>) = apply {
+            this.customHostname = customHostname
+        }
+
+        /**
          * PrivateLink adds an Azure Private Link Service, so private endpoints in other VNets reach
          * the data plane without peering. Requires a private load balancer. Defaults to false.
          */
@@ -485,6 +533,7 @@ private constructor(
                 checkRequired("vpcCidr", vpcCidr),
                 (additionalTags ?: JsonMissing.of()).map { it.toImmutable() },
                 byoiam,
+                customHostname,
                 privateLink,
                 publicLoadBalancer,
                 additionalProperties.toMutableMap(),
@@ -513,6 +562,7 @@ private constructor(
         vpcCidr()
         additionalTags().ifPresent { it.forEach { it.validate() } }
         byoiam().ifPresent { it.validate() }
+        customHostname()
         privateLink()
         publicLoadBalancer()
         validated = true
@@ -540,6 +590,7 @@ private constructor(
             (if (vpcCidr.asKnown().isPresent) 1 else 0) +
             (additionalTags.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
             (byoiam.asKnown().getOrNull()?.validity() ?: 0) +
+            (if (customHostname.asKnown().isPresent) 1 else 0) +
             (if (privateLink.asKnown().isPresent) 1 else 0) +
             (if (publicLoadBalancer.asKnown().isPresent) 1 else 0)
 
@@ -906,6 +957,7 @@ private constructor(
             vpcCidr == other.vpcCidr &&
             additionalTags == other.additionalTags &&
             byoiam == other.byoiam &&
+            customHostname == other.customHostname &&
             privateLink == other.privateLink &&
             publicLoadBalancer == other.publicLoadBalancer &&
             additionalProperties == other.additionalProperties
@@ -920,6 +972,7 @@ private constructor(
             vpcCidr,
             additionalTags,
             byoiam,
+            customHostname,
             privateLink,
             publicLoadBalancer,
             additionalProperties,
@@ -929,5 +982,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "AzureDataPlaneCreateRequest{azureEntraTenantId=$azureEntraTenantId, name=$name, region=$region, resourceGroupId=$resourceGroupId, vpcCidr=$vpcCidr, additionalTags=$additionalTags, byoiam=$byoiam, privateLink=$privateLink, publicLoadBalancer=$publicLoadBalancer, additionalProperties=$additionalProperties}"
+        "AzureDataPlaneCreateRequest{azureEntraTenantId=$azureEntraTenantId, name=$name, region=$region, resourceGroupId=$resourceGroupId, vpcCidr=$vpcCidr, additionalTags=$additionalTags, byoiam=$byoiam, customHostname=$customHostname, privateLink=$privateLink, publicLoadBalancer=$publicLoadBalancer, additionalProperties=$additionalProperties}"
 }

@@ -26,6 +26,7 @@ internal class AzureDataPlaneCreateRequestTest {
                         .build()
                 )
                 .byoiam(AzureDataPlaneCreateRequest.Byoiam.builder().isEnabled(true).build())
+                .customHostname("custom_hostname")
                 .privateLink(true)
                 .publicLoadBalancer(true)
                 .build()
@@ -42,6 +43,7 @@ internal class AzureDataPlaneCreateRequestTest {
             )
         assertThat(azureDataPlaneCreateRequest.byoiam())
             .contains(AzureDataPlaneCreateRequest.Byoiam.builder().isEnabled(true).build())
+        assertThat(azureDataPlaneCreateRequest.customHostname()).contains("custom_hostname")
         assertThat(azureDataPlaneCreateRequest.privateLink()).contains(true)
         assertThat(azureDataPlaneCreateRequest.publicLoadBalancer()).contains(true)
     }
@@ -63,6 +65,7 @@ internal class AzureDataPlaneCreateRequestTest {
                         .build()
                 )
                 .byoiam(AzureDataPlaneCreateRequest.Byoiam.builder().isEnabled(true).build())
+                .customHostname("custom_hostname")
                 .privateLink(true)
                 .publicLoadBalancer(true)
                 .build()
