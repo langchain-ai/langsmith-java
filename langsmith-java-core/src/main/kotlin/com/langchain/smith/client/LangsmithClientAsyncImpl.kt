@@ -30,6 +30,8 @@ import com.langchain.smith.services.async.InfoServiceAsync
 import com.langchain.smith.services.async.InfoServiceAsyncImpl
 import com.langchain.smith.services.async.IssueServiceAsync
 import com.langchain.smith.services.async.IssueServiceAsyncImpl
+import com.langchain.smith.services.async.ModelPriceServiceAsync
+import com.langchain.smith.services.async.ModelPriceServiceAsyncImpl
 import com.langchain.smith.services.async.OnlineEvaluatorServiceAsync
 import com.langchain.smith.services.async.OnlineEvaluatorServiceAsyncImpl
 import com.langchain.smith.services.async.ProductFeedbackServiceAsync
@@ -131,6 +133,10 @@ class LangsmithClientAsyncImpl(private val clientOptions: ClientOptions) : Langs
         OnlineEvaluatorServiceAsyncImpl(clientOptionsWithUserAgent)
     }
 
+    private val modelPrices: ModelPriceServiceAsync by lazy {
+        ModelPriceServiceAsyncImpl(clientOptionsWithUserAgent)
+    }
+
     private val feedback: FeedbackServiceAsync by lazy {
         FeedbackServiceAsyncImpl(clientOptionsWithUserAgent)
     }
@@ -217,6 +223,8 @@ class LangsmithClientAsyncImpl(private val clientOptions: ClientOptions) : Langs
     override fun evaluators(): EvaluatorServiceAsync = evaluators
 
     override fun onlineEvaluators(): OnlineEvaluatorServiceAsync = onlineEvaluators
+
+    override fun modelPrices(): ModelPriceServiceAsync = modelPrices
 
     override fun feedback(): FeedbackServiceAsync = feedback
 
@@ -316,6 +324,10 @@ class LangsmithClientAsyncImpl(private val clientOptions: ClientOptions) : Langs
             OnlineEvaluatorServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val modelPrices: ModelPriceServiceAsync.WithRawResponse by lazy {
+            ModelPriceServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
         private val feedback: FeedbackServiceAsync.WithRawResponse by lazy {
             FeedbackServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
@@ -408,6 +420,8 @@ class LangsmithClientAsyncImpl(private val clientOptions: ClientOptions) : Langs
 
         override fun onlineEvaluators(): OnlineEvaluatorServiceAsync.WithRawResponse =
             onlineEvaluators
+
+        override fun modelPrices(): ModelPriceServiceAsync.WithRawResponse = modelPrices
 
         override fun feedback(): FeedbackServiceAsync.WithRawResponse = feedback
 

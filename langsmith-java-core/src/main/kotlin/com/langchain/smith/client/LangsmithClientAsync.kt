@@ -16,6 +16,7 @@ import com.langchain.smith.services.async.FeedbackServiceAsync
 import com.langchain.smith.services.async.FleetServiceAsync
 import com.langchain.smith.services.async.InfoServiceAsync
 import com.langchain.smith.services.async.IssueServiceAsync
+import com.langchain.smith.services.async.ModelPriceServiceAsync
 import com.langchain.smith.services.async.OnlineEvaluatorServiceAsync
 import com.langchain.smith.services.async.ProductFeedbackServiceAsync
 import com.langchain.smith.services.async.PromptWebhookServiceAsync
@@ -96,6 +97,8 @@ interface LangsmithClientAsync {
     fun evaluators(): EvaluatorServiceAsync
 
     fun onlineEvaluators(): OnlineEvaluatorServiceAsync
+
+    fun modelPrices(): ModelPriceServiceAsync
 
     fun feedback(): FeedbackServiceAsync
 
@@ -179,6 +182,8 @@ interface LangsmithClientAsync {
         fun evaluators(): EvaluatorServiceAsync.WithRawResponse
 
         fun onlineEvaluators(): OnlineEvaluatorServiceAsync.WithRawResponse
+
+        fun modelPrices(): ModelPriceServiceAsync.WithRawResponse
 
         fun feedback(): FeedbackServiceAsync.WithRawResponse
 

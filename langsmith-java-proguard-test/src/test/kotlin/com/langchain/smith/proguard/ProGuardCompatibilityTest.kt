@@ -66,6 +66,7 @@ internal class ProGuardCompatibilityTest {
         assertThat(client.aiSearch()).isNotNull()
         assertThat(client.evaluators()).isNotNull()
         assertThat(client.onlineEvaluators()).isNotNull()
+        assertThat(client.modelPrices()).isNotNull()
         assertThat(client.feedback()).isNotNull()
         assertThat(client.public_()).isNotNull()
         assertThat(client.annotationQueues()).isNotNull()

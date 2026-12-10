@@ -16,6 +16,7 @@ import com.langchain.smith.services.blocking.FeedbackService
 import com.langchain.smith.services.blocking.FleetService
 import com.langchain.smith.services.blocking.InfoService
 import com.langchain.smith.services.blocking.IssueService
+import com.langchain.smith.services.blocking.ModelPriceService
 import com.langchain.smith.services.blocking.OnlineEvaluatorService
 import com.langchain.smith.services.blocking.ProductFeedbackService
 import com.langchain.smith.services.blocking.PromptWebhookService
@@ -97,6 +98,8 @@ interface LangsmithClient {
 
     fun onlineEvaluators(): OnlineEvaluatorService
 
+    fun modelPrices(): ModelPriceService
+
     fun feedback(): FeedbackService
 
     fun public_(): PublicService
@@ -175,6 +178,8 @@ interface LangsmithClient {
         fun evaluators(): EvaluatorService.WithRawResponse
 
         fun onlineEvaluators(): OnlineEvaluatorService.WithRawResponse
+
+        fun modelPrices(): ModelPriceService.WithRawResponse
 
         fun feedback(): FeedbackService.WithRawResponse
 

@@ -30,6 +30,8 @@ import com.langchain.smith.services.blocking.InfoService
 import com.langchain.smith.services.blocking.InfoServiceImpl
 import com.langchain.smith.services.blocking.IssueService
 import com.langchain.smith.services.blocking.IssueServiceImpl
+import com.langchain.smith.services.blocking.ModelPriceService
+import com.langchain.smith.services.blocking.ModelPriceServiceImpl
 import com.langchain.smith.services.blocking.OnlineEvaluatorService
 import com.langchain.smith.services.blocking.OnlineEvaluatorServiceImpl
 import com.langchain.smith.services.blocking.ProductFeedbackService
@@ -115,6 +117,10 @@ class LangsmithClientImpl(private val clientOptions: ClientOptions) : LangsmithC
         OnlineEvaluatorServiceImpl(clientOptionsWithUserAgent)
     }
 
+    private val modelPrices: ModelPriceService by lazy {
+        ModelPriceServiceImpl(clientOptionsWithUserAgent)
+    }
+
     private val feedback: FeedbackService by lazy {
         FeedbackServiceImpl(clientOptionsWithUserAgent)
     }
@@ -191,6 +197,8 @@ class LangsmithClientImpl(private val clientOptions: ClientOptions) : LangsmithC
     override fun evaluators(): EvaluatorService = evaluators
 
     override fun onlineEvaluators(): OnlineEvaluatorService = onlineEvaluators
+
+    override fun modelPrices(): ModelPriceService = modelPrices
 
     override fun feedback(): FeedbackService = feedback
 
@@ -286,6 +294,10 @@ class LangsmithClientImpl(private val clientOptions: ClientOptions) : LangsmithC
             OnlineEvaluatorServiceImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val modelPrices: ModelPriceService.WithRawResponse by lazy {
+            ModelPriceServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
         private val feedback: FeedbackService.WithRawResponse by lazy {
             FeedbackServiceImpl.WithRawResponseImpl(clientOptions)
         }
@@ -376,6 +388,8 @@ class LangsmithClientImpl(private val clientOptions: ClientOptions) : LangsmithC
         override fun evaluators(): EvaluatorService.WithRawResponse = evaluators
 
         override fun onlineEvaluators(): OnlineEvaluatorService.WithRawResponse = onlineEvaluators
+
+        override fun modelPrices(): ModelPriceService.WithRawResponse = modelPrices
 
         override fun feedback(): FeedbackService.WithRawResponse = feedback
 
