@@ -21,15 +21,21 @@ import kotlin.jvm.optionals.getOrNull
  * Returns runs for a trace ID within min/max start time. Optional `filter`; repeatable `selects` to
  * select fields to return.
  *
+ * Without `page_size` or `cursor`, every run in the trace is returned in one response. Set
+ * `page_size` to get pages of runs, then pass each response's `next_cursor` as `cursor` until it is
+ * null.
+ *
  * Self-hosted deployments require LangSmith `v0.16` or later.
  */
 class TraceListRunsParams
 private constructor(
     private val traceId: String?,
     private val projectId: String,
+    private val cursor: String?,
     private val filter: String?,
     private val maxStartTime: OffsetDateTime?,
     private val minStartTime: OffsetDateTime?,
+    private val pageSize: Long?,
     private val selects: List<Select>?,
     private val accept: String?,
     private val additionalHeaders: Headers,
@@ -40,6 +46,12 @@ private constructor(
 
     /** `project_id` is the UUID of the tracing project that owns the trace. */
     fun projectId(): String = projectId
+
+    /**
+     * `cursor` is the opaque string returned in a previous response's `next_cursor`. Send it with
+     * the same trace, `project_id`, time window, `filter`, and `selects`.
+     */
+    fun cursor(): Optional<String> = Optional.ofNullable(cursor)
 
     /**
      * `filter` narrows which runs within this trace are returned, using a LangSmith filter
@@ -60,6 +72,13 @@ private constructor(
      * date-time). Required together with `max_start_time`.
      */
     fun minStartTime(): Optional<OffsetDateTime> = Optional.ofNullable(minStartTime)
+
+    /**
+     * `page_size` is the maximum number of runs to return per page, between 1 and 100. Setting it
+     * (or `cursor`) turns on pagination; without either, every run in the trace is returned in one
+     * response. Defaults to 20 when only `cursor` is set.
+     */
+    fun pageSize(): Optional<Long> = Optional.ofNullable(pageSize)
 
     /**
      * `selects` lists which properties to include on each returned run (repeatable query
@@ -96,9 +115,11 @@ private constructor(
 
         private var traceId: String? = null
         private var projectId: String? = null
+        private var cursor: String? = null
         private var filter: String? = null
         private var maxStartTime: OffsetDateTime? = null
         private var minStartTime: OffsetDateTime? = null
+        private var pageSize: Long? = null
         private var selects: MutableList<Select>? = null
         private var accept: String? = null
         private var additionalHeaders: Headers.Builder = Headers.builder()
@@ -108,9 +129,11 @@ private constructor(
         internal fun from(traceListRunsParams: TraceListRunsParams) = apply {
             traceId = traceListRunsParams.traceId
             projectId = traceListRunsParams.projectId
+            cursor = traceListRunsParams.cursor
             filter = traceListRunsParams.filter
             maxStartTime = traceListRunsParams.maxStartTime
             minStartTime = traceListRunsParams.minStartTime
+            pageSize = traceListRunsParams.pageSize
             selects = traceListRunsParams.selects?.toMutableList()
             accept = traceListRunsParams.accept
             additionalHeaders = traceListRunsParams.additionalHeaders.toBuilder()
@@ -124,6 +147,15 @@ private constructor(
 
         /** `project_id` is the UUID of the tracing project that owns the trace. */
         fun projectId(projectId: String) = apply { this.projectId = projectId }
+
+        /**
+         * `cursor` is the opaque string returned in a previous response's `next_cursor`. Send it
+         * with the same trace, `project_id`, time window, `filter`, and `selects`.
+         */
+        fun cursor(cursor: String?) = apply { this.cursor = cursor }
+
+        /** Alias for calling [Builder.cursor] with `cursor.orElse(null)`. */
+        fun cursor(cursor: Optional<String>) = cursor(cursor.getOrNull())
 
         /**
          * `filter` narrows which runs within this trace are returned, using a LangSmith filter
@@ -155,6 +187,23 @@ private constructor(
         /** Alias for calling [Builder.minStartTime] with `minStartTime.orElse(null)`. */
         fun minStartTime(minStartTime: Optional<OffsetDateTime>) =
             minStartTime(minStartTime.getOrNull())
+
+        /**
+         * `page_size` is the maximum number of runs to return per page, between 1 and 100. Setting
+         * it (or `cursor`) turns on pagination; without either, every run in the trace is returned
+         * in one response. Defaults to 20 when only `cursor` is set.
+         */
+        fun pageSize(pageSize: Long?) = apply { this.pageSize = pageSize }
+
+        /**
+         * Alias for [Builder.pageSize].
+         *
+         * This unboxed primitive overload exists for backwards compatibility.
+         */
+        fun pageSize(pageSize: Long) = pageSize(pageSize as Long?)
+
+        /** Alias for calling [Builder.pageSize] with `pageSize.orElse(null)`. */
+        fun pageSize(pageSize: Optional<Long>) = pageSize(pageSize.getOrNull())
 
         /**
          * `selects` lists which properties to include on each returned run (repeatable query
@@ -294,9 +343,11 @@ private constructor(
             TraceListRunsParams(
                 traceId,
                 checkRequired("projectId", projectId),
+                cursor,
                 filter,
                 maxStartTime,
                 minStartTime,
+                pageSize,
                 selects?.toImmutable(),
                 accept,
                 additionalHeaders.build(),
@@ -322,6 +373,7 @@ private constructor(
         QueryParams.builder()
             .apply {
                 put("project_id", projectId)
+                cursor?.let { put("cursor", it) }
                 filter?.let { put("filter", it) }
                 maxStartTime?.let {
                     put("max_start_time", DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(it))
@@ -329,6 +381,7 @@ private constructor(
                 minStartTime?.let {
                     put("min_start_time", DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(it))
                 }
+                pageSize?.let { put("page_size", it.toString()) }
                 selects?.forEach { put("selects", it.toString()) }
                 putAll(additionalQueryParams)
             }
@@ -748,9 +801,11 @@ private constructor(
         return other is TraceListRunsParams &&
             traceId == other.traceId &&
             projectId == other.projectId &&
+            cursor == other.cursor &&
             filter == other.filter &&
             maxStartTime == other.maxStartTime &&
             minStartTime == other.minStartTime &&
+            pageSize == other.pageSize &&
             selects == other.selects &&
             accept == other.accept &&
             additionalHeaders == other.additionalHeaders &&
@@ -761,9 +816,11 @@ private constructor(
         Objects.hash(
             traceId,
             projectId,
+            cursor,
             filter,
             maxStartTime,
             minStartTime,
+            pageSize,
             selects,
             accept,
             additionalHeaders,
@@ -771,5 +828,5 @@ private constructor(
         )
 
     override fun toString() =
-        "TraceListRunsParams{traceId=$traceId, projectId=$projectId, filter=$filter, maxStartTime=$maxStartTime, minStartTime=$minStartTime, selects=$selects, accept=$accept, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
+        "TraceListRunsParams{traceId=$traceId, projectId=$projectId, cursor=$cursor, filter=$filter, maxStartTime=$maxStartTime, minStartTime=$minStartTime, pageSize=$pageSize, selects=$selects, accept=$accept, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
 }

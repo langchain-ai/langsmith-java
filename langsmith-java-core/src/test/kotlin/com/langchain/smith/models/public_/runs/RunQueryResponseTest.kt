@@ -18,6 +18,7 @@ internal class RunQueryResponseTest {
     fun create() {
         val runQueryResponse =
             RunQueryResponse.builder()
+                .nextCursor("next_cursor")
                 .addItem(
                     Run.builder()
                         .id("018e4c7e-a9fb-7ef0-a5b6-6ea3a82e9327")
@@ -163,6 +164,7 @@ internal class RunQueryResponseTest {
                 )
                 .build()
 
+        assertThat(runQueryResponse.nextCursor()).contains("next_cursor")
         assertThat(runQueryResponse.items().getOrNull())
             .containsExactly(
                 Run.builder()
@@ -314,6 +316,7 @@ internal class RunQueryResponseTest {
         val jsonMapper = jsonMapper()
         val runQueryResponse =
             RunQueryResponse.builder()
+                .nextCursor("next_cursor")
                 .addItem(
                     Run.builder()
                         .id("018e4c7e-a9fb-7ef0-a5b6-6ea3a82e9327")

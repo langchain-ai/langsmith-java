@@ -11,6 +11,7 @@ import com.langchain.smith.core.JsonField
 import com.langchain.smith.core.JsonMissing
 import com.langchain.smith.core.JsonValue
 import com.langchain.smith.core.checkKnown
+import com.langchain.smith.core.checkRequired
 import com.langchain.smith.core.toImmutable
 import com.langchain.smith.errors.LangChainInvalidDataException
 import com.langchain.smith.models.runs.Run
@@ -22,22 +23,44 @@ import kotlin.jvm.optionals.getOrNull
 class RunQueryResponse
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
+    private val nextCursor: JsonField<String>,
     private val items: JsonField<List<Run>>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
     @JsonCreator
     private constructor(
-        @JsonProperty("items") @ExcludeMissing items: JsonField<List<Run>> = JsonMissing.of()
-    ) : this(items, mutableMapOf())
+        @JsonProperty("next_cursor")
+        @ExcludeMissing
+        nextCursor: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("items") @ExcludeMissing items: JsonField<List<Run>> = JsonMissing.of(),
+    ) : this(nextCursor, items, mutableMapOf())
 
     /**
-     * `items` lists runs in the trace for the requested time window, in `start_time` order.
+     * `next_cursor` is the opaque cursor for the next page, or null when no runs remain. A page can
+     * hold fewer than `page_size` runs while `next_cursor` is set, so stop only when `next_cursor`
+     * is null. An empty page always has a null `next_cursor`.
+     *
+     * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun nextCursor(): Optional<String> = nextCursor.getOptional("next_cursor")
+
+    /**
+     * `items` lists runs in the trace for the requested time window. Their order is unspecified;
+     * build the tree from `parent_run_id` and `dotted_order`.
      *
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
     fun items(): Optional<List<Run>> = items.getOptional("items")
+
+    /**
+     * Returns the raw JSON value of [nextCursor].
+     *
+     * Unlike [nextCursor], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("next_cursor") @ExcludeMissing fun _nextCursor(): JsonField<String> = nextCursor
 
     /**
      * Returns the raw JSON value of [items].
@@ -60,23 +83,54 @@ private constructor(
 
     companion object {
 
-        /** Returns a mutable builder for constructing an instance of [RunQueryResponse]. */
+        /**
+         * Returns a mutable builder for constructing an instance of [RunQueryResponse].
+         *
+         * The following fields are required:
+         * ```java
+         * .nextCursor()
+         * ```
+         */
         @JvmStatic fun builder() = Builder()
     }
 
     /** A builder for [RunQueryResponse]. */
     class Builder internal constructor() {
 
+        private var nextCursor: JsonField<String>? = null
         private var items: JsonField<MutableList<Run>>? = null
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
         internal fun from(runQueryResponse: RunQueryResponse) = apply {
+            nextCursor = runQueryResponse.nextCursor
             items = runQueryResponse.items.map { it.toMutableList() }
             additionalProperties = runQueryResponse.additionalProperties.toMutableMap()
         }
 
-        /** `items` lists runs in the trace for the requested time window, in `start_time` order. */
+        /**
+         * `next_cursor` is the opaque cursor for the next page, or null when no runs remain. A page
+         * can hold fewer than `page_size` runs while `next_cursor` is set, so stop only when
+         * `next_cursor` is null. An empty page always has a null `next_cursor`.
+         */
+        fun nextCursor(nextCursor: String?) = nextCursor(JsonField.ofNullable(nextCursor))
+
+        /** Alias for calling [Builder.nextCursor] with `nextCursor.orElse(null)`. */
+        fun nextCursor(nextCursor: Optional<String>) = nextCursor(nextCursor.getOrNull())
+
+        /**
+         * Sets [Builder.nextCursor] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.nextCursor] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun nextCursor(nextCursor: JsonField<String>) = apply { this.nextCursor = nextCursor }
+
+        /**
+         * `items` lists runs in the trace for the requested time window. Their order is
+         * unspecified; build the tree from `parent_run_id` and `dotted_order`.
+         */
         fun items(items: List<Run>) = items(JsonField.of(items))
 
         /**
@@ -122,9 +176,17 @@ private constructor(
          * Returns an immutable instance of [RunQueryResponse].
          *
          * Further updates to this [Builder] will not mutate the returned instance.
+         *
+         * The following fields are required:
+         * ```java
+         * .nextCursor()
+         * ```
+         *
+         * @throws IllegalStateException if any required field is unset.
          */
         fun build(): RunQueryResponse =
             RunQueryResponse(
+                checkRequired("nextCursor", nextCursor),
                 (items ?: JsonMissing.of()).map { it.toImmutable() },
                 additionalProperties.toMutableMap(),
             )
@@ -145,6 +207,7 @@ private constructor(
             return@apply
         }
 
+        nextCursor()
         items().ifPresent { it.forEach { it.validate() } }
         validated = true
     }
@@ -164,7 +227,8 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        (items.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0)
+        (if (nextCursor.asKnown().isPresent) 1 else 0) +
+            (items.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -172,14 +236,15 @@ private constructor(
         }
 
         return other is RunQueryResponse &&
+            nextCursor == other.nextCursor &&
             items == other.items &&
             additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy { Objects.hash(items, additionalProperties) }
+    private val hashCode: Int by lazy { Objects.hash(nextCursor, items, additionalProperties) }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "RunQueryResponse{items=$items, additionalProperties=$additionalProperties}"
+        "RunQueryResponse{nextCursor=$nextCursor, items=$items, additionalProperties=$additionalProperties}"
 }

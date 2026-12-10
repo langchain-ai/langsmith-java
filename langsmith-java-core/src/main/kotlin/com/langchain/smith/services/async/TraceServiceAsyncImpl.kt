@@ -16,8 +16,9 @@ import com.langchain.smith.core.http.HttpResponseFor
 import com.langchain.smith.core.http.json
 import com.langchain.smith.core.http.parseable
 import com.langchain.smith.core.prepareAsync
+import com.langchain.smith.models.traces.TraceListRunsPageAsync
+import com.langchain.smith.models.traces.TraceListRunsPageResponse
 import com.langchain.smith.models.traces.TraceListRunsParams
-import com.langchain.smith.models.traces.TraceListRunsResponse
 import com.langchain.smith.models.traces.TraceQueryPageAsync
 import com.langchain.smith.models.traces.TraceQueryPageResponse
 import com.langchain.smith.models.traces.TraceQueryParams
@@ -48,7 +49,7 @@ class TraceServiceAsyncImpl internal constructor(private val clientOptions: Clie
     override fun listRuns(
         params: TraceListRunsParams,
         requestOptions: RequestOptions,
-    ): CompletableFuture<TraceListRunsResponse> =
+    ): CompletableFuture<TraceListRunsPageAsync> =
         // get /api/v2/traces/{trace_id}/runs
         withRawResponse().listRuns(params, requestOptions).thenApply { it.parse() }
 
@@ -78,13 +79,13 @@ class TraceServiceAsyncImpl internal constructor(private val clientOptions: Clie
 
         override fun streaming(): StreamingServiceAsync.WithRawResponse = streaming
 
-        private val listRunsHandler: Handler<TraceListRunsResponse> =
-            jsonHandler<TraceListRunsResponse>(clientOptions.jsonMapper)
+        private val listRunsHandler: Handler<TraceListRunsPageResponse> =
+            jsonHandler<TraceListRunsPageResponse>(clientOptions.jsonMapper)
 
         override fun listRuns(
             params: TraceListRunsParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<TraceListRunsResponse>> {
+        ): CompletableFuture<HttpResponseFor<TraceListRunsPageAsync>> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("traceId", params.traceId().getOrNull())
@@ -106,6 +107,14 @@ class TraceServiceAsyncImpl internal constructor(private val clientOptions: Clie
                                 if (requestOptions.responseValidation!!) {
                                     it.validate()
                                 }
+                            }
+                            .let {
+                                TraceListRunsPageAsync.builder()
+                                    .service(TraceServiceAsyncImpl(clientOptions))
+                                    .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
+                                    .params(params)
+                                    .response(it)
+                                    .build()
                             }
                     }
                 }

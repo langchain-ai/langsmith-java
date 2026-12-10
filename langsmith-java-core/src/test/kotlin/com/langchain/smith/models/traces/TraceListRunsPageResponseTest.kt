@@ -12,12 +12,13 @@ import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
-internal class TraceListRunsResponseTest {
+internal class TraceListRunsPageResponseTest {
 
     @Test
     fun create() {
-        val traceListRunsResponse =
-            TraceListRunsResponse.builder()
+        val traceListRunsPageResponse =
+            TraceListRunsPageResponse.builder()
+                .nextCursor("next_cursor")
                 .addItem(
                     Run.builder()
                         .id("018e4c7e-a9fb-7ef0-a5b6-6ea3a82e9327")
@@ -163,7 +164,8 @@ internal class TraceListRunsResponseTest {
                 )
                 .build()
 
-        assertThat(traceListRunsResponse.items().getOrNull())
+        assertThat(traceListRunsPageResponse.nextCursor()).contains("next_cursor")
+        assertThat(traceListRunsPageResponse.items().getOrNull())
             .containsExactly(
                 Run.builder()
                     .id("018e4c7e-a9fb-7ef0-a5b6-6ea3a82e9327")
@@ -312,8 +314,9 @@ internal class TraceListRunsResponseTest {
     @Test
     fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val traceListRunsResponse =
-            TraceListRunsResponse.builder()
+        val traceListRunsPageResponse =
+            TraceListRunsPageResponse.builder()
+                .nextCursor("next_cursor")
                 .addItem(
                     Run.builder()
                         .id("018e4c7e-a9fb-7ef0-a5b6-6ea3a82e9327")
@@ -459,12 +462,12 @@ internal class TraceListRunsResponseTest {
                 )
                 .build()
 
-        val roundtrippedTraceListRunsResponse =
+        val roundtrippedTraceListRunsPageResponse =
             jsonMapper.readValue(
-                jsonMapper.writeValueAsString(traceListRunsResponse),
-                jacksonTypeRef<TraceListRunsResponse>(),
+                jsonMapper.writeValueAsString(traceListRunsPageResponse),
+                jacksonTypeRef<TraceListRunsPageResponse>(),
             )
 
-        assertThat(roundtrippedTraceListRunsResponse).isEqualTo(traceListRunsResponse)
+        assertThat(roundtrippedTraceListRunsPageResponse).isEqualTo(traceListRunsPageResponse)
     }
 }

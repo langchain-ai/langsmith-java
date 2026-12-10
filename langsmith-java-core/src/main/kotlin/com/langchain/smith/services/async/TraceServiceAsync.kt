@@ -5,8 +5,8 @@ package com.langchain.smith.services.async
 import com.langchain.smith.core.ClientOptions
 import com.langchain.smith.core.RequestOptions
 import com.langchain.smith.core.http.HttpResponseFor
+import com.langchain.smith.models.traces.TraceListRunsPageAsync
 import com.langchain.smith.models.traces.TraceListRunsParams
-import com.langchain.smith.models.traces.TraceListRunsResponse
 import com.langchain.smith.models.traces.TraceQueryPageAsync
 import com.langchain.smith.models.traces.TraceQueryParams
 import com.langchain.smith.services.async.traces.StreamingServiceAsync
@@ -33,30 +33,34 @@ interface TraceServiceAsync {
      * Returns runs for a trace ID within min/max start time. Optional `filter`; repeatable
      * `selects` to select fields to return.
      *
+     * Without `page_size` or `cursor`, every run in the trace is returned in one response. Set
+     * `page_size` to get pages of runs, then pass each response's `next_cursor` as `cursor` until
+     * it is null.
+     *
      * Self-hosted deployments require LangSmith `v0.16` or later.
      */
     fun listRuns(
         traceId: String,
         params: TraceListRunsParams,
-    ): CompletableFuture<TraceListRunsResponse> = listRuns(traceId, params, RequestOptions.none())
+    ): CompletableFuture<TraceListRunsPageAsync> = listRuns(traceId, params, RequestOptions.none())
 
     /** @see listRuns */
     fun listRuns(
         traceId: String,
         params: TraceListRunsParams,
         requestOptions: RequestOptions = RequestOptions.none(),
-    ): CompletableFuture<TraceListRunsResponse> =
+    ): CompletableFuture<TraceListRunsPageAsync> =
         listRuns(params.toBuilder().traceId(traceId).build(), requestOptions)
 
     /** @see listRuns */
-    fun listRuns(params: TraceListRunsParams): CompletableFuture<TraceListRunsResponse> =
+    fun listRuns(params: TraceListRunsParams): CompletableFuture<TraceListRunsPageAsync> =
         listRuns(params, RequestOptions.none())
 
     /** @see listRuns */
     fun listRuns(
         params: TraceListRunsParams,
         requestOptions: RequestOptions = RequestOptions.none(),
-    ): CompletableFuture<TraceListRunsResponse>
+    ): CompletableFuture<TraceListRunsPageAsync>
 
     /**
      * GET with body payload — no resources created. Returns the traces matching the query passed as
@@ -132,7 +136,7 @@ interface TraceServiceAsync {
         fun listRuns(
             traceId: String,
             params: TraceListRunsParams,
-        ): CompletableFuture<HttpResponseFor<TraceListRunsResponse>> =
+        ): CompletableFuture<HttpResponseFor<TraceListRunsPageAsync>> =
             listRuns(traceId, params, RequestOptions.none())
 
         /** @see listRuns */
@@ -140,20 +144,20 @@ interface TraceServiceAsync {
             traceId: String,
             params: TraceListRunsParams,
             requestOptions: RequestOptions = RequestOptions.none(),
-        ): CompletableFuture<HttpResponseFor<TraceListRunsResponse>> =
+        ): CompletableFuture<HttpResponseFor<TraceListRunsPageAsync>> =
             listRuns(params.toBuilder().traceId(traceId).build(), requestOptions)
 
         /** @see listRuns */
         fun listRuns(
             params: TraceListRunsParams
-        ): CompletableFuture<HttpResponseFor<TraceListRunsResponse>> =
+        ): CompletableFuture<HttpResponseFor<TraceListRunsPageAsync>> =
             listRuns(params, RequestOptions.none())
 
         /** @see listRuns */
         fun listRuns(
             params: TraceListRunsParams,
             requestOptions: RequestOptions = RequestOptions.none(),
-        ): CompletableFuture<HttpResponseFor<TraceListRunsResponse>>
+        ): CompletableFuture<HttpResponseFor<TraceListRunsPageAsync>>
 
         /**
          * Returns a raw HTTP response for `post /api/v2/traces/query`, but is otherwise the same as

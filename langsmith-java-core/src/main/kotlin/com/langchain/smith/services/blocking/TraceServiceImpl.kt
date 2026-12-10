@@ -16,8 +16,9 @@ import com.langchain.smith.core.http.HttpResponseFor
 import com.langchain.smith.core.http.json
 import com.langchain.smith.core.http.parseable
 import com.langchain.smith.core.prepare
+import com.langchain.smith.models.traces.TraceListRunsPage
+import com.langchain.smith.models.traces.TraceListRunsPageResponse
 import com.langchain.smith.models.traces.TraceListRunsParams
-import com.langchain.smith.models.traces.TraceListRunsResponse
 import com.langchain.smith.models.traces.TraceQueryPage
 import com.langchain.smith.models.traces.TraceQueryPageResponse
 import com.langchain.smith.models.traces.TraceQueryParams
@@ -45,7 +46,7 @@ class TraceServiceImpl internal constructor(private val clientOptions: ClientOpt
     override fun listRuns(
         params: TraceListRunsParams,
         requestOptions: RequestOptions,
-    ): TraceListRunsResponse =
+    ): TraceListRunsPage =
         // get /api/v2/traces/{trace_id}/runs
         withRawResponse().listRuns(params, requestOptions).parse()
 
@@ -72,13 +73,13 @@ class TraceServiceImpl internal constructor(private val clientOptions: ClientOpt
 
         override fun streaming(): StreamingService.WithRawResponse = streaming
 
-        private val listRunsHandler: Handler<TraceListRunsResponse> =
-            jsonHandler<TraceListRunsResponse>(clientOptions.jsonMapper)
+        private val listRunsHandler: Handler<TraceListRunsPageResponse> =
+            jsonHandler<TraceListRunsPageResponse>(clientOptions.jsonMapper)
 
         override fun listRuns(
             params: TraceListRunsParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<TraceListRunsResponse> {
+        ): HttpResponseFor<TraceListRunsPage> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("traceId", params.traceId().getOrNull())
@@ -98,6 +99,13 @@ class TraceServiceImpl internal constructor(private val clientOptions: ClientOpt
                         if (requestOptions.responseValidation!!) {
                             it.validate()
                         }
+                    }
+                    .let {
+                        TraceListRunsPage.builder()
+                            .service(TraceServiceImpl(clientOptions))
+                            .params(params)
+                            .response(it)
+                            .build()
                     }
             }
         }

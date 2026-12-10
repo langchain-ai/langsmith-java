@@ -6,8 +6,8 @@ import com.google.errorprone.annotations.MustBeClosed
 import com.langchain.smith.core.ClientOptions
 import com.langchain.smith.core.RequestOptions
 import com.langchain.smith.core.http.HttpResponseFor
+import com.langchain.smith.models.traces.TraceListRunsPage
 import com.langchain.smith.models.traces.TraceListRunsParams
-import com.langchain.smith.models.traces.TraceListRunsResponse
 import com.langchain.smith.models.traces.TraceQueryPage
 import com.langchain.smith.models.traces.TraceQueryParams
 import com.langchain.smith.services.blocking.traces.StreamingService
@@ -33,9 +33,13 @@ interface TraceService {
      * Returns runs for a trace ID within min/max start time. Optional `filter`; repeatable
      * `selects` to select fields to return.
      *
+     * Without `page_size` or `cursor`, every run in the trace is returned in one response. Set
+     * `page_size` to get pages of runs, then pass each response's `next_cursor` as `cursor` until
+     * it is null.
+     *
      * Self-hosted deployments require LangSmith `v0.16` or later.
      */
-    fun listRuns(traceId: String, params: TraceListRunsParams): TraceListRunsResponse =
+    fun listRuns(traceId: String, params: TraceListRunsParams): TraceListRunsPage =
         listRuns(traceId, params, RequestOptions.none())
 
     /** @see listRuns */
@@ -43,17 +47,17 @@ interface TraceService {
         traceId: String,
         params: TraceListRunsParams,
         requestOptions: RequestOptions = RequestOptions.none(),
-    ): TraceListRunsResponse = listRuns(params.toBuilder().traceId(traceId).build(), requestOptions)
+    ): TraceListRunsPage = listRuns(params.toBuilder().traceId(traceId).build(), requestOptions)
 
     /** @see listRuns */
-    fun listRuns(params: TraceListRunsParams): TraceListRunsResponse =
+    fun listRuns(params: TraceListRunsParams): TraceListRunsPage =
         listRuns(params, RequestOptions.none())
 
     /** @see listRuns */
     fun listRuns(
         params: TraceListRunsParams,
         requestOptions: RequestOptions = RequestOptions.none(),
-    ): TraceListRunsResponse
+    ): TraceListRunsPage
 
     /**
      * GET with body payload — no resources created. Returns the traces matching the query passed as
@@ -127,7 +131,7 @@ interface TraceService {
         fun listRuns(
             traceId: String,
             params: TraceListRunsParams,
-        ): HttpResponseFor<TraceListRunsResponse> = listRuns(traceId, params, RequestOptions.none())
+        ): HttpResponseFor<TraceListRunsPage> = listRuns(traceId, params, RequestOptions.none())
 
         /** @see listRuns */
         @MustBeClosed
@@ -135,12 +139,12 @@ interface TraceService {
             traceId: String,
             params: TraceListRunsParams,
             requestOptions: RequestOptions = RequestOptions.none(),
-        ): HttpResponseFor<TraceListRunsResponse> =
+        ): HttpResponseFor<TraceListRunsPage> =
             listRuns(params.toBuilder().traceId(traceId).build(), requestOptions)
 
         /** @see listRuns */
         @MustBeClosed
-        fun listRuns(params: TraceListRunsParams): HttpResponseFor<TraceListRunsResponse> =
+        fun listRuns(params: TraceListRunsParams): HttpResponseFor<TraceListRunsPage> =
             listRuns(params, RequestOptions.none())
 
         /** @see listRuns */
@@ -148,7 +152,7 @@ interface TraceService {
         fun listRuns(
             params: TraceListRunsParams,
             requestOptions: RequestOptions = RequestOptions.none(),
-        ): HttpResponseFor<TraceListRunsResponse>
+        ): HttpResponseFor<TraceListRunsPage>
 
         /**
          * Returns a raw HTTP response for `post /api/v2/traces/query`, but is otherwise the same as
