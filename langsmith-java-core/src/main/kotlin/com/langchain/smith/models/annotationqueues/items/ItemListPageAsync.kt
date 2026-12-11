@@ -36,6 +36,14 @@ private constructor(
      */
     fun nextCursor(): Optional<String> = response._nextCursor().getOptional("next_cursor")
 
+    /**
+     * Delegates to [ItemListPageResponse], but gracefully handles missing data.
+     *
+     * @see ItemListPageResponse.previousCursor
+     */
+    fun previousCursor(): Optional<String> =
+        response._previousCursor().getOptional("previous_cursor")
+
     override fun hasNextPage(): Boolean = items().isNotEmpty() && nextCursor().isPresent
 
     fun nextPageParams(): ItemListParams {
