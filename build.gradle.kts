@@ -7,7 +7,7 @@ buildscript {
                 // CVE-2026-54512, CVE-2026-54513, and CVE-2026-54515.
                 "com.fasterxml.jackson.core:jackson-databind:2.23.0",
                 // CVE-2026-64607.
-                "org.apache.httpcomponents.client5:httpclient5:5.6.5",
+                "org.apache.httpcomponents.client5:httpclient5:5.6.6",
                 // CVE-2026-54399 and CVE-2026-54428.
                 "org.apache.httpcomponents.core5:httpcore5:5.5",
                 "org.apache.httpcomponents.core5:httpcore5-h2:5.5",
@@ -21,8 +21,8 @@ buildscript {
 }
 
 plugins {
-    id("org.jetbrains.dokka") version "2.3.0"
-    id("org.jetbrains.dokka-javadoc") version "2.3.0"
+    id("org.jetbrains.dokka") version "2.3.1"
+    id("org.jetbrains.dokka-javadoc") version "2.3.1"
 }
 
 repositories {
