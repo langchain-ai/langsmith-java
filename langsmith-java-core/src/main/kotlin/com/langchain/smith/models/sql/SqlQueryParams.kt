@@ -19,6 +19,7 @@ import com.langchain.smith.core.toImmutable
 import com.langchain.smith.errors.LangChainInvalidDataException
 import java.util.Collections
 import java.util.Objects
+import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
@@ -30,10 +31,14 @@ import kotlin.jvm.optionals.getOrNull
  */
 class SqlQueryParams
 private constructor(
+    private val schemaOnly: Boolean?,
     private val body: Body,
     private val additionalHeaders: Headers,
     private val additionalQueryParams: QueryParams,
 ) : Params {
+
+    /** Return the query's column names and types with zero result rows. */
+    fun schemaOnly(): Optional<Boolean> = Optional.ofNullable(schemaOnly)
 
     /**
      * ProjectIDs are the tracing projects the query can read.
@@ -97,16 +102,31 @@ private constructor(
     /** A builder for [SqlQueryParams]. */
     class Builder internal constructor() {
 
+        private var schemaOnly: Boolean? = null
         private var body: Body.Builder = Body.builder()
         private var additionalHeaders: Headers.Builder = Headers.builder()
         private var additionalQueryParams: QueryParams.Builder = QueryParams.builder()
 
         @JvmSynthetic
         internal fun from(sqlQueryParams: SqlQueryParams) = apply {
+            schemaOnly = sqlQueryParams.schemaOnly
             body = sqlQueryParams.body.toBuilder()
             additionalHeaders = sqlQueryParams.additionalHeaders.toBuilder()
             additionalQueryParams = sqlQueryParams.additionalQueryParams.toBuilder()
         }
+
+        /** Return the query's column names and types with zero result rows. */
+        fun schemaOnly(schemaOnly: Boolean?) = apply { this.schemaOnly = schemaOnly }
+
+        /**
+         * Alias for [Builder.schemaOnly].
+         *
+         * This unboxed primitive overload exists for backwards compatibility.
+         */
+        fun schemaOnly(schemaOnly: Boolean) = schemaOnly(schemaOnly as Boolean?)
+
+        /** Alias for calling [Builder.schemaOnly] with `schemaOnly.orElse(null)`. */
+        fun schemaOnly(schemaOnly: Optional<Boolean>) = schemaOnly(schemaOnly.getOrNull())
 
         /**
          * Sets the entire request body.
@@ -286,14 +306,25 @@ private constructor(
          * @throws IllegalStateException if any required field is unset.
          */
         fun build(): SqlQueryParams =
-            SqlQueryParams(body.build(), additionalHeaders.build(), additionalQueryParams.build())
+            SqlQueryParams(
+                schemaOnly,
+                body.build(),
+                additionalHeaders.build(),
+                additionalQueryParams.build(),
+            )
     }
 
     fun _body(): Body = body
 
     override fun _headers(): Headers = additionalHeaders
 
-    override fun _queryParams(): QueryParams = additionalQueryParams
+    override fun _queryParams(): QueryParams =
+        QueryParams.builder()
+            .apply {
+                schemaOnly?.let { put("schema_only", it.toString()) }
+                putAll(additionalQueryParams)
+            }
+            .build()
 
     class Body
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
@@ -538,13 +569,15 @@ private constructor(
         }
 
         return other is SqlQueryParams &&
+            schemaOnly == other.schemaOnly &&
             body == other.body &&
             additionalHeaders == other.additionalHeaders &&
             additionalQueryParams == other.additionalQueryParams
     }
 
-    override fun hashCode(): Int = Objects.hash(body, additionalHeaders, additionalQueryParams)
+    override fun hashCode(): Int =
+        Objects.hash(schemaOnly, body, additionalHeaders, additionalQueryParams)
 
     override fun toString() =
-        "SqlQueryParams{body=$body, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
+        "SqlQueryParams{schemaOnly=$schemaOnly, body=$body, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
 }
