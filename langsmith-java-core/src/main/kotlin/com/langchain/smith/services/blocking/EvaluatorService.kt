@@ -8,6 +8,7 @@ import com.langchain.smith.core.RequestOptions
 import com.langchain.smith.core.http.HttpResponseFor
 import com.langchain.smith.models.evaluators.Evaluator
 import com.langchain.smith.models.evaluators.EvaluatorCreateDecisionModelParams
+import com.langchain.smith.models.evaluators.EvaluatorCreateTrajectoryModelParams
 import com.langchain.smith.models.evaluators.EvaluatorListParams
 import com.langchain.smith.models.evaluators.EvaluatorListV2Page
 import com.langchain.smith.models.evaluators.EvaluatorListV2Params
@@ -70,6 +71,20 @@ interface EvaluatorService {
     /** @see createDecisionModel */
     fun createDecisionModel(
         params: EvaluatorCreateDecisionModelParams,
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): Evaluator
+
+    /**
+     * Create a raven-1 trajectory model evaluator from its questions, and attach it to a project to
+     * evaluate each thread's trajectory once the thread goes idle. Each question's key becomes a
+     * feedback key. Requires an organization admin to turn on raven-1.
+     */
+    fun createTrajectoryModel(params: EvaluatorCreateTrajectoryModelParams): Evaluator =
+        createTrajectoryModel(params, RequestOptions.none())
+
+    /** @see createTrajectoryModel */
+    fun createTrajectoryModel(
+        params: EvaluatorCreateTrajectoryModelParams,
         requestOptions: RequestOptions = RequestOptions.none(),
     ): Evaluator
 
@@ -154,6 +169,22 @@ interface EvaluatorService {
         @MustBeClosed
         fun createDecisionModel(
             params: EvaluatorCreateDecisionModelParams,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<Evaluator>
+
+        /**
+         * Returns a raw HTTP response for `post /api/v1/runs/rules/trajectory-models`, but is
+         * otherwise the same as [EvaluatorService.createTrajectoryModel].
+         */
+        @MustBeClosed
+        fun createTrajectoryModel(
+            params: EvaluatorCreateTrajectoryModelParams
+        ): HttpResponseFor<Evaluator> = createTrajectoryModel(params, RequestOptions.none())
+
+        /** @see createTrajectoryModel */
+        @MustBeClosed
+        fun createTrajectoryModel(
+            params: EvaluatorCreateTrajectoryModelParams,
             requestOptions: RequestOptions = RequestOptions.none(),
         ): HttpResponseFor<Evaluator>
 
