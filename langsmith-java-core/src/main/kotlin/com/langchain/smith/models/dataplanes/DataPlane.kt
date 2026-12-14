@@ -26,6 +26,7 @@ private constructor(
     private val id: JsonField<String>,
     private val apiUrl: JsonField<String>,
     private val createdAt: JsonField<String>,
+    private val customDomain: JsonField<CustomDomain>,
     private val firewall: JsonField<Firewall>,
     private val fleetOidc: JsonField<FleetOidc>,
     private val ingress: JsonField<Ingress>,
@@ -46,6 +47,9 @@ private constructor(
         @JsonProperty("id") @ExcludeMissing id: JsonField<String> = JsonMissing.of(),
         @JsonProperty("api_url") @ExcludeMissing apiUrl: JsonField<String> = JsonMissing.of(),
         @JsonProperty("created_at") @ExcludeMissing createdAt: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("custom_domain")
+        @ExcludeMissing
+        customDomain: JsonField<CustomDomain> = JsonMissing.of(),
         @JsonProperty("firewall") @ExcludeMissing firewall: JsonField<Firewall> = JsonMissing.of(),
         @JsonProperty("fleet_oidc")
         @ExcludeMissing
@@ -74,6 +78,7 @@ private constructor(
         id,
         apiUrl,
         createdAt,
+        customDomain,
         firewall,
         fleetOidc,
         ingress,
@@ -106,6 +111,12 @@ private constructor(
      *   server responded with an unexpected value).
      */
     fun createdAt(): Optional<String> = createdAt.getOptional("created_at")
+
+    /**
+     * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun customDomain(): Optional<CustomDomain> = customDomain.getOptional("custom_domain")
 
     /**
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -203,6 +214,15 @@ private constructor(
      * Unlike [createdAt], this method doesn't throw if the JSON field has an unexpected type.
      */
     @JsonProperty("created_at") @ExcludeMissing fun _createdAt(): JsonField<String> = createdAt
+
+    /**
+     * Returns the raw JSON value of [customDomain].
+     *
+     * Unlike [customDomain], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("custom_domain")
+    @ExcludeMissing
+    fun _customDomain(): JsonField<CustomDomain> = customDomain
 
     /**
      * Returns the raw JSON value of [firewall].
@@ -324,6 +344,7 @@ private constructor(
         private var id: JsonField<String> = JsonMissing.of()
         private var apiUrl: JsonField<String> = JsonMissing.of()
         private var createdAt: JsonField<String> = JsonMissing.of()
+        private var customDomain: JsonField<CustomDomain> = JsonMissing.of()
         private var firewall: JsonField<Firewall> = JsonMissing.of()
         private var fleetOidc: JsonField<FleetOidc> = JsonMissing.of()
         private var ingress: JsonField<Ingress> = JsonMissing.of()
@@ -343,6 +364,7 @@ private constructor(
             id = dataPlane.id
             apiUrl = dataPlane.apiUrl
             createdAt = dataPlane.createdAt
+            customDomain = dataPlane.customDomain
             firewall = dataPlane.firewall
             fleetOidc = dataPlane.fleetOidc
             ingress = dataPlane.ingress
@@ -388,6 +410,19 @@ private constructor(
          * value.
          */
         fun createdAt(createdAt: JsonField<String>) = apply { this.createdAt = createdAt }
+
+        fun customDomain(customDomain: CustomDomain) = customDomain(JsonField.of(customDomain))
+
+        /**
+         * Sets [Builder.customDomain] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.customDomain] with a well-typed [CustomDomain] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun customDomain(customDomain: JsonField<CustomDomain>) = apply {
+            this.customDomain = customDomain
+        }
 
         fun firewall(firewall: Firewall) = firewall(JsonField.of(firewall))
 
@@ -574,6 +609,7 @@ private constructor(
                 id,
                 apiUrl,
                 createdAt,
+                customDomain,
                 firewall,
                 fleetOidc,
                 ingress,
@@ -608,6 +644,7 @@ private constructor(
         id()
         apiUrl()
         createdAt()
+        customDomain().ifPresent { it.validate() }
         firewall().ifPresent { it.validate() }
         fleetOidc().ifPresent { it.validate() }
         ingress().ifPresent { it.validate() }
@@ -641,6 +678,7 @@ private constructor(
         (if (id.asKnown().isPresent) 1 else 0) +
             (if (apiUrl.asKnown().isPresent) 1 else 0) +
             (if (createdAt.asKnown().isPresent) 1 else 0) +
+            (customDomain.asKnown().getOrNull()?.validity() ?: 0) +
             (firewall.asKnown().getOrNull()?.validity() ?: 0) +
             (fleetOidc.asKnown().getOrNull()?.validity() ?: 0) +
             (ingress.asKnown().getOrNull()?.validity() ?: 0) +
@@ -653,6 +691,635 @@ private constructor(
             (if (statusUpdatedAt.asKnown().isPresent) 1 else 0) +
             (ttl.asKnown().getOrNull()?.validity() ?: 0) +
             (workspaces.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0)
+
+    class CustomDomain
+    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+    private constructor(
+        private val certificateSecretId: JsonField<String>,
+        private val dnsRecords: JsonField<List<DnsRecord>>,
+        private val hostname: JsonField<String>,
+        private val additionalProperties: MutableMap<String, JsonValue>,
+    ) {
+
+        @JsonCreator
+        private constructor(
+            @JsonProperty("certificate_secret_id")
+            @ExcludeMissing
+            certificateSecretId: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("dns_records")
+            @ExcludeMissing
+            dnsRecords: JsonField<List<DnsRecord>> = JsonMissing.of(),
+            @JsonProperty("hostname") @ExcludeMissing hostname: JsonField<String> = JsonMissing.of(),
+        ) : this(certificateSecretId, dnsRecords, hostname, mutableMapOf())
+
+        /**
+         * CertificateSecretID is the Secret Manager secret with the customer's certificate.
+         *
+         * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
+         *   the server responded with an unexpected value).
+         */
+        fun certificateSecretId(): Optional<String> =
+            certificateSecretId.getOptional("certificate_secret_id")
+
+        /**
+         * DNSRecords are the records to add in the hostname's DNS zone. Each appears once its value
+         * is known, so the list fills in during provisioning. Omitted when the data plane's live
+         * state cannot be read.
+         *
+         * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
+         *   the server responded with an unexpected value).
+         */
+        fun dnsRecords(): Optional<List<DnsRecord>> = dnsRecords.getOptional("dns_records")
+
+        /**
+         * Hostname is the customer hostname, such as langsmith.example.com.
+         *
+         * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
+         *   the server responded with an unexpected value).
+         */
+        fun hostname(): Optional<String> = hostname.getOptional("hostname")
+
+        /**
+         * Returns the raw JSON value of [certificateSecretId].
+         *
+         * Unlike [certificateSecretId], this method doesn't throw if the JSON field has an
+         * unexpected type.
+         */
+        @JsonProperty("certificate_secret_id")
+        @ExcludeMissing
+        fun _certificateSecretId(): JsonField<String> = certificateSecretId
+
+        /**
+         * Returns the raw JSON value of [dnsRecords].
+         *
+         * Unlike [dnsRecords], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("dns_records")
+        @ExcludeMissing
+        fun _dnsRecords(): JsonField<List<DnsRecord>> = dnsRecords
+
+        /**
+         * Returns the raw JSON value of [hostname].
+         *
+         * Unlike [hostname], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("hostname") @ExcludeMissing fun _hostname(): JsonField<String> = hostname
+
+        @JsonAnySetter
+        private fun putAdditionalProperty(key: String, value: JsonValue) {
+            additionalProperties.put(key, value)
+        }
+
+        @JsonAnyGetter
+        @ExcludeMissing
+        fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
+        fun toBuilder() = Builder().from(this)
+
+        companion object {
+
+            /** Returns a mutable builder for constructing an instance of [CustomDomain]. */
+            @JvmStatic fun builder() = Builder()
+        }
+
+        /** A builder for [CustomDomain]. */
+        class Builder internal constructor() {
+
+            private var certificateSecretId: JsonField<String> = JsonMissing.of()
+            private var dnsRecords: JsonField<MutableList<DnsRecord>>? = null
+            private var hostname: JsonField<String> = JsonMissing.of()
+            private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+            @JvmSynthetic
+            internal fun from(customDomain: CustomDomain) = apply {
+                certificateSecretId = customDomain.certificateSecretId
+                dnsRecords = customDomain.dnsRecords.map { it.toMutableList() }
+                hostname = customDomain.hostname
+                additionalProperties = customDomain.additionalProperties.toMutableMap()
+            }
+
+            /** CertificateSecretID is the Secret Manager secret with the customer's certificate. */
+            fun certificateSecretId(certificateSecretId: String) =
+                certificateSecretId(JsonField.of(certificateSecretId))
+
+            /**
+             * Sets [Builder.certificateSecretId] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.certificateSecretId] with a well-typed [String]
+             * value instead. This method is primarily for setting the field to an undocumented or
+             * not yet supported value.
+             */
+            fun certificateSecretId(certificateSecretId: JsonField<String>) = apply {
+                this.certificateSecretId = certificateSecretId
+            }
+
+            /**
+             * DNSRecords are the records to add in the hostname's DNS zone. Each appears once its
+             * value is known, so the list fills in during provisioning. Omitted when the data
+             * plane's live state cannot be read.
+             */
+            fun dnsRecords(dnsRecords: List<DnsRecord>) = dnsRecords(JsonField.of(dnsRecords))
+
+            /**
+             * Sets [Builder.dnsRecords] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.dnsRecords] with a well-typed `List<DnsRecord>`
+             * value instead. This method is primarily for setting the field to an undocumented or
+             * not yet supported value.
+             */
+            fun dnsRecords(dnsRecords: JsonField<List<DnsRecord>>) = apply {
+                this.dnsRecords = dnsRecords.map { it.toMutableList() }
+            }
+
+            /**
+             * Adds a single [DnsRecord] to [dnsRecords].
+             *
+             * @throws IllegalStateException if the field was previously set to a non-list.
+             */
+            fun addDnsRecord(dnsRecord: DnsRecord) = apply {
+                dnsRecords =
+                    (dnsRecords ?: JsonField.of(mutableListOf())).also {
+                        checkKnown("dnsRecords", it).add(dnsRecord)
+                    }
+            }
+
+            /** Hostname is the customer hostname, such as langsmith.example.com. */
+            fun hostname(hostname: String) = hostname(JsonField.of(hostname))
+
+            /**
+             * Sets [Builder.hostname] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.hostname] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun hostname(hostname: JsonField<String>) = apply { this.hostname = hostname }
+
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
+
+            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                additionalProperties.put(key, value)
+            }
+
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
+
+            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
+
+            /**
+             * Returns an immutable instance of [CustomDomain].
+             *
+             * Further updates to this [Builder] will not mutate the returned instance.
+             */
+            fun build(): CustomDomain =
+                CustomDomain(
+                    certificateSecretId,
+                    (dnsRecords ?: JsonMissing.of()).map { it.toImmutable() },
+                    hostname,
+                    additionalProperties.toMutableMap(),
+                )
+        }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws LangChainInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): CustomDomain = apply {
+            if (validated) {
+                return@apply
+            }
+
+            certificateSecretId()
+            dnsRecords().ifPresent { it.forEach { it.validate() } }
+            hostname()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: LangChainInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic
+        internal fun validity(): Int =
+            (if (certificateSecretId.asKnown().isPresent) 1 else 0) +
+                (dnsRecords.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
+                (if (hostname.asKnown().isPresent) 1 else 0)
+
+        class DnsRecord
+        @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+        private constructor(
+            private val name: JsonField<String>,
+            private val type: JsonField<Type>,
+            private val value: JsonField<String>,
+            private val additionalProperties: MutableMap<String, JsonValue>,
+        ) {
+
+            @JsonCreator
+            private constructor(
+                @JsonProperty("name") @ExcludeMissing name: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("type") @ExcludeMissing type: JsonField<Type> = JsonMissing.of(),
+                @JsonProperty("value") @ExcludeMissing value: JsonField<String> = JsonMissing.of(),
+            ) : this(name, type, value, mutableMapOf())
+
+            /**
+             * Name is the record's fully qualified name.
+             *
+             * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g.
+             *   if the server responded with an unexpected value).
+             */
+            fun name(): Optional<String> = name.getOptional("name")
+
+            /**
+             * Type is the record type: A or CNAME.
+             *
+             * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g.
+             *   if the server responded with an unexpected value).
+             */
+            fun type(): Optional<Type> = type.getOptional("type")
+
+            /**
+             * Value is the IP address of an A record, or the target of a CNAME record.
+             *
+             * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g.
+             *   if the server responded with an unexpected value).
+             */
+            fun value(): Optional<String> = value.getOptional("value")
+
+            /**
+             * Returns the raw JSON value of [name].
+             *
+             * Unlike [name], this method doesn't throw if the JSON field has an unexpected type.
+             */
+            @JsonProperty("name") @ExcludeMissing fun _name(): JsonField<String> = name
+
+            /**
+             * Returns the raw JSON value of [type].
+             *
+             * Unlike [type], this method doesn't throw if the JSON field has an unexpected type.
+             */
+            @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<Type> = type
+
+            /**
+             * Returns the raw JSON value of [value].
+             *
+             * Unlike [value], this method doesn't throw if the JSON field has an unexpected type.
+             */
+            @JsonProperty("value") @ExcludeMissing fun _value(): JsonField<String> = value
+
+            @JsonAnySetter
+            private fun putAdditionalProperty(key: String, value: JsonValue) {
+                additionalProperties.put(key, value)
+            }
+
+            @JsonAnyGetter
+            @ExcludeMissing
+            fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
+            fun toBuilder() = Builder().from(this)
+
+            companion object {
+
+                /** Returns a mutable builder for constructing an instance of [DnsRecord]. */
+                @JvmStatic fun builder() = Builder()
+            }
+
+            /** A builder for [DnsRecord]. */
+            class Builder internal constructor() {
+
+                private var name: JsonField<String> = JsonMissing.of()
+                private var type: JsonField<Type> = JsonMissing.of()
+                private var value: JsonField<String> = JsonMissing.of()
+                private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+                @JvmSynthetic
+                internal fun from(dnsRecord: DnsRecord) = apply {
+                    name = dnsRecord.name
+                    type = dnsRecord.type
+                    value = dnsRecord.value
+                    additionalProperties = dnsRecord.additionalProperties.toMutableMap()
+                }
+
+                /** Name is the record's fully qualified name. */
+                fun name(name: String) = name(JsonField.of(name))
+
+                /**
+                 * Sets [Builder.name] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.name] with a well-typed [String] value instead.
+                 * This method is primarily for setting the field to an undocumented or not yet
+                 * supported value.
+                 */
+                fun name(name: JsonField<String>) = apply { this.name = name }
+
+                /** Type is the record type: A or CNAME. */
+                fun type(type: Type) = type(JsonField.of(type))
+
+                /**
+                 * Sets [Builder.type] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.type] with a well-typed [Type] value instead.
+                 * This method is primarily for setting the field to an undocumented or not yet
+                 * supported value.
+                 */
+                fun type(type: JsonField<Type>) = apply { this.type = type }
+
+                /** Value is the IP address of an A record, or the target of a CNAME record. */
+                fun value(value: String) = value(JsonField.of(value))
+
+                /**
+                 * Sets [Builder.value] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.value] with a well-typed [String] value instead.
+                 * This method is primarily for setting the field to an undocumented or not yet
+                 * supported value.
+                 */
+                fun value(value: JsonField<String>) = apply { this.value = value }
+
+                fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                    this.additionalProperties.clear()
+                    putAllAdditionalProperties(additionalProperties)
+                }
+
+                fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                    additionalProperties.put(key, value)
+                }
+
+                fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+                    apply {
+                        this.additionalProperties.putAll(additionalProperties)
+                    }
+
+                fun removeAdditionalProperty(key: String) = apply {
+                    additionalProperties.remove(key)
+                }
+
+                fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                    keys.forEach(::removeAdditionalProperty)
+                }
+
+                /**
+                 * Returns an immutable instance of [DnsRecord].
+                 *
+                 * Further updates to this [Builder] will not mutate the returned instance.
+                 */
+                fun build(): DnsRecord =
+                    DnsRecord(name, type, value, additionalProperties.toMutableMap())
+            }
+
+            private var validated: Boolean = false
+
+            /**
+             * Validates that the types of all values in this object match their expected types
+             * recursively.
+             *
+             * This method is _not_ forwards compatible with new types from the API for existing
+             * fields.
+             *
+             * @throws LangChainInvalidDataException if any value type in this object doesn't match
+             *   its expected type.
+             */
+            fun validate(): DnsRecord = apply {
+                if (validated) {
+                    return@apply
+                }
+
+                name()
+                type().ifPresent { it.validate() }
+                value()
+                validated = true
+            }
+
+            fun isValid(): Boolean =
+                try {
+                    validate()
+                    true
+                } catch (e: LangChainInvalidDataException) {
+                    false
+                }
+
+            /**
+             * Returns a score indicating how many valid values are contained in this object
+             * recursively.
+             *
+             * Used for best match union deserialization.
+             */
+            @JvmSynthetic
+            internal fun validity(): Int =
+                (if (name.asKnown().isPresent) 1 else 0) +
+                    (type.asKnown().getOrNull()?.validity() ?: 0) +
+                    (if (value.asKnown().isPresent) 1 else 0)
+
+            /** Type is the record type: A or CNAME. */
+            class Type @JsonCreator private constructor(private val value: JsonField<String>) :
+                Enum {
+
+                /**
+                 * Returns this class instance's raw value.
+                 *
+                 * This is usually only useful if this instance was deserialized from data that
+                 * doesn't match any known member, and you want to know that value. For example, if
+                 * the SDK is on an older version than the API, then the API may respond with new
+                 * members that the SDK is unaware of.
+                 */
+                @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+                companion object {
+
+                    @JvmField val A = of("A")
+
+                    @JvmField val CNAME = of("CNAME")
+
+                    @JvmStatic fun of(value: String) = Type(JsonField.of(value))
+                }
+
+                /** An enum containing [Type]'s known values. */
+                enum class Known {
+                    A,
+                    CNAME,
+                }
+
+                /**
+                 * An enum containing [Type]'s known values, as well as an [_UNKNOWN] member.
+                 *
+                 * An instance of [Type] can contain an unknown value in a couple of cases:
+                 * - It was deserialized from data that doesn't match any known member. For example,
+                 *   if the SDK is on an older version than the API, then the API may respond with
+                 *   new members that the SDK is unaware of.
+                 * - It was constructed with an arbitrary value using the [of] method.
+                 */
+                enum class Value {
+                    A,
+                    CNAME,
+                    /**
+                     * An enum member indicating that [Type] was instantiated with an unknown value.
+                     */
+                    _UNKNOWN,
+                }
+
+                /**
+                 * Returns an enum member corresponding to this class instance's value, or
+                 * [Value._UNKNOWN] if the class was instantiated with an unknown value.
+                 *
+                 * Use the [known] method instead if you're certain the value is always known or if
+                 * you want to throw for the unknown case.
+                 */
+                fun value(): Value =
+                    when (this) {
+                        A -> Value.A
+                        CNAME -> Value.CNAME
+                        else -> Value._UNKNOWN
+                    }
+
+                /**
+                 * Returns an enum member corresponding to this class instance's value.
+                 *
+                 * Use the [value] method instead if you're uncertain the value is always known and
+                 * don't want to throw for the unknown case.
+                 *
+                 * @throws LangChainInvalidDataException if this class instance's value is a not a
+                 *   known member.
+                 */
+                fun known(): Known =
+                    when (this) {
+                        A -> Known.A
+                        CNAME -> Known.CNAME
+                        else -> throw LangChainInvalidDataException("Unknown Type: $value")
+                    }
+
+                /**
+                 * Returns this class instance's primitive wire representation.
+                 *
+                 * This differs from the [toString] method because that method is primarily for
+                 * debugging and generally doesn't throw.
+                 *
+                 * @throws LangChainInvalidDataException if this class instance's value does not
+                 *   have the expected primitive type.
+                 */
+                fun asString(): String =
+                    _value().asString().orElseThrow {
+                        LangChainInvalidDataException("Value is not a String")
+                    }
+
+                private var validated: Boolean = false
+
+                /**
+                 * Validates that the types of all values in this object match their expected types
+                 * recursively.
+                 *
+                 * This method is _not_ forwards compatible with new types from the API for existing
+                 * fields.
+                 *
+                 * @throws LangChainInvalidDataException if any value type in this object doesn't
+                 *   match its expected type.
+                 */
+                fun validate(): Type = apply {
+                    if (validated) {
+                        return@apply
+                    }
+
+                    known()
+                    validated = true
+                }
+
+                fun isValid(): Boolean =
+                    try {
+                        validate()
+                        true
+                    } catch (e: LangChainInvalidDataException) {
+                        false
+                    }
+
+                /**
+                 * Returns a score indicating how many valid values are contained in this object
+                 * recursively.
+                 *
+                 * Used for best match union deserialization.
+                 */
+                @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+                override fun equals(other: Any?): Boolean {
+                    if (this === other) {
+                        return true
+                    }
+
+                    return other is Type && value == other.value
+                }
+
+                override fun hashCode() = value.hashCode()
+
+                override fun toString() = value.toString()
+            }
+
+            override fun equals(other: Any?): Boolean {
+                if (this === other) {
+                    return true
+                }
+
+                return other is DnsRecord &&
+                    name == other.name &&
+                    type == other.type &&
+                    value == other.value &&
+                    additionalProperties == other.additionalProperties
+            }
+
+            private val hashCode: Int by lazy {
+                Objects.hash(name, type, value, additionalProperties)
+            }
+
+            override fun hashCode(): Int = hashCode
+
+            override fun toString() =
+                "DnsRecord{name=$name, type=$type, value=$value, additionalProperties=$additionalProperties}"
+        }
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is CustomDomain &&
+                certificateSecretId == other.certificateSecretId &&
+                dnsRecords == other.dnsRecords &&
+                hostname == other.hostname &&
+                additionalProperties == other.additionalProperties
+        }
+
+        private val hashCode: Int by lazy {
+            Objects.hash(certificateSecretId, dnsRecords, hostname, additionalProperties)
+        }
+
+        override fun hashCode(): Int = hashCode
+
+        override fun toString() =
+            "CustomDomain{certificateSecretId=$certificateSecretId, dnsRecords=$dnsRecords, hostname=$hostname, additionalProperties=$additionalProperties}"
+    }
 
     class Firewall
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
@@ -4713,6 +5380,7 @@ private constructor(
             id == other.id &&
             apiUrl == other.apiUrl &&
             createdAt == other.createdAt &&
+            customDomain == other.customDomain &&
             firewall == other.firewall &&
             fleetOidc == other.fleetOidc &&
             ingress == other.ingress &&
@@ -4733,6 +5401,7 @@ private constructor(
             id,
             apiUrl,
             createdAt,
+            customDomain,
             firewall,
             fleetOidc,
             ingress,
@@ -4752,5 +5421,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "DataPlane{id=$id, apiUrl=$apiUrl, createdAt=$createdAt, firewall=$firewall, fleetOidc=$fleetOidc, ingress=$ingress, maintenanceWindow=$maintenanceWindow, name=$name, provisioningSettings=$provisioningSettings, region=$region, sandboxHosts=$sandboxHosts, status=$status, statusUpdatedAt=$statusUpdatedAt, ttl=$ttl, workspaces=$workspaces, additionalProperties=$additionalProperties}"
+        "DataPlane{id=$id, apiUrl=$apiUrl, createdAt=$createdAt, customDomain=$customDomain, firewall=$firewall, fleetOidc=$fleetOidc, ingress=$ingress, maintenanceWindow=$maintenanceWindow, name=$name, provisioningSettings=$provisioningSettings, region=$region, sandboxHosts=$sandboxHosts, status=$status, statusUpdatedAt=$statusUpdatedAt, ttl=$ttl, workspaces=$workspaces, additionalProperties=$additionalProperties}"
 }

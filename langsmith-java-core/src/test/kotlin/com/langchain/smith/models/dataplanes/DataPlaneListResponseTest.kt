@@ -20,6 +20,19 @@ internal class DataPlaneListResponseTest {
                         .id("id")
                         .apiUrl("api_url")
                         .createdAt("created_at")
+                        .customDomain(
+                            DataPlane.CustomDomain.builder()
+                                .certificateSecretId("certificate_secret_id")
+                                .addDnsRecord(
+                                    DataPlane.CustomDomain.DnsRecord.builder()
+                                        .name("name")
+                                        .type(DataPlane.CustomDomain.DnsRecord.Type.A)
+                                        .value("value")
+                                        .build()
+                                )
+                                .hostname("hostname")
+                                .build()
+                        )
                         .firewall(
                             DataPlane.Firewall.builder()
                                 .allowHttp(true)
@@ -115,6 +128,19 @@ internal class DataPlaneListResponseTest {
                     .id("id")
                     .apiUrl("api_url")
                     .createdAt("created_at")
+                    .customDomain(
+                        DataPlane.CustomDomain.builder()
+                            .certificateSecretId("certificate_secret_id")
+                            .addDnsRecord(
+                                DataPlane.CustomDomain.DnsRecord.builder()
+                                    .name("name")
+                                    .type(DataPlane.CustomDomain.DnsRecord.Type.A)
+                                    .value("value")
+                                    .build()
+                            )
+                            .hostname("hostname")
+                            .build()
+                    )
                     .firewall(
                         DataPlane.Firewall.builder()
                             .allowHttp(true)
@@ -208,6 +234,19 @@ internal class DataPlaneListResponseTest {
                         .id("id")
                         .apiUrl("api_url")
                         .createdAt("created_at")
+                        .customDomain(
+                            DataPlane.CustomDomain.builder()
+                                .certificateSecretId("certificate_secret_id")
+                                .addDnsRecord(
+                                    DataPlane.CustomDomain.DnsRecord.builder()
+                                        .name("name")
+                                        .type(DataPlane.CustomDomain.DnsRecord.Type.A)
+                                        .value("value")
+                                        .build()
+                                )
+                                .hostname("hostname")
+                                .build()
+                        )
                         .firewall(
                             DataPlane.Firewall.builder()
                                 .allowHttp(true)
