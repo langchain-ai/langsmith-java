@@ -111,6 +111,7 @@ internal class BoxCreateParamsTest {
                             .gcs(
                                 SandboxMountConfig.Mount.SandboxapiS3BucketMountSpec.Gcs.builder()
                                     .bucket("bucket")
+                                    .location("location")
                                     .prefix("prefix")
                                     .build()
                             )
@@ -374,6 +375,7 @@ internal class BoxCreateParamsTest {
                                     SandboxMountConfig.Mount.SandboxapiS3BucketMountSpec.Gcs
                                         .builder()
                                         .bucket("bucket")
+                                        .location("location")
                                         .prefix("prefix")
                                         .build()
                                 )
@@ -641,6 +643,7 @@ internal class BoxCreateParamsTest {
                             .gcs(
                                 SandboxMountConfig.Mount.SandboxapiS3BucketMountSpec.Gcs.builder()
                                     .bucket("bucket")
+                                    .location("location")
                                     .prefix("prefix")
                                     .build()
                             )

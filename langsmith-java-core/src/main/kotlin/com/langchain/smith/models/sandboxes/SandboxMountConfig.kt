@@ -7699,6 +7699,7 @@ private constructor(
             @JsonCreator(mode = JsonCreator.Mode.DISABLED)
             private constructor(
                 private val bucket: JsonField<String>,
+                private val location: JsonField<String>,
                 private val prefix: JsonField<String>,
                 private val additionalProperties: MutableMap<String, JsonValue>,
             ) {
@@ -7708,10 +7709,13 @@ private constructor(
                     @JsonProperty("bucket")
                     @ExcludeMissing
                     bucket: JsonField<String> = JsonMissing.of(),
+                    @JsonProperty("location")
+                    @ExcludeMissing
+                    location: JsonField<String> = JsonMissing.of(),
                     @JsonProperty("prefix")
                     @ExcludeMissing
                     prefix: JsonField<String> = JsonMissing.of(),
-                ) : this(bucket, prefix, mutableMapOf())
+                ) : this(bucket, location, prefix, mutableMapOf())
 
                 /**
                  * @throws LangChainInvalidDataException if the JSON field has an unexpected type or
@@ -7719,6 +7723,19 @@ private constructor(
                  *   unexpected value).
                  */
                 fun bucket(): String = bucket.getRequired("bucket")
+
+                /**
+                 * Location sends the mount's requests to the regional endpoint
+                 * https://storage.<location>.rep.googleapis.com instead of the global
+                 * storage.googleapis.com. Set it to the bucket's region, such as europe-west1 or
+                 * asia-southeast1: a regional endpoint serves only buckets in its location, and is
+                 * faster for a bucket far from the sandbox. Leave it unset for a multi-region (US,
+                 * EU, ASIA) or dual-region bucket.
+                 *
+                 * @throws LangChainInvalidDataException if the JSON field has an unexpected type
+                 *   (e.g. if the server responded with an unexpected value).
+                 */
+                fun location(): Optional<String> = location.getOptional("location")
 
                 /**
                  * @throws LangChainInvalidDataException if the JSON field has an unexpected type
@@ -7733,6 +7750,16 @@ private constructor(
                  * type.
                  */
                 @JsonProperty("bucket") @ExcludeMissing fun _bucket(): JsonField<String> = bucket
+
+                /**
+                 * Returns the raw JSON value of [location].
+                 *
+                 * Unlike [location], this method doesn't throw if the JSON field has an unexpected
+                 * type.
+                 */
+                @JsonProperty("location")
+                @ExcludeMissing
+                fun _location(): JsonField<String> = location
 
                 /**
                  * Returns the raw JSON value of [prefix].
@@ -7771,12 +7798,14 @@ private constructor(
                 class Builder internal constructor() {
 
                     private var bucket: JsonField<String>? = null
+                    private var location: JsonField<String> = JsonMissing.of()
                     private var prefix: JsonField<String> = JsonMissing.of()
                     private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
                     @JvmSynthetic
                     internal fun from(gcs: Gcs) = apply {
                         bucket = gcs.bucket
+                        location = gcs.location
                         prefix = gcs.prefix
                         additionalProperties = gcs.additionalProperties.toMutableMap()
                     }
@@ -7791,6 +7820,25 @@ private constructor(
                      * not yet supported value.
                      */
                     fun bucket(bucket: JsonField<String>) = apply { this.bucket = bucket }
+
+                    /**
+                     * Location sends the mount's requests to the regional endpoint
+                     * https://storage.<location>.rep.googleapis.com instead of the global
+                     * storage.googleapis.com. Set it to the bucket's region, such as europe-west1
+                     * or asia-southeast1: a regional endpoint serves only buckets in its location,
+                     * and is faster for a bucket far from the sandbox. Leave it unset for a
+                     * multi-region (US, EU, ASIA) or dual-region bucket.
+                     */
+                    fun location(location: String) = location(JsonField.of(location))
+
+                    /**
+                     * Sets [Builder.location] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.location] with a well-typed [String] value
+                     * instead. This method is primarily for setting the field to an undocumented or
+                     * not yet supported value.
+                     */
+                    fun location(location: JsonField<String>) = apply { this.location = location }
 
                     fun prefix(prefix: String) = prefix(JsonField.of(prefix))
 
@@ -7840,6 +7888,7 @@ private constructor(
                     fun build(): Gcs =
                         Gcs(
                             checkRequired("bucket", bucket),
+                            location,
                             prefix,
                             additionalProperties.toMutableMap(),
                         )
@@ -7863,6 +7912,7 @@ private constructor(
                     }
 
                     bucket()
+                    location()
                     prefix()
                     validated = true
                 }
@@ -7884,6 +7934,7 @@ private constructor(
                 @JvmSynthetic
                 internal fun validity(): Int =
                     (if (bucket.asKnown().isPresent) 1 else 0) +
+                        (if (location.asKnown().isPresent) 1 else 0) +
                         (if (prefix.asKnown().isPresent) 1 else 0)
 
                 override fun equals(other: Any?): Boolean {
@@ -7893,18 +7944,19 @@ private constructor(
 
                     return other is Gcs &&
                         bucket == other.bucket &&
+                        location == other.location &&
                         prefix == other.prefix &&
                         additionalProperties == other.additionalProperties
                 }
 
                 private val hashCode: Int by lazy {
-                    Objects.hash(bucket, prefix, additionalProperties)
+                    Objects.hash(bucket, location, prefix, additionalProperties)
                 }
 
                 override fun hashCode(): Int = hashCode
 
                 override fun toString() =
-                    "Gcs{bucket=$bucket, prefix=$prefix, additionalProperties=$additionalProperties}"
+                    "Gcs{bucket=$bucket, location=$location, prefix=$prefix, additionalProperties=$additionalProperties}"
             }
 
             class Git
@@ -9152,6 +9204,7 @@ private constructor(
             @JsonCreator(mode = JsonCreator.Mode.DISABLED)
             private constructor(
                 private val bucket: JsonField<String>,
+                private val location: JsonField<String>,
                 private val prefix: JsonField<String>,
                 private val additionalProperties: MutableMap<String, JsonValue>,
             ) {
@@ -9161,10 +9214,13 @@ private constructor(
                     @JsonProperty("bucket")
                     @ExcludeMissing
                     bucket: JsonField<String> = JsonMissing.of(),
+                    @JsonProperty("location")
+                    @ExcludeMissing
+                    location: JsonField<String> = JsonMissing.of(),
                     @JsonProperty("prefix")
                     @ExcludeMissing
                     prefix: JsonField<String> = JsonMissing.of(),
-                ) : this(bucket, prefix, mutableMapOf())
+                ) : this(bucket, location, prefix, mutableMapOf())
 
                 /**
                  * @throws LangChainInvalidDataException if the JSON field has an unexpected type or
@@ -9172,6 +9228,19 @@ private constructor(
                  *   unexpected value).
                  */
                 fun bucket(): String = bucket.getRequired("bucket")
+
+                /**
+                 * Location sends the mount's requests to the regional endpoint
+                 * https://storage.<location>.rep.googleapis.com instead of the global
+                 * storage.googleapis.com. Set it to the bucket's region, such as europe-west1 or
+                 * asia-southeast1: a regional endpoint serves only buckets in its location, and is
+                 * faster for a bucket far from the sandbox. Leave it unset for a multi-region (US,
+                 * EU, ASIA) or dual-region bucket.
+                 *
+                 * @throws LangChainInvalidDataException if the JSON field has an unexpected type
+                 *   (e.g. if the server responded with an unexpected value).
+                 */
+                fun location(): Optional<String> = location.getOptional("location")
 
                 /**
                  * @throws LangChainInvalidDataException if the JSON field has an unexpected type
@@ -9186,6 +9255,16 @@ private constructor(
                  * type.
                  */
                 @JsonProperty("bucket") @ExcludeMissing fun _bucket(): JsonField<String> = bucket
+
+                /**
+                 * Returns the raw JSON value of [location].
+                 *
+                 * Unlike [location], this method doesn't throw if the JSON field has an unexpected
+                 * type.
+                 */
+                @JsonProperty("location")
+                @ExcludeMissing
+                fun _location(): JsonField<String> = location
 
                 /**
                  * Returns the raw JSON value of [prefix].
@@ -9224,12 +9303,14 @@ private constructor(
                 class Builder internal constructor() {
 
                     private var bucket: JsonField<String>? = null
+                    private var location: JsonField<String> = JsonMissing.of()
                     private var prefix: JsonField<String> = JsonMissing.of()
                     private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
                     @JvmSynthetic
                     internal fun from(gcs: Gcs) = apply {
                         bucket = gcs.bucket
+                        location = gcs.location
                         prefix = gcs.prefix
                         additionalProperties = gcs.additionalProperties.toMutableMap()
                     }
@@ -9244,6 +9325,25 @@ private constructor(
                      * not yet supported value.
                      */
                     fun bucket(bucket: JsonField<String>) = apply { this.bucket = bucket }
+
+                    /**
+                     * Location sends the mount's requests to the regional endpoint
+                     * https://storage.<location>.rep.googleapis.com instead of the global
+                     * storage.googleapis.com. Set it to the bucket's region, such as europe-west1
+                     * or asia-southeast1: a regional endpoint serves only buckets in its location,
+                     * and is faster for a bucket far from the sandbox. Leave it unset for a
+                     * multi-region (US, EU, ASIA) or dual-region bucket.
+                     */
+                    fun location(location: String) = location(JsonField.of(location))
+
+                    /**
+                     * Sets [Builder.location] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.location] with a well-typed [String] value
+                     * instead. This method is primarily for setting the field to an undocumented or
+                     * not yet supported value.
+                     */
+                    fun location(location: JsonField<String>) = apply { this.location = location }
 
                     fun prefix(prefix: String) = prefix(JsonField.of(prefix))
 
@@ -9293,6 +9393,7 @@ private constructor(
                     fun build(): Gcs =
                         Gcs(
                             checkRequired("bucket", bucket),
+                            location,
                             prefix,
                             additionalProperties.toMutableMap(),
                         )
@@ -9316,6 +9417,7 @@ private constructor(
                     }
 
                     bucket()
+                    location()
                     prefix()
                     validated = true
                 }
@@ -9337,6 +9439,7 @@ private constructor(
                 @JvmSynthetic
                 internal fun validity(): Int =
                     (if (bucket.asKnown().isPresent) 1 else 0) +
+                        (if (location.asKnown().isPresent) 1 else 0) +
                         (if (prefix.asKnown().isPresent) 1 else 0)
 
                 override fun equals(other: Any?): Boolean {
@@ -9346,18 +9449,19 @@ private constructor(
 
                     return other is Gcs &&
                         bucket == other.bucket &&
+                        location == other.location &&
                         prefix == other.prefix &&
                         additionalProperties == other.additionalProperties
                 }
 
                 private val hashCode: Int by lazy {
-                    Objects.hash(bucket, prefix, additionalProperties)
+                    Objects.hash(bucket, location, prefix, additionalProperties)
                 }
 
                 override fun hashCode(): Int = hashCode
 
                 override fun toString() =
-                    "Gcs{bucket=$bucket, prefix=$prefix, additionalProperties=$additionalProperties}"
+                    "Gcs{bucket=$bucket, location=$location, prefix=$prefix, additionalProperties=$additionalProperties}"
             }
 
             class Type @JsonCreator private constructor(private val value: JsonField<String>) :
@@ -13643,6 +13747,7 @@ private constructor(
             @JsonCreator(mode = JsonCreator.Mode.DISABLED)
             private constructor(
                 private val bucket: JsonField<String>,
+                private val location: JsonField<String>,
                 private val prefix: JsonField<String>,
                 private val additionalProperties: MutableMap<String, JsonValue>,
             ) {
@@ -13652,10 +13757,13 @@ private constructor(
                     @JsonProperty("bucket")
                     @ExcludeMissing
                     bucket: JsonField<String> = JsonMissing.of(),
+                    @JsonProperty("location")
+                    @ExcludeMissing
+                    location: JsonField<String> = JsonMissing.of(),
                     @JsonProperty("prefix")
                     @ExcludeMissing
                     prefix: JsonField<String> = JsonMissing.of(),
-                ) : this(bucket, prefix, mutableMapOf())
+                ) : this(bucket, location, prefix, mutableMapOf())
 
                 /**
                  * @throws LangChainInvalidDataException if the JSON field has an unexpected type or
@@ -13663,6 +13771,19 @@ private constructor(
                  *   unexpected value).
                  */
                 fun bucket(): String = bucket.getRequired("bucket")
+
+                /**
+                 * Location sends the mount's requests to the regional endpoint
+                 * https://storage.<location>.rep.googleapis.com instead of the global
+                 * storage.googleapis.com. Set it to the bucket's region, such as europe-west1 or
+                 * asia-southeast1: a regional endpoint serves only buckets in its location, and is
+                 * faster for a bucket far from the sandbox. Leave it unset for a multi-region (US,
+                 * EU, ASIA) or dual-region bucket.
+                 *
+                 * @throws LangChainInvalidDataException if the JSON field has an unexpected type
+                 *   (e.g. if the server responded with an unexpected value).
+                 */
+                fun location(): Optional<String> = location.getOptional("location")
 
                 /**
                  * @throws LangChainInvalidDataException if the JSON field has an unexpected type
@@ -13677,6 +13798,16 @@ private constructor(
                  * type.
                  */
                 @JsonProperty("bucket") @ExcludeMissing fun _bucket(): JsonField<String> = bucket
+
+                /**
+                 * Returns the raw JSON value of [location].
+                 *
+                 * Unlike [location], this method doesn't throw if the JSON field has an unexpected
+                 * type.
+                 */
+                @JsonProperty("location")
+                @ExcludeMissing
+                fun _location(): JsonField<String> = location
 
                 /**
                  * Returns the raw JSON value of [prefix].
@@ -13715,12 +13846,14 @@ private constructor(
                 class Builder internal constructor() {
 
                     private var bucket: JsonField<String>? = null
+                    private var location: JsonField<String> = JsonMissing.of()
                     private var prefix: JsonField<String> = JsonMissing.of()
                     private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
                     @JvmSynthetic
                     internal fun from(gcs: Gcs) = apply {
                         bucket = gcs.bucket
+                        location = gcs.location
                         prefix = gcs.prefix
                         additionalProperties = gcs.additionalProperties.toMutableMap()
                     }
@@ -13735,6 +13868,25 @@ private constructor(
                      * not yet supported value.
                      */
                     fun bucket(bucket: JsonField<String>) = apply { this.bucket = bucket }
+
+                    /**
+                     * Location sends the mount's requests to the regional endpoint
+                     * https://storage.<location>.rep.googleapis.com instead of the global
+                     * storage.googleapis.com. Set it to the bucket's region, such as europe-west1
+                     * or asia-southeast1: a regional endpoint serves only buckets in its location,
+                     * and is faster for a bucket far from the sandbox. Leave it unset for a
+                     * multi-region (US, EU, ASIA) or dual-region bucket.
+                     */
+                    fun location(location: String) = location(JsonField.of(location))
+
+                    /**
+                     * Sets [Builder.location] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.location] with a well-typed [String] value
+                     * instead. This method is primarily for setting the field to an undocumented or
+                     * not yet supported value.
+                     */
+                    fun location(location: JsonField<String>) = apply { this.location = location }
 
                     fun prefix(prefix: String) = prefix(JsonField.of(prefix))
 
@@ -13784,6 +13936,7 @@ private constructor(
                     fun build(): Gcs =
                         Gcs(
                             checkRequired("bucket", bucket),
+                            location,
                             prefix,
                             additionalProperties.toMutableMap(),
                         )
@@ -13807,6 +13960,7 @@ private constructor(
                     }
 
                     bucket()
+                    location()
                     prefix()
                     validated = true
                 }
@@ -13828,6 +13982,7 @@ private constructor(
                 @JvmSynthetic
                 internal fun validity(): Int =
                     (if (bucket.asKnown().isPresent) 1 else 0) +
+                        (if (location.asKnown().isPresent) 1 else 0) +
                         (if (prefix.asKnown().isPresent) 1 else 0)
 
                 override fun equals(other: Any?): Boolean {
@@ -13837,18 +13992,19 @@ private constructor(
 
                     return other is Gcs &&
                         bucket == other.bucket &&
+                        location == other.location &&
                         prefix == other.prefix &&
                         additionalProperties == other.additionalProperties
                 }
 
                 private val hashCode: Int by lazy {
-                    Objects.hash(bucket, prefix, additionalProperties)
+                    Objects.hash(bucket, location, prefix, additionalProperties)
                 }
 
                 override fun hashCode(): Int = hashCode
 
                 override fun toString() =
-                    "Gcs{bucket=$bucket, prefix=$prefix, additionalProperties=$additionalProperties}"
+                    "Gcs{bucket=$bucket, location=$location, prefix=$prefix, additionalProperties=$additionalProperties}"
             }
 
             class S3
@@ -15852,6 +16008,7 @@ private constructor(
             @JsonCreator(mode = JsonCreator.Mode.DISABLED)
             private constructor(
                 private val bucket: JsonField<String>,
+                private val location: JsonField<String>,
                 private val prefix: JsonField<String>,
                 private val additionalProperties: MutableMap<String, JsonValue>,
             ) {
@@ -15861,10 +16018,13 @@ private constructor(
                     @JsonProperty("bucket")
                     @ExcludeMissing
                     bucket: JsonField<String> = JsonMissing.of(),
+                    @JsonProperty("location")
+                    @ExcludeMissing
+                    location: JsonField<String> = JsonMissing.of(),
                     @JsonProperty("prefix")
                     @ExcludeMissing
                     prefix: JsonField<String> = JsonMissing.of(),
-                ) : this(bucket, prefix, mutableMapOf())
+                ) : this(bucket, location, prefix, mutableMapOf())
 
                 /**
                  * @throws LangChainInvalidDataException if the JSON field has an unexpected type or
@@ -15872,6 +16032,19 @@ private constructor(
                  *   unexpected value).
                  */
                 fun bucket(): String = bucket.getRequired("bucket")
+
+                /**
+                 * Location sends the mount's requests to the regional endpoint
+                 * https://storage.<location>.rep.googleapis.com instead of the global
+                 * storage.googleapis.com. Set it to the bucket's region, such as europe-west1 or
+                 * asia-southeast1: a regional endpoint serves only buckets in its location, and is
+                 * faster for a bucket far from the sandbox. Leave it unset for a multi-region (US,
+                 * EU, ASIA) or dual-region bucket.
+                 *
+                 * @throws LangChainInvalidDataException if the JSON field has an unexpected type
+                 *   (e.g. if the server responded with an unexpected value).
+                 */
+                fun location(): Optional<String> = location.getOptional("location")
 
                 /**
                  * @throws LangChainInvalidDataException if the JSON field has an unexpected type
@@ -15886,6 +16059,16 @@ private constructor(
                  * type.
                  */
                 @JsonProperty("bucket") @ExcludeMissing fun _bucket(): JsonField<String> = bucket
+
+                /**
+                 * Returns the raw JSON value of [location].
+                 *
+                 * Unlike [location], this method doesn't throw if the JSON field has an unexpected
+                 * type.
+                 */
+                @JsonProperty("location")
+                @ExcludeMissing
+                fun _location(): JsonField<String> = location
 
                 /**
                  * Returns the raw JSON value of [prefix].
@@ -15924,12 +16107,14 @@ private constructor(
                 class Builder internal constructor() {
 
                     private var bucket: JsonField<String>? = null
+                    private var location: JsonField<String> = JsonMissing.of()
                     private var prefix: JsonField<String> = JsonMissing.of()
                     private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
                     @JvmSynthetic
                     internal fun from(gcs: Gcs) = apply {
                         bucket = gcs.bucket
+                        location = gcs.location
                         prefix = gcs.prefix
                         additionalProperties = gcs.additionalProperties.toMutableMap()
                     }
@@ -15944,6 +16129,25 @@ private constructor(
                      * not yet supported value.
                      */
                     fun bucket(bucket: JsonField<String>) = apply { this.bucket = bucket }
+
+                    /**
+                     * Location sends the mount's requests to the regional endpoint
+                     * https://storage.<location>.rep.googleapis.com instead of the global
+                     * storage.googleapis.com. Set it to the bucket's region, such as europe-west1
+                     * or asia-southeast1: a regional endpoint serves only buckets in its location,
+                     * and is faster for a bucket far from the sandbox. Leave it unset for a
+                     * multi-region (US, EU, ASIA) or dual-region bucket.
+                     */
+                    fun location(location: String) = location(JsonField.of(location))
+
+                    /**
+                     * Sets [Builder.location] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.location] with a well-typed [String] value
+                     * instead. This method is primarily for setting the field to an undocumented or
+                     * not yet supported value.
+                     */
+                    fun location(location: JsonField<String>) = apply { this.location = location }
 
                     fun prefix(prefix: String) = prefix(JsonField.of(prefix))
 
@@ -15993,6 +16197,7 @@ private constructor(
                     fun build(): Gcs =
                         Gcs(
                             checkRequired("bucket", bucket),
+                            location,
                             prefix,
                             additionalProperties.toMutableMap(),
                         )
@@ -16016,6 +16221,7 @@ private constructor(
                     }
 
                     bucket()
+                    location()
                     prefix()
                     validated = true
                 }
@@ -16037,6 +16243,7 @@ private constructor(
                 @JvmSynthetic
                 internal fun validity(): Int =
                     (if (bucket.asKnown().isPresent) 1 else 0) +
+                        (if (location.asKnown().isPresent) 1 else 0) +
                         (if (prefix.asKnown().isPresent) 1 else 0)
 
                 override fun equals(other: Any?): Boolean {
@@ -16046,18 +16253,19 @@ private constructor(
 
                     return other is Gcs &&
                         bucket == other.bucket &&
+                        location == other.location &&
                         prefix == other.prefix &&
                         additionalProperties == other.additionalProperties
                 }
 
                 private val hashCode: Int by lazy {
-                    Objects.hash(bucket, prefix, additionalProperties)
+                    Objects.hash(bucket, location, prefix, additionalProperties)
                 }
 
                 override fun hashCode(): Int = hashCode
 
                 override fun toString() =
-                    "Gcs{bucket=$bucket, prefix=$prefix, additionalProperties=$additionalProperties}"
+                    "Gcs{bucket=$bucket, location=$location, prefix=$prefix, additionalProperties=$additionalProperties}"
             }
 
             class Git
@@ -18683,6 +18891,7 @@ private constructor(
             @JsonCreator(mode = JsonCreator.Mode.DISABLED)
             private constructor(
                 private val bucket: JsonField<String>,
+                private val location: JsonField<String>,
                 private val prefix: JsonField<String>,
                 private val additionalProperties: MutableMap<String, JsonValue>,
             ) {
@@ -18692,10 +18901,13 @@ private constructor(
                     @JsonProperty("bucket")
                     @ExcludeMissing
                     bucket: JsonField<String> = JsonMissing.of(),
+                    @JsonProperty("location")
+                    @ExcludeMissing
+                    location: JsonField<String> = JsonMissing.of(),
                     @JsonProperty("prefix")
                     @ExcludeMissing
                     prefix: JsonField<String> = JsonMissing.of(),
-                ) : this(bucket, prefix, mutableMapOf())
+                ) : this(bucket, location, prefix, mutableMapOf())
 
                 /**
                  * @throws LangChainInvalidDataException if the JSON field has an unexpected type or
@@ -18703,6 +18915,19 @@ private constructor(
                  *   unexpected value).
                  */
                 fun bucket(): String = bucket.getRequired("bucket")
+
+                /**
+                 * Location sends the mount's requests to the regional endpoint
+                 * https://storage.<location>.rep.googleapis.com instead of the global
+                 * storage.googleapis.com. Set it to the bucket's region, such as europe-west1 or
+                 * asia-southeast1: a regional endpoint serves only buckets in its location, and is
+                 * faster for a bucket far from the sandbox. Leave it unset for a multi-region (US,
+                 * EU, ASIA) or dual-region bucket.
+                 *
+                 * @throws LangChainInvalidDataException if the JSON field has an unexpected type
+                 *   (e.g. if the server responded with an unexpected value).
+                 */
+                fun location(): Optional<String> = location.getOptional("location")
 
                 /**
                  * @throws LangChainInvalidDataException if the JSON field has an unexpected type
@@ -18717,6 +18942,16 @@ private constructor(
                  * type.
                  */
                 @JsonProperty("bucket") @ExcludeMissing fun _bucket(): JsonField<String> = bucket
+
+                /**
+                 * Returns the raw JSON value of [location].
+                 *
+                 * Unlike [location], this method doesn't throw if the JSON field has an unexpected
+                 * type.
+                 */
+                @JsonProperty("location")
+                @ExcludeMissing
+                fun _location(): JsonField<String> = location
 
                 /**
                  * Returns the raw JSON value of [prefix].
@@ -18755,12 +18990,14 @@ private constructor(
                 class Builder internal constructor() {
 
                     private var bucket: JsonField<String>? = null
+                    private var location: JsonField<String> = JsonMissing.of()
                     private var prefix: JsonField<String> = JsonMissing.of()
                     private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
                     @JvmSynthetic
                     internal fun from(gcs: Gcs) = apply {
                         bucket = gcs.bucket
+                        location = gcs.location
                         prefix = gcs.prefix
                         additionalProperties = gcs.additionalProperties.toMutableMap()
                     }
@@ -18775,6 +19012,25 @@ private constructor(
                      * not yet supported value.
                      */
                     fun bucket(bucket: JsonField<String>) = apply { this.bucket = bucket }
+
+                    /**
+                     * Location sends the mount's requests to the regional endpoint
+                     * https://storage.<location>.rep.googleapis.com instead of the global
+                     * storage.googleapis.com. Set it to the bucket's region, such as europe-west1
+                     * or asia-southeast1: a regional endpoint serves only buckets in its location,
+                     * and is faster for a bucket far from the sandbox. Leave it unset for a
+                     * multi-region (US, EU, ASIA) or dual-region bucket.
+                     */
+                    fun location(location: String) = location(JsonField.of(location))
+
+                    /**
+                     * Sets [Builder.location] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.location] with a well-typed [String] value
+                     * instead. This method is primarily for setting the field to an undocumented or
+                     * not yet supported value.
+                     */
+                    fun location(location: JsonField<String>) = apply { this.location = location }
 
                     fun prefix(prefix: String) = prefix(JsonField.of(prefix))
 
@@ -18824,6 +19080,7 @@ private constructor(
                     fun build(): Gcs =
                         Gcs(
                             checkRequired("bucket", bucket),
+                            location,
                             prefix,
                             additionalProperties.toMutableMap(),
                         )
@@ -18847,6 +19104,7 @@ private constructor(
                     }
 
                     bucket()
+                    location()
                     prefix()
                     validated = true
                 }
@@ -18868,6 +19126,7 @@ private constructor(
                 @JvmSynthetic
                 internal fun validity(): Int =
                     (if (bucket.asKnown().isPresent) 1 else 0) +
+                        (if (location.asKnown().isPresent) 1 else 0) +
                         (if (prefix.asKnown().isPresent) 1 else 0)
 
                 override fun equals(other: Any?): Boolean {
@@ -18877,18 +19136,19 @@ private constructor(
 
                     return other is Gcs &&
                         bucket == other.bucket &&
+                        location == other.location &&
                         prefix == other.prefix &&
                         additionalProperties == other.additionalProperties
                 }
 
                 private val hashCode: Int by lazy {
-                    Objects.hash(bucket, prefix, additionalProperties)
+                    Objects.hash(bucket, location, prefix, additionalProperties)
                 }
 
                 override fun hashCode(): Int = hashCode
 
                 override fun toString() =
-                    "Gcs{bucket=$bucket, prefix=$prefix, additionalProperties=$additionalProperties}"
+                    "Gcs{bucket=$bucket, location=$location, prefix=$prefix, additionalProperties=$additionalProperties}"
             }
 
             class Git

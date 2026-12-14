@@ -143,6 +143,7 @@ internal class BoxServiceAsyncTest {
                                         SandboxMountConfig.Mount.SandboxapiS3BucketMountSpec.Gcs
                                             .builder()
                                             .bucket("bucket")
+                                            .location("location")
                                             .prefix("prefix")
                                             .build()
                                     )

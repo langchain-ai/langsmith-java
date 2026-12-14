@@ -110,6 +110,7 @@ internal class SnapshotResponseTest {
                                     SandboxMountConfig.Mount.SandboxapiS3BucketMountSpec.Gcs
                                         .builder()
                                         .bucket("bucket")
+                                        .location("location")
                                         .prefix("prefix")
                                         .build()
                                 )
@@ -359,6 +360,7 @@ internal class SnapshotResponseTest {
                             .gcs(
                                 SandboxMountConfig.Mount.SandboxapiS3BucketMountSpec.Gcs.builder()
                                     .bucket("bucket")
+                                    .location("location")
                                     .prefix("prefix")
                                     .build()
                             )
@@ -609,6 +611,7 @@ internal class SnapshotResponseTest {
                                     SandboxMountConfig.Mount.SandboxapiS3BucketMountSpec.Gcs
                                         .builder()
                                         .bucket("bucket")
+                                        .location("location")
                                         .prefix("prefix")
                                         .build()
                                 )
