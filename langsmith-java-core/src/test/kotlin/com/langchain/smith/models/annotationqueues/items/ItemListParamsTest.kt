@@ -22,6 +22,7 @@ internal class ItemListParamsTest {
             .maxStartTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
             .minStartTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
             .pageSize(0L)
+            .sourceRuleId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
             .build()
     }
 
@@ -49,6 +50,7 @@ internal class ItemListParamsTest {
                 .maxStartTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .minStartTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .pageSize(0L)
+                .sourceRuleId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                 .build()
 
         val queryParams = params._queryParams()
@@ -65,6 +67,7 @@ internal class ItemListParamsTest {
                     .put("max_start_time", "2019-12-27T18:11:19.117Z")
                     .put("min_start_time", "2019-12-27T18:11:19.117Z")
                     .put("page_size", "0")
+                    .put("source_rule_id", "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                     .build()
             )
     }

@@ -31,6 +31,7 @@ private constructor(
     private val hasUnresolvedKeys: Boolean?,
     private val maxStartTime: OffsetDateTime?,
     private val minStartTime: OffsetDateTime?,
+    private val sourceRuleId: String?,
     private val startTime: String?,
     private val additionalHeaders: Headers,
     private val additionalQueryParams: QueryParams,
@@ -66,6 +67,9 @@ private constructor(
     /** Trace started at or after this time */
     fun minStartTime(): Optional<OffsetDateTime> = Optional.ofNullable(minStartTime)
 
+    /** Only items added by this automation rule */
+    fun sourceRuleId(): Optional<String> = Optional.ofNullable(sourceRuleId)
+
     /** Archived strictly after this time. Only used when status=archived */
     fun startTime(): Optional<String> = Optional.ofNullable(startTime)
 
@@ -100,6 +104,7 @@ private constructor(
         private var hasUnresolvedKeys: Boolean? = null
         private var maxStartTime: OffsetDateTime? = null
         private var minStartTime: OffsetDateTime? = null
+        private var sourceRuleId: String? = null
         private var startTime: String? = null
         private var additionalHeaders: Headers.Builder = Headers.builder()
         private var additionalQueryParams: QueryParams.Builder = QueryParams.builder()
@@ -113,6 +118,7 @@ private constructor(
             hasUnresolvedKeys = itemRetrieveCountParams.hasUnresolvedKeys
             maxStartTime = itemRetrieveCountParams.maxStartTime
             minStartTime = itemRetrieveCountParams.minStartTime
+            sourceRuleId = itemRetrieveCountParams.sourceRuleId
             startTime = itemRetrieveCountParams.startTime
             additionalHeaders = itemRetrieveCountParams.additionalHeaders.toBuilder()
             additionalQueryParams = itemRetrieveCountParams.additionalQueryParams.toBuilder()
@@ -178,6 +184,12 @@ private constructor(
         /** Alias for calling [Builder.minStartTime] with `minStartTime.orElse(null)`. */
         fun minStartTime(minStartTime: Optional<OffsetDateTime>) =
             minStartTime(minStartTime.getOrNull())
+
+        /** Only items added by this automation rule */
+        fun sourceRuleId(sourceRuleId: String?) = apply { this.sourceRuleId = sourceRuleId }
+
+        /** Alias for calling [Builder.sourceRuleId] with `sourceRuleId.orElse(null)`. */
+        fun sourceRuleId(sourceRuleId: Optional<String>) = sourceRuleId(sourceRuleId.getOrNull())
 
         /** Archived strictly after this time. Only used when status=archived */
         fun startTime(startTime: String?) = apply { this.startTime = startTime }
@@ -304,6 +316,7 @@ private constructor(
                 hasUnresolvedKeys,
                 maxStartTime,
                 minStartTime,
+                sourceRuleId,
                 startTime,
                 additionalHeaders.build(),
                 additionalQueryParams.build(),
@@ -331,6 +344,7 @@ private constructor(
                 minStartTime?.let {
                     put("min_start_time", DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(it))
                 }
+                sourceRuleId?.let { put("source_rule_id", it) }
                 startTime?.let { put("start_time", it) }
                 putAll(additionalQueryParams)
             }
@@ -485,6 +499,7 @@ private constructor(
             hasUnresolvedKeys == other.hasUnresolvedKeys &&
             maxStartTime == other.maxStartTime &&
             minStartTime == other.minStartTime &&
+            sourceRuleId == other.sourceRuleId &&
             startTime == other.startTime &&
             additionalHeaders == other.additionalHeaders &&
             additionalQueryParams == other.additionalQueryParams
@@ -499,11 +514,12 @@ private constructor(
             hasUnresolvedKeys,
             maxStartTime,
             minStartTime,
+            sourceRuleId,
             startTime,
             additionalHeaders,
             additionalQueryParams,
         )
 
     override fun toString() =
-        "ItemRetrieveCountParams{queueId=$queueId, status=$status, agreement=$agreement, endTime=$endTime, hasUnresolvedKeys=$hasUnresolvedKeys, maxStartTime=$maxStartTime, minStartTime=$minStartTime, startTime=$startTime, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
+        "ItemRetrieveCountParams{queueId=$queueId, status=$status, agreement=$agreement, endTime=$endTime, hasUnresolvedKeys=$hasUnresolvedKeys, maxStartTime=$maxStartTime, minStartTime=$minStartTime, sourceRuleId=$sourceRuleId, startTime=$startTime, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
 }

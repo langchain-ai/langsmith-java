@@ -45,6 +45,7 @@ private constructor(
     private val maxStartTime: OffsetDateTime?,
     private val minStartTime: OffsetDateTime?,
     private val pageSize: Long?,
+    private val sourceRuleId: String?,
     private val additionalHeaders: Headers,
     private val additionalQueryParams: QueryParams,
 ) : Params {
@@ -93,6 +94,9 @@ private constructor(
     /** Page size (max 100) */
     fun pageSize(): Optional<Long> = Optional.ofNullable(pageSize)
 
+    /** Only items added by this automation rule */
+    fun sourceRuleId(): Optional<String> = Optional.ofNullable(sourceRuleId)
+
     /** Additional headers to send with the request. */
     fun _additionalHeaders(): Headers = additionalHeaders
 
@@ -127,6 +131,7 @@ private constructor(
         private var maxStartTime: OffsetDateTime? = null
         private var minStartTime: OffsetDateTime? = null
         private var pageSize: Long? = null
+        private var sourceRuleId: String? = null
         private var additionalHeaders: Headers.Builder = Headers.builder()
         private var additionalQueryParams: QueryParams.Builder = QueryParams.builder()
 
@@ -142,6 +147,7 @@ private constructor(
             maxStartTime = itemListParams.maxStartTime
             minStartTime = itemListParams.minStartTime
             pageSize = itemListParams.pageSize
+            sourceRuleId = itemListParams.sourceRuleId
             additionalHeaders = itemListParams.additionalHeaders.toBuilder()
             additionalQueryParams = itemListParams.additionalQueryParams.toBuilder()
         }
@@ -237,6 +243,12 @@ private constructor(
 
         /** Alias for calling [Builder.pageSize] with `pageSize.orElse(null)`. */
         fun pageSize(pageSize: Optional<Long>) = pageSize(pageSize.getOrNull())
+
+        /** Only items added by this automation rule */
+        fun sourceRuleId(sourceRuleId: String?) = apply { this.sourceRuleId = sourceRuleId }
+
+        /** Alias for calling [Builder.sourceRuleId] with `sourceRuleId.orElse(null)`. */
+        fun sourceRuleId(sourceRuleId: Optional<String>) = sourceRuleId(sourceRuleId.getOrNull())
 
         fun additionalHeaders(additionalHeaders: Headers) = apply {
             this.additionalHeaders.clear()
@@ -360,6 +372,7 @@ private constructor(
                 maxStartTime,
                 minStartTime,
                 pageSize,
+                sourceRuleId,
                 additionalHeaders.build(),
                 additionalQueryParams.build(),
             )
@@ -389,6 +402,7 @@ private constructor(
                     put("min_start_time", DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(it))
                 }
                 pageSize?.let { put("page_size", it.toString()) }
+                sourceRuleId?.let { put("source_rule_id", it) }
                 putAll(additionalQueryParams)
             }
             .build()
@@ -978,6 +992,7 @@ private constructor(
             maxStartTime == other.maxStartTime &&
             minStartTime == other.minStartTime &&
             pageSize == other.pageSize &&
+            sourceRuleId == other.sourceRuleId &&
             additionalHeaders == other.additionalHeaders &&
             additionalQueryParams == other.additionalQueryParams
     }
@@ -994,10 +1009,11 @@ private constructor(
             maxStartTime,
             minStartTime,
             pageSize,
+            sourceRuleId,
             additionalHeaders,
             additionalQueryParams,
         )
 
     override fun toString() =
-        "ItemListParams{queueId=$queueId, status=$status, agreement=$agreement, cursor=$cursor, direction=$direction, hasUnresolvedKeys=$hasUnresolvedKeys, itemType=$itemType, maxStartTime=$maxStartTime, minStartTime=$minStartTime, pageSize=$pageSize, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
+        "ItemListParams{queueId=$queueId, status=$status, agreement=$agreement, cursor=$cursor, direction=$direction, hasUnresolvedKeys=$hasUnresolvedKeys, itemType=$itemType, maxStartTime=$maxStartTime, minStartTime=$minStartTime, pageSize=$pageSize, sourceRuleId=$sourceRuleId, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
 }

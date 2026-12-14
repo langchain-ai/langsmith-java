@@ -19,6 +19,7 @@ internal class ItemRetrieveCountParamsTest {
             .hasUnresolvedKeys(true)
             .maxStartTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
             .minStartTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+            .sourceRuleId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
             .startTime("start_time")
             .build()
     }
@@ -43,6 +44,7 @@ internal class ItemRetrieveCountParamsTest {
                 .hasUnresolvedKeys(true)
                 .maxStartTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .minStartTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .sourceRuleId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                 .startTime("start_time")
                 .build()
 
@@ -57,6 +59,7 @@ internal class ItemRetrieveCountParamsTest {
                     .put("has_unresolved_keys", "true")
                     .put("max_start_time", "2019-12-27T18:11:19.117Z")
                     .put("min_start_time", "2019-12-27T18:11:19.117Z")
+                    .put("source_rule_id", "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                     .put("start_time", "start_time")
                     .build()
             )

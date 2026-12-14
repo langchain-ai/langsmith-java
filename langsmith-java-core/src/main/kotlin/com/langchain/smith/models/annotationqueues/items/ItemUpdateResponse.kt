@@ -28,6 +28,8 @@ private constructor(
     private val queueId: JsonField<String>,
     private val runId: JsonField<String>,
     private val sourceProposedExampleId: JsonField<String>,
+    private val sourceRuleId: JsonField<String>,
+    private val sourceType: JsonField<SourceType>,
     private val startTime: JsonField<String>,
     private val threadId: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
@@ -47,6 +49,12 @@ private constructor(
         @JsonProperty("source_proposed_example_id")
         @ExcludeMissing
         sourceProposedExampleId: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("source_rule_id")
+        @ExcludeMissing
+        sourceRuleId: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("source_type")
+        @ExcludeMissing
+        sourceType: JsonField<SourceType> = JsonMissing.of(),
         @JsonProperty("start_time") @ExcludeMissing startTime: JsonField<String> = JsonMissing.of(),
         @JsonProperty("thread_id") @ExcludeMissing threadId: JsonField<String> = JsonMissing.of(),
     ) : this(
@@ -58,6 +66,8 @@ private constructor(
         queueId,
         runId,
         sourceProposedExampleId,
+        sourceRuleId,
+        sourceType,
         startTime,
         threadId,
         mutableMapOf(),
@@ -113,6 +123,18 @@ private constructor(
      */
     fun sourceProposedExampleId(): Optional<String> =
         sourceProposedExampleId.getOptional("source_proposed_example_id")
+
+    /**
+     * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun sourceRuleId(): Optional<String> = sourceRuleId.getOptional("source_rule_id")
+
+    /**
+     * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun sourceType(): Optional<SourceType> = sourceType.getOptional("source_type")
 
     /**
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -189,6 +211,24 @@ private constructor(
     fun _sourceProposedExampleId(): JsonField<String> = sourceProposedExampleId
 
     /**
+     * Returns the raw JSON value of [sourceRuleId].
+     *
+     * Unlike [sourceRuleId], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("source_rule_id")
+    @ExcludeMissing
+    fun _sourceRuleId(): JsonField<String> = sourceRuleId
+
+    /**
+     * Returns the raw JSON value of [sourceType].
+     *
+     * Unlike [sourceType], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("source_type")
+    @ExcludeMissing
+    fun _sourceType(): JsonField<SourceType> = sourceType
+
+    /**
      * Returns the raw JSON value of [startTime].
      *
      * Unlike [startTime], this method doesn't throw if the JSON field has an unexpected type.
@@ -231,6 +271,8 @@ private constructor(
         private var queueId: JsonField<String> = JsonMissing.of()
         private var runId: JsonField<String> = JsonMissing.of()
         private var sourceProposedExampleId: JsonField<String> = JsonMissing.of()
+        private var sourceRuleId: JsonField<String> = JsonMissing.of()
+        private var sourceType: JsonField<SourceType> = JsonMissing.of()
         private var startTime: JsonField<String> = JsonMissing.of()
         private var threadId: JsonField<String> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
@@ -245,6 +287,8 @@ private constructor(
             queueId = itemUpdateResponse.queueId
             runId = itemUpdateResponse.runId
             sourceProposedExampleId = itemUpdateResponse.sourceProposedExampleId
+            sourceRuleId = itemUpdateResponse.sourceRuleId
+            sourceType = itemUpdateResponse.sourceType
             startTime = itemUpdateResponse.startTime
             threadId = itemUpdateResponse.threadId
             additionalProperties = itemUpdateResponse.additionalProperties.toMutableMap()
@@ -341,6 +385,33 @@ private constructor(
             this.sourceProposedExampleId = sourceProposedExampleId
         }
 
+        fun sourceRuleId(sourceRuleId: String) = sourceRuleId(JsonField.of(sourceRuleId))
+
+        /**
+         * Sets [Builder.sourceRuleId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.sourceRuleId] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun sourceRuleId(sourceRuleId: JsonField<String>) = apply {
+            this.sourceRuleId = sourceRuleId
+        }
+
+        fun sourceType(sourceType: SourceType?) = sourceType(JsonField.ofNullable(sourceType))
+
+        /** Alias for calling [Builder.sourceType] with `sourceType.orElse(null)`. */
+        fun sourceType(sourceType: Optional<SourceType>) = sourceType(sourceType.getOrNull())
+
+        /**
+         * Sets [Builder.sourceType] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.sourceType] with a well-typed [SourceType] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun sourceType(sourceType: JsonField<SourceType>) = apply { this.sourceType = sourceType }
+
         fun startTime(startTime: String) = startTime(JsonField.of(startTime))
 
         /**
@@ -396,6 +467,8 @@ private constructor(
                 queueId,
                 runId,
                 sourceProposedExampleId,
+                sourceRuleId,
+                sourceType,
                 startTime,
                 threadId,
                 additionalProperties.toMutableMap(),
@@ -425,6 +498,8 @@ private constructor(
         queueId()
         runId()
         sourceProposedExampleId()
+        sourceRuleId()
+        sourceType().ifPresent { it.validate() }
         startTime()
         threadId()
         validated = true
@@ -453,6 +528,8 @@ private constructor(
             (if (queueId.asKnown().isPresent) 1 else 0) +
             (if (runId.asKnown().isPresent) 1 else 0) +
             (if (sourceProposedExampleId.asKnown().isPresent) 1 else 0) +
+            (if (sourceRuleId.asKnown().isPresent) 1 else 0) +
+            (sourceType.asKnown().getOrNull()?.validity() ?: 0) +
             (if (startTime.asKnown().isPresent) 1 else 0) +
             (if (threadId.asKnown().isPresent) 1 else 0)
 
@@ -592,6 +669,162 @@ private constructor(
         override fun toString() = value.toString()
     }
 
+    class SourceType @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
+
+        /**
+         * Returns this class instance's raw value.
+         *
+         * This is usually only useful if this instance was deserialized from data that doesn't
+         * match any known member, and you want to know that value. For example, if the SDK is on an
+         * older version than the API, then the API may respond with new members that the SDK is
+         * unaware of.
+         */
+        @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+        companion object {
+
+            @JvmField val RULE = of("RULE")
+
+            @JvmField val UI = of("UI")
+
+            @JvmField val API = of("API")
+
+            @JvmField val BULK_ADD = of("BULK_ADD")
+
+            @JvmField val FLAG_ISSUE = of("FLAG_ISSUE")
+
+            @JvmStatic fun of(value: String) = SourceType(JsonField.of(value))
+        }
+
+        /** An enum containing [SourceType]'s known values. */
+        enum class Known {
+            RULE,
+            UI,
+            API,
+            BULK_ADD,
+            FLAG_ISSUE,
+        }
+
+        /**
+         * An enum containing [SourceType]'s known values, as well as an [_UNKNOWN] member.
+         *
+         * An instance of [SourceType] can contain an unknown value in a couple of cases:
+         * - It was deserialized from data that doesn't match any known member. For example, if the
+         *   SDK is on an older version than the API, then the API may respond with new members that
+         *   the SDK is unaware of.
+         * - It was constructed with an arbitrary value using the [of] method.
+         */
+        enum class Value {
+            RULE,
+            UI,
+            API,
+            BULK_ADD,
+            FLAG_ISSUE,
+            /**
+             * An enum member indicating that [SourceType] was instantiated with an unknown value.
+             */
+            _UNKNOWN,
+        }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN]
+         * if the class was instantiated with an unknown value.
+         *
+         * Use the [known] method instead if you're certain the value is always known or if you want
+         * to throw for the unknown case.
+         */
+        fun value(): Value =
+            when (this) {
+                RULE -> Value.RULE
+                UI -> Value.UI
+                API -> Value.API
+                BULK_ADD -> Value.BULK_ADD
+                FLAG_ISSUE -> Value.FLAG_ISSUE
+                else -> Value._UNKNOWN
+            }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value.
+         *
+         * Use the [value] method instead if you're uncertain the value is always known and don't
+         * want to throw for the unknown case.
+         *
+         * @throws LangChainInvalidDataException if this class instance's value is a not a known
+         *   member.
+         */
+        fun known(): Known =
+            when (this) {
+                RULE -> Known.RULE
+                UI -> Known.UI
+                API -> Known.API
+                BULK_ADD -> Known.BULK_ADD
+                FLAG_ISSUE -> Known.FLAG_ISSUE
+                else -> throw LangChainInvalidDataException("Unknown SourceType: $value")
+            }
+
+        /**
+         * Returns this class instance's primitive wire representation.
+         *
+         * This differs from the [toString] method because that method is primarily for debugging
+         * and generally doesn't throw.
+         *
+         * @throws LangChainInvalidDataException if this class instance's value does not have the
+         *   expected primitive type.
+         */
+        fun asString(): String =
+            _value().asString().orElseThrow {
+                LangChainInvalidDataException("Value is not a String")
+            }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws LangChainInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): SourceType = apply {
+            if (validated) {
+                return@apply
+            }
+
+            known()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: LangChainInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is SourceType && value == other.value
+        }
+
+        override fun hashCode() = value.hashCode()
+
+        override fun toString() = value.toString()
+    }
+
     override fun equals(other: Any?): Boolean {
         if (this === other) {
             return true
@@ -606,6 +839,8 @@ private constructor(
             queueId == other.queueId &&
             runId == other.runId &&
             sourceProposedExampleId == other.sourceProposedExampleId &&
+            sourceRuleId == other.sourceRuleId &&
+            sourceType == other.sourceType &&
             startTime == other.startTime &&
             threadId == other.threadId &&
             additionalProperties == other.additionalProperties
@@ -621,6 +856,8 @@ private constructor(
             queueId,
             runId,
             sourceProposedExampleId,
+            sourceRuleId,
+            sourceType,
             startTime,
             threadId,
             additionalProperties,
@@ -630,5 +867,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "ItemUpdateResponse{id=$id, addedAt=$addedAt, itemType=$itemType, lastReviewedTime=$lastReviewedTime, projectId=$projectId, queueId=$queueId, runId=$runId, sourceProposedExampleId=$sourceProposedExampleId, startTime=$startTime, threadId=$threadId, additionalProperties=$additionalProperties}"
+        "ItemUpdateResponse{id=$id, addedAt=$addedAt, itemType=$itemType, lastReviewedTime=$lastReviewedTime, projectId=$projectId, queueId=$queueId, runId=$runId, sourceProposedExampleId=$sourceProposedExampleId, sourceRuleId=$sourceRuleId, sourceType=$sourceType, startTime=$startTime, threadId=$threadId, additionalProperties=$additionalProperties}"
 }
