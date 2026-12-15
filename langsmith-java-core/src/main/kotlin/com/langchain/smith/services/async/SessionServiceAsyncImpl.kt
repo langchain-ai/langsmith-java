@@ -43,6 +43,8 @@ import com.langchain.smith.models.sessions.TracerSession
 import com.langchain.smith.models.sessions.TracerSessionWithoutVirtualFields
 import com.langchain.smith.services.async.sessions.InsightServiceAsync
 import com.langchain.smith.services.async.sessions.InsightServiceAsyncImpl
+import com.langchain.smith.services.async.sessions.UserServiceAsync
+import com.langchain.smith.services.async.sessions.UserServiceAsyncImpl
 import java.util.concurrent.CompletableFuture
 import java.util.function.Consumer
 import kotlin.jvm.optionals.getOrNull
@@ -54,12 +56,16 @@ class SessionServiceAsyncImpl internal constructor(private val clientOptions: Cl
         WithRawResponseImpl(clientOptions)
     }
 
+    private val users: UserServiceAsync by lazy { UserServiceAsyncImpl(clientOptions) }
+
     private val insights: InsightServiceAsync by lazy { InsightServiceAsyncImpl(clientOptions) }
 
     override fun withRawResponse(): SessionServiceAsync.WithRawResponse = withRawResponse
 
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): SessionServiceAsync =
         SessionServiceAsyncImpl(clientOptions.toBuilder().apply(modifier::accept).build())
+
+    override fun users(): UserServiceAsync = users
 
     override fun insights(): InsightServiceAsync = insights
 
@@ -182,6 +188,10 @@ class SessionServiceAsyncImpl internal constructor(private val clientOptions: Cl
         private val errorHandler: Handler<HttpResponse> =
             errorHandler(errorBodyHandler(clientOptions.jsonMapper))
 
+        private val users: UserServiceAsync.WithRawResponse by lazy {
+            UserServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
         private val insights: InsightServiceAsync.WithRawResponse by lazy {
             InsightServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
@@ -192,6 +202,8 @@ class SessionServiceAsyncImpl internal constructor(private val clientOptions: Cl
             SessionServiceAsyncImpl.WithRawResponseImpl(
                 clientOptions.toBuilder().apply(modifier::accept).build()
             )
+
+        override fun users(): UserServiceAsync.WithRawResponse = users
 
         override fun insights(): InsightServiceAsync.WithRawResponse = insights
 

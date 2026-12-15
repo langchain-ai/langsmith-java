@@ -30,6 +30,7 @@ import com.langchain.smith.models.sessions.SessionUpdateV2Params
 import com.langchain.smith.models.sessions.TracerSession
 import com.langchain.smith.models.sessions.TracerSessionWithoutVirtualFields
 import com.langchain.smith.services.async.sessions.InsightServiceAsync
+import com.langchain.smith.services.async.sessions.UserServiceAsync
 import java.util.concurrent.CompletableFuture
 import java.util.function.Consumer
 
@@ -46,6 +47,8 @@ interface SessionServiceAsync {
      * The original service is not modified.
      */
     fun withOptions(modifier: Consumer<ClientOptions.Builder>): SessionServiceAsync
+
+    fun users(): UserServiceAsync
 
     fun insights(): InsightServiceAsync
 
@@ -538,6 +541,8 @@ interface SessionServiceAsync {
         fun withOptions(
             modifier: Consumer<ClientOptions.Builder>
         ): SessionServiceAsync.WithRawResponse
+
+        fun users(): UserServiceAsync.WithRawResponse
 
         fun insights(): InsightServiceAsync.WithRawResponse
 
