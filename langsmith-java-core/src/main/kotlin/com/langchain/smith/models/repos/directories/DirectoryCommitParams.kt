@@ -49,6 +49,10 @@ private constructor(
     fun files(): Optional<Files> = body.files()
 
     /**
+     * ParentCommit is the hash (8 to 64 characters) of the commit these changes build on. When set
+     * and it is no longer the latest commit, the request fails with 409 stale_parent_commit. Omit
+     * it to commit on top of the latest commit.
+     *
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
@@ -156,6 +160,11 @@ private constructor(
          */
         fun files(files: JsonField<Files>) = apply { body.files(files) }
 
+        /**
+         * ParentCommit is the hash (8 to 64 characters) of the commit these changes build on. When
+         * set and it is no longer the latest commit, the request fails with 409
+         * stale_parent_commit. Omit it to commit on top of the latest commit.
+         */
         fun parentCommit(parentCommit: String) = apply { body.parentCommit(parentCommit) }
 
         /**
@@ -365,6 +374,10 @@ private constructor(
         fun files(): Optional<Files> = files.getOptional("files")
 
         /**
+         * ParentCommit is the hash (8 to 64 characters) of the commit these changes build on. When
+         * set and it is no longer the latest commit, the request fails with 409
+         * stale_parent_commit. Omit it to commit on top of the latest commit.
+         *
          * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
          */
@@ -454,6 +467,11 @@ private constructor(
              */
             fun files(files: JsonField<Files>) = apply { this.files = files }
 
+            /**
+             * ParentCommit is the hash (8 to 64 characters) of the commit these changes build on.
+             * When set and it is no longer the latest commit, the request fails with 409
+             * stale_parent_commit. Omit it to commit on top of the latest commit.
+             */
             fun parentCommit(parentCommit: String) = parentCommit(JsonField.of(parentCommit))
 
             /**

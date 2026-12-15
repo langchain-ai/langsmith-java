@@ -12,7 +12,12 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Delete a repo. */
+/**
+ * Delete a repo with all its commits and tags.
+ *
+ * Deleting a repo that does not exist succeeds. In restricted mode only the repo's owners can
+ * delete it.
+ */
 class RepoDeleteParams
 private constructor(
     private val owner: String,
@@ -22,8 +27,10 @@ private constructor(
     private val additionalBodyProperties: Map<String, JsonValue>,
 ) : Params {
 
+    /** Handle of the workspace that owns the repo, or - for the current workspace. */
     fun owner(): String = owner
 
+    /** Handle of the repo. */
     fun repo(): Optional<String> = Optional.ofNullable(repo)
 
     /** Additional body properties to send with the request. */
@@ -68,8 +75,10 @@ private constructor(
             additionalBodyProperties = repoDeleteParams.additionalBodyProperties.toMutableMap()
         }
 
+        /** Handle of the workspace that owns the repo, or - for the current workspace. */
         fun owner(owner: String) = apply { this.owner = owner }
 
+        /** Handle of the repo. */
         fun repo(repo: String?) = apply { this.repo = repo }
 
         /** Alias for calling [Builder.repo] with `repo.orElse(null)`. */

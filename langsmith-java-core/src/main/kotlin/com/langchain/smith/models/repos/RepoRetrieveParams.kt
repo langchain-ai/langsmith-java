@@ -10,7 +10,7 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Get a repo. */
+/** Get a repo by owner and handle, with its likes, downloads and latest commit hash. */
 class RepoRetrieveParams
 private constructor(
     private val owner: String,
@@ -19,8 +19,10 @@ private constructor(
     private val additionalQueryParams: QueryParams,
 ) : Params {
 
+    /** Handle of the workspace that owns the repo, or - for the current workspace. */
     fun owner(): String = owner
 
+    /** Handle of the repo. */
     fun repo(): Optional<String> = Optional.ofNullable(repo)
 
     /** Additional headers to send with the request. */
@@ -60,8 +62,10 @@ private constructor(
             additionalQueryParams = repoRetrieveParams.additionalQueryParams.toBuilder()
         }
 
+        /** Handle of the workspace that owns the repo, or - for the current workspace. */
         fun owner(owner: String) = apply { this.owner = owner }
 
+        /** Handle of the repo. */
         fun repo(repo: String?) = apply { this.repo = repo }
 
         /** Alias for calling [Builder.repo] with `repo.orElse(null)`. */

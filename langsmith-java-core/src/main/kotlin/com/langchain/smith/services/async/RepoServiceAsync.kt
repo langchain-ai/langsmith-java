@@ -34,7 +34,12 @@ interface RepoServiceAsync {
 
     fun directories(): DirectoryServiceAsync
 
-    /** Create a repo. */
+    /**
+     * Create an empty repo in the current workspace.
+     *
+     * Push content to it with a commit. Returns 409 when the workspace already has a repo with the
+     * same handle.
+     */
     fun create(params: RepoCreateParams): CompletableFuture<CreateRepoResponse> =
         create(params, RequestOptions.none())
 
@@ -44,7 +49,7 @@ interface RepoServiceAsync {
         requestOptions: RequestOptions = RequestOptions.none(),
     ): CompletableFuture<CreateRepoResponse>
 
-    /** Get a repo. */
+    /** Get a repo by owner and handle, with its likes, downloads and latest commit hash. */
     fun retrieve(repo: String, params: RepoRetrieveParams): CompletableFuture<GetRepoResponse> =
         retrieve(repo, params, RequestOptions.none())
 
@@ -66,7 +71,12 @@ interface RepoServiceAsync {
         requestOptions: RequestOptions = RequestOptions.none(),
     ): CompletableFuture<GetRepoResponse>
 
-    /** Update a repo. */
+    /**
+     * Update a repo's description, readme, tags, visibility, archive state or restricted mode.
+     *
+     * Only the fields sent change; send at least one. Only repos in the current workspace can be
+     * updated.
+     */
     fun update(repo: String, params: RepoUpdateParams): CompletableFuture<GetRepoResponse> =
         update(repo, params, RequestOptions.none())
 
@@ -88,7 +98,11 @@ interface RepoServiceAsync {
         requestOptions: RequestOptions = RequestOptions.none(),
     ): CompletableFuture<GetRepoResponse>
 
-    /** Get all repos. */
+    /**
+     * List the prompt, file, agent and skill repos the caller can read: the current workspace's
+     * repos and public repos, sorted by likes by default. Only prompt repos are returned unless
+     * repo_types is set, and archived repos are hidden unless is_archived is set.
+     */
     fun list(): CompletableFuture<RepoListPageAsync> = list(RepoListParams.none())
 
     /** @see list */
@@ -105,7 +119,12 @@ interface RepoServiceAsync {
     fun list(requestOptions: RequestOptions): CompletableFuture<RepoListPageAsync> =
         list(RepoListParams.none(), requestOptions)
 
-    /** Delete a repo. */
+    /**
+     * Delete a repo with all its commits and tags.
+     *
+     * Deleting a repo that does not exist succeeds. In restricted mode only the repo's owners can
+     * delete it.
+     */
     fun delete(repo: String, params: RepoDeleteParams): CompletableFuture<RepoDeleteResponse> =
         delete(repo, params, RequestOptions.none())
 

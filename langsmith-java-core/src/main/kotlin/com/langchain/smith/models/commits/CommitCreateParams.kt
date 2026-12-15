@@ -37,6 +37,9 @@ private constructor(
     fun repo(): Optional<String> = Optional.ofNullable(repo)
 
     /**
+     * Manifest is the serialized prompt object (LangChain JSON) to store as the new commit. A
+     * manifest identical to the latest commit is rejected with 409.
+     *
      * This arbitrary value can be deserialized into a custom type using the `convert` method:
      * ```java
      * MyClass myObject = commitCreateParams.manifest().convert(MyClass.class);
@@ -45,12 +48,17 @@ private constructor(
     fun _manifest(): JsonValue = body._manifest()
 
     /**
+     * Description is an optional human-readable note stored with the commit.
+     *
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
     fun description(): Optional<String> = body.description()
 
     /**
+     * ParentCommit is the hash (8 to 64 characters) of the repository's latest commit. Omit it only
+     * for the first commit; any other value is rejected with 409.
+     *
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
@@ -142,8 +150,13 @@ private constructor(
          */
         fun body(body: Body) = apply { this.body = body.toBuilder() }
 
+        /**
+         * Manifest is the serialized prompt object (LangChain JSON) to store as the new commit. A
+         * manifest identical to the latest commit is rejected with 409.
+         */
         fun manifest(manifest: JsonValue) = apply { body.manifest(manifest) }
 
+        /** Description is an optional human-readable note stored with the commit. */
         fun description(description: String) = apply { body.description(description) }
 
         /**
@@ -155,6 +168,10 @@ private constructor(
          */
         fun description(description: JsonField<String>) = apply { body.description(description) }
 
+        /**
+         * ParentCommit is the hash (8 to 64 characters) of the repository's latest commit. Omit it
+         * only for the first commit; any other value is rejected with 409.
+         */
         fun parentCommit(parentCommit: String) = apply { body.parentCommit(parentCommit) }
 
         /**
@@ -352,6 +369,9 @@ private constructor(
         ) : this(manifest, description, parentCommit, skipWebhooks, mutableMapOf())
 
         /**
+         * Manifest is the serialized prompt object (LangChain JSON) to store as the new commit. A
+         * manifest identical to the latest commit is rejected with 409.
+         *
          * This arbitrary value can be deserialized into a custom type using the `convert` method:
          * ```java
          * MyClass myObject = body.manifest().convert(MyClass.class);
@@ -360,12 +380,17 @@ private constructor(
         @JsonProperty("manifest") @ExcludeMissing fun _manifest(): JsonValue = manifest
 
         /**
+         * Description is an optional human-readable note stored with the commit.
+         *
          * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
          */
         fun description(): Optional<String> = description.getOptional("description")
 
         /**
+         * ParentCommit is the hash (8 to 64 characters) of the repository's latest commit. Omit it
+         * only for the first commit; any other value is rejected with 409.
+         *
          * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
          */
@@ -444,8 +469,13 @@ private constructor(
                 additionalProperties = body.additionalProperties.toMutableMap()
             }
 
+            /**
+             * Manifest is the serialized prompt object (LangChain JSON) to store as the new commit.
+             * A manifest identical to the latest commit is rejected with 409.
+             */
             fun manifest(manifest: JsonValue) = apply { this.manifest = manifest }
 
+            /** Description is an optional human-readable note stored with the commit. */
             fun description(description: String) = description(JsonField.of(description))
 
             /**
@@ -459,6 +489,10 @@ private constructor(
                 this.description = description
             }
 
+            /**
+             * ParentCommit is the hash (8 to 64 characters) of the repository's latest commit. Omit
+             * it only for the first commit; any other value is rejected with 409.
+             */
             fun parentCommit(parentCommit: String) = parentCommit(JsonField.of(parentCommit))
 
             /**

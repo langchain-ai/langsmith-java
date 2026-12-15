@@ -14,7 +14,11 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Get all repos. */
+/**
+ * List the prompt, file, agent and skill repos the caller can read: the current workspace's repos
+ * and public repos, sorted by likes by default. Only prompt repos are returned unless repo_types is
+ * set, and archived repos are hidden unless is_archived is set.
+ */
 class RepoListParams
 private constructor(
     private val hasCommits: Boolean?,
@@ -40,42 +44,71 @@ private constructor(
     private val additionalQueryParams: QueryParams,
 ) : Params {
 
+    /** When true, only repos with at least one published commit. */
     fun hasCommits(): Optional<Boolean> = Optional.ofNullable(hasCommits)
 
+    /** Include each repo's owners. */
     fun includeOwners(): Optional<Boolean> = Optional.ofNullable(includeOwners)
 
+    /**
+     * true returns only archived repos, allow returns archived and active repos, and false (the
+     * default) only active ones.
+     */
     fun isArchived(): Optional<IsArchived> = Optional.ofNullable(isArchived)
 
+    /** true returns only public repos and false only private ones. Omit for both. */
     fun isPublic(): Optional<IsPublic> = Optional.ofNullable(isPublic)
 
+    /** Number of repos per page, 1 to 100. Defaults to 20. */
     fun limit(): Optional<Long> = Optional.ofNullable(limit)
 
+    /** Number of repos to skip before the page starts. */
     fun offset(): Optional<Long> = Optional.ofNullable(offset)
 
+    /**
+     * Search text matched against the repo handle, description and owner handle. An owner/repo
+     * value searches that owner's repos by name.
+     */
     fun query(): Optional<String> = Optional.ofNullable(query)
 
+    /** Single repo type to include. Use repo_types to pass several. */
     fun singleRepoType(): Optional<SingleRepoType> = Optional.ofNullable(singleRepoType)
 
+    /** Repo types to include: prompt, file, agent or skill. Defaults to prompt only. */
     fun repoTypes(): Optional<List<RepoType>> = Optional.ofNullable(repoTypes)
 
+    /** Sort direction: asc or desc (the default). */
     fun sortDirection(): Optional<SortDirection> = Optional.ofNullable(sortDirection)
 
+    /**
+     * Field to sort by: num_likes (the default), num_downloads, num_views, updated_at or relevance.
+     */
     fun sortField(): Optional<SortField> = Optional.ofNullable(sortField)
 
+    /** Only repos with this source: internal or external. */
     fun source(): Optional<Source> = Optional.ofNullable(source)
 
+    /** Only repos with these resource tag value IDs. */
     fun tagValueId(): Optional<List<String>> = Optional.ofNullable(tagValueId)
 
+    /** Only repos that have every one of these tags (the repo's tags field, not resource tags). */
     fun tags(): Optional<List<String>> = Optional.ofNullable(tags)
 
+    /** Only repos owned by the workspace with this handle. Ignored when tenant_id is set. */
     fun tenantHandle(): Optional<String> = Optional.ofNullable(tenantHandle)
 
+    /** Only repos owned by this workspace ID. */
     fun tenantId(): Optional<String> = Optional.ofNullable(tenantId)
 
+    /** Only repos forked from the repo with this handle. */
     fun upstreamRepoHandle(): Optional<String> = Optional.ofNullable(upstreamRepoHandle)
 
+    /**
+     * Owner handle of the repo given in upstream_repo_handle. Defaults to the current workspace.
+     */
     fun upstreamRepoOwner(): Optional<String> = Optional.ofNullable(upstreamRepoOwner)
 
+    /** Include each repo's latest commit manifest. */
     fun withLatestManifest(): Optional<Boolean> = Optional.ofNullable(withLatestManifest)
 
     /** Additional headers to send with the request. */
@@ -144,6 +177,7 @@ private constructor(
             additionalQueryParams = repoListParams.additionalQueryParams.toBuilder()
         }
 
+        /** When true, only repos with at least one published commit. */
         fun hasCommits(hasCommits: Boolean?) = apply { this.hasCommits = hasCommits }
 
         /**
@@ -156,6 +190,7 @@ private constructor(
         /** Alias for calling [Builder.hasCommits] with `hasCommits.orElse(null)`. */
         fun hasCommits(hasCommits: Optional<Boolean>) = hasCommits(hasCommits.getOrNull())
 
+        /** Include each repo's owners. */
         fun includeOwners(includeOwners: Boolean?) = apply { this.includeOwners = includeOwners }
 
         /**
@@ -169,16 +204,22 @@ private constructor(
         fun includeOwners(includeOwners: Optional<Boolean>) =
             includeOwners(includeOwners.getOrNull())
 
+        /**
+         * true returns only archived repos, allow returns archived and active repos, and false (the
+         * default) only active ones.
+         */
         fun isArchived(isArchived: IsArchived?) = apply { this.isArchived = isArchived }
 
         /** Alias for calling [Builder.isArchived] with `isArchived.orElse(null)`. */
         fun isArchived(isArchived: Optional<IsArchived>) = isArchived(isArchived.getOrNull())
 
+        /** true returns only public repos and false only private ones. Omit for both. */
         fun isPublic(isPublic: IsPublic?) = apply { this.isPublic = isPublic }
 
         /** Alias for calling [Builder.isPublic] with `isPublic.orElse(null)`. */
         fun isPublic(isPublic: Optional<IsPublic>) = isPublic(isPublic.getOrNull())
 
+        /** Number of repos per page, 1 to 100. Defaults to 20. */
         fun limit(limit: Long?) = apply { this.limit = limit }
 
         /**
@@ -191,6 +232,7 @@ private constructor(
         /** Alias for calling [Builder.limit] with `limit.orElse(null)`. */
         fun limit(limit: Optional<Long>) = limit(limit.getOrNull())
 
+        /** Number of repos to skip before the page starts. */
         fun offset(offset: Long?) = apply { this.offset = offset }
 
         /**
@@ -203,11 +245,16 @@ private constructor(
         /** Alias for calling [Builder.offset] with `offset.orElse(null)`. */
         fun offset(offset: Optional<Long>) = offset(offset.getOrNull())
 
+        /**
+         * Search text matched against the repo handle, description and owner handle. An owner/repo
+         * value searches that owner's repos by name.
+         */
         fun query(query: String?) = apply { this.query = query }
 
         /** Alias for calling [Builder.query] with `query.orElse(null)`. */
         fun query(query: Optional<String>) = query(query.getOrNull())
 
+        /** Single repo type to include. Use repo_types to pass several. */
         fun singleRepoType(singleRepoType: SingleRepoType?) = apply {
             this.singleRepoType = singleRepoType
         }
@@ -216,6 +263,7 @@ private constructor(
         fun singleRepoType(singleRepoType: Optional<SingleRepoType>) =
             singleRepoType(singleRepoType.getOrNull())
 
+        /** Repo types to include: prompt, file, agent or skill. Defaults to prompt only. */
         fun repoTypes(repoTypes: List<RepoType>?) = apply {
             this.repoTypes = repoTypes?.toMutableList()
         }
@@ -232,6 +280,7 @@ private constructor(
             repoTypes = (repoTypes ?: mutableListOf()).apply { add(repoType) }
         }
 
+        /** Sort direction: asc or desc (the default). */
         fun sortDirection(sortDirection: SortDirection?) = apply {
             this.sortDirection = sortDirection
         }
@@ -240,16 +289,22 @@ private constructor(
         fun sortDirection(sortDirection: Optional<SortDirection>) =
             sortDirection(sortDirection.getOrNull())
 
+        /**
+         * Field to sort by: num_likes (the default), num_downloads, num_views, updated_at or
+         * relevance.
+         */
         fun sortField(sortField: SortField?) = apply { this.sortField = sortField }
 
         /** Alias for calling [Builder.sortField] with `sortField.orElse(null)`. */
         fun sortField(sortField: Optional<SortField>) = sortField(sortField.getOrNull())
 
+        /** Only repos with this source: internal or external. */
         fun source(source: Source?) = apply { this.source = source }
 
         /** Alias for calling [Builder.source] with `source.orElse(null)`. */
         fun source(source: Optional<Source>) = source(source.getOrNull())
 
+        /** Only repos with these resource tag value IDs. */
         fun tagValueId(tagValueId: List<String>?) = apply {
             this.tagValueId = tagValueId?.toMutableList()
         }
@@ -266,6 +321,9 @@ private constructor(
             this.tagValueId = (this.tagValueId ?: mutableListOf()).apply { add(tagValueId) }
         }
 
+        /**
+         * Only repos that have every one of these tags (the repo's tags field, not resource tags).
+         */
         fun tags(tags: List<String>?) = apply { this.tags = tags?.toMutableList() }
 
         /** Alias for calling [Builder.tags] with `tags.orElse(null)`. */
@@ -278,16 +336,19 @@ private constructor(
          */
         fun addTag(tag: String) = apply { tags = (tags ?: mutableListOf()).apply { add(tag) } }
 
+        /** Only repos owned by the workspace with this handle. Ignored when tenant_id is set. */
         fun tenantHandle(tenantHandle: String?) = apply { this.tenantHandle = tenantHandle }
 
         /** Alias for calling [Builder.tenantHandle] with `tenantHandle.orElse(null)`. */
         fun tenantHandle(tenantHandle: Optional<String>) = tenantHandle(tenantHandle.getOrNull())
 
+        /** Only repos owned by this workspace ID. */
         fun tenantId(tenantId: String?) = apply { this.tenantId = tenantId }
 
         /** Alias for calling [Builder.tenantId] with `tenantId.orElse(null)`. */
         fun tenantId(tenantId: Optional<String>) = tenantId(tenantId.getOrNull())
 
+        /** Only repos forked from the repo with this handle. */
         fun upstreamRepoHandle(upstreamRepoHandle: String?) = apply {
             this.upstreamRepoHandle = upstreamRepoHandle
         }
@@ -298,6 +359,10 @@ private constructor(
         fun upstreamRepoHandle(upstreamRepoHandle: Optional<String>) =
             upstreamRepoHandle(upstreamRepoHandle.getOrNull())
 
+        /**
+         * Owner handle of the repo given in upstream_repo_handle. Defaults to the current
+         * workspace.
+         */
         fun upstreamRepoOwner(upstreamRepoOwner: String?) = apply {
             this.upstreamRepoOwner = upstreamRepoOwner
         }
@@ -306,6 +371,7 @@ private constructor(
         fun upstreamRepoOwner(upstreamRepoOwner: Optional<String>) =
             upstreamRepoOwner(upstreamRepoOwner.getOrNull())
 
+        /** Include each repo's latest commit manifest. */
         fun withLatestManifest(withLatestManifest: Boolean?) = apply {
             this.withLatestManifest = withLatestManifest
         }
@@ -481,6 +547,10 @@ private constructor(
             }
             .build()
 
+    /**
+     * true returns only archived repos, allow returns archived and active repos, and false (the
+     * default) only active ones.
+     */
     class IsArchived @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
 
         /**
@@ -625,6 +695,7 @@ private constructor(
         override fun toString() = value.toString()
     }
 
+    /** true returns only public repos and false only private ones. Omit for both. */
     class IsPublic @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
 
         /**
@@ -761,6 +832,7 @@ private constructor(
         override fun toString() = value.toString()
     }
 
+    /** Single repo type to include. Use repo_types to pass several. */
     class SingleRepoType @JsonCreator private constructor(private val value: JsonField<String>) :
         Enum {
 
@@ -1061,6 +1133,7 @@ private constructor(
         override fun toString() = value.toString()
     }
 
+    /** Sort direction: asc or desc (the default). */
     class SortDirection @JsonCreator private constructor(private val value: JsonField<String>) :
         Enum {
 
@@ -1201,6 +1274,9 @@ private constructor(
         override fun toString() = value.toString()
     }
 
+    /**
+     * Field to sort by: num_likes (the default), num_downloads, num_views, updated_at or relevance.
+     */
     class SortField @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
 
         /**
@@ -1357,6 +1433,7 @@ private constructor(
         override fun toString() = value.toString()
     }
 
+    /** Only repos with this source: internal or external. */
     class Source @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
 
         /**

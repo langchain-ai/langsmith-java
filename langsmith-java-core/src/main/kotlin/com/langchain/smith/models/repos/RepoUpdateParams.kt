@@ -22,7 +22,12 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Update a repo. */
+/**
+ * Update a repo's description, readme, tags, visibility, archive state or restricted mode.
+ *
+ * Only the fields sent change; send at least one. Only repos in the current workspace can be
+ * updated.
+ */
 class RepoUpdateParams
 private constructor(
     private val owner: String,
@@ -32,41 +37,57 @@ private constructor(
     private val additionalQueryParams: QueryParams,
 ) : Params {
 
+    /** Handle of the workspace that owns the repo, or - for the current workspace. */
     fun owner(): String = owner
 
+    /** Handle of the repo. */
     fun repo(): Optional<String> = Optional.ofNullable(repo)
 
     /**
+     * New description. Omitted fields keep their current value.
+     *
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
     fun description(): Optional<String> = body.description()
 
     /**
+     * Archive the repo (true) or restore it (false). Archived repos are hidden from lists by
+     * default.
+     *
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
     fun isArchived(): Optional<Boolean> = body.isArchived()
 
     /**
+     * Make the repo public or private. Changing it requires the prompts:make-public permission.
+     *
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
     fun isPublic(): Optional<Boolean> = body.isPublic()
 
     /**
+     * New markdown readme.
+     *
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
     fun readme(): Optional<String> = body.readme()
 
     /**
+     * Turn restricted mode on or off. Turning it on requires the prompts:tag permission; turning it
+     * off requires being an owner of the repo.
+     *
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
     fun restrictedMode(): Optional<Boolean> = body.restrictedMode()
 
     /**
+     * Labels for the repo, replacing the current list.
+     *
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
@@ -155,8 +176,10 @@ private constructor(
             additionalQueryParams = repoUpdateParams.additionalQueryParams.toBuilder()
         }
 
+        /** Handle of the workspace that owns the repo, or - for the current workspace. */
         fun owner(owner: String) = apply { this.owner = owner }
 
+        /** Handle of the repo. */
         fun repo(repo: String?) = apply { this.repo = repo }
 
         /** Alias for calling [Builder.repo] with `repo.orElse(null)`. */
@@ -176,6 +199,7 @@ private constructor(
          */
         fun body(body: Body) = apply { this.body = body.toBuilder() }
 
+        /** New description. Omitted fields keep their current value. */
         fun description(description: String?) = apply { body.description(description) }
 
         /** Alias for calling [Builder.description] with `description.orElse(null)`. */
@@ -190,6 +214,10 @@ private constructor(
          */
         fun description(description: JsonField<String>) = apply { body.description(description) }
 
+        /**
+         * Archive the repo (true) or restore it (false). Archived repos are hidden from lists by
+         * default.
+         */
         fun isArchived(isArchived: Boolean?) = apply { body.isArchived(isArchived) }
 
         /**
@@ -211,6 +239,9 @@ private constructor(
          */
         fun isArchived(isArchived: JsonField<Boolean>) = apply { body.isArchived(isArchived) }
 
+        /**
+         * Make the repo public or private. Changing it requires the prompts:make-public permission.
+         */
         fun isPublic(isPublic: Boolean?) = apply { body.isPublic(isPublic) }
 
         /**
@@ -232,6 +263,7 @@ private constructor(
          */
         fun isPublic(isPublic: JsonField<Boolean>) = apply { body.isPublic(isPublic) }
 
+        /** New markdown readme. */
         fun readme(readme: String?) = apply { body.readme(readme) }
 
         /** Alias for calling [Builder.readme] with `readme.orElse(null)`. */
@@ -245,6 +277,10 @@ private constructor(
          */
         fun readme(readme: JsonField<String>) = apply { body.readme(readme) }
 
+        /**
+         * Turn restricted mode on or off. Turning it on requires the prompts:tag permission;
+         * turning it off requires being an owner of the repo.
+         */
         fun restrictedMode(restrictedMode: Boolean?) = apply { body.restrictedMode(restrictedMode) }
 
         /**
@@ -269,6 +305,7 @@ private constructor(
             body.restrictedMode(restrictedMode)
         }
 
+        /** Labels for the repo, replacing the current list. */
         fun tags(tags: List<String>?) = apply { body.tags(tags) }
 
         /** Alias for calling [Builder.tags] with `tags.orElse(null)`. */
@@ -474,36 +511,50 @@ private constructor(
         ) : this(description, isArchived, isPublic, readme, restrictedMode, tags, mutableMapOf())
 
         /**
+         * New description. Omitted fields keep their current value.
+         *
          * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
          */
         fun description(): Optional<String> = description.getOptional("description")
 
         /**
+         * Archive the repo (true) or restore it (false). Archived repos are hidden from lists by
+         * default.
+         *
          * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
          */
         fun isArchived(): Optional<Boolean> = isArchived.getOptional("is_archived")
 
         /**
+         * Make the repo public or private. Changing it requires the prompts:make-public permission.
+         *
          * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
          */
         fun isPublic(): Optional<Boolean> = isPublic.getOptional("is_public")
 
         /**
+         * New markdown readme.
+         *
          * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
          */
         fun readme(): Optional<String> = readme.getOptional("readme")
 
         /**
+         * Turn restricted mode on or off. Turning it on requires the prompts:tag permission;
+         * turning it off requires being an owner of the repo.
+         *
          * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
          */
         fun restrictedMode(): Optional<Boolean> = restrictedMode.getOptional("restricted_mode")
 
         /**
+         * Labels for the repo, replacing the current list.
+         *
          * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
          */
@@ -598,6 +649,7 @@ private constructor(
                 additionalProperties = body.additionalProperties.toMutableMap()
             }
 
+            /** New description. Omitted fields keep their current value. */
             fun description(description: String?) = description(JsonField.ofNullable(description))
 
             /** Alias for calling [Builder.description] with `description.orElse(null)`. */
@@ -614,6 +666,10 @@ private constructor(
                 this.description = description
             }
 
+            /**
+             * Archive the repo (true) or restore it (false). Archived repos are hidden from lists
+             * by default.
+             */
             fun isArchived(isArchived: Boolean?) = isArchived(JsonField.ofNullable(isArchived))
 
             /**
@@ -635,6 +691,10 @@ private constructor(
              */
             fun isArchived(isArchived: JsonField<Boolean>) = apply { this.isArchived = isArchived }
 
+            /**
+             * Make the repo public or private. Changing it requires the prompts:make-public
+             * permission.
+             */
             fun isPublic(isPublic: Boolean?) = isPublic(JsonField.ofNullable(isPublic))
 
             /**
@@ -656,6 +716,7 @@ private constructor(
              */
             fun isPublic(isPublic: JsonField<Boolean>) = apply { this.isPublic = isPublic }
 
+            /** New markdown readme. */
             fun readme(readme: String?) = readme(JsonField.ofNullable(readme))
 
             /** Alias for calling [Builder.readme] with `readme.orElse(null)`. */
@@ -670,6 +731,10 @@ private constructor(
              */
             fun readme(readme: JsonField<String>) = apply { this.readme = readme }
 
+            /**
+             * Turn restricted mode on or off. Turning it on requires the prompts:tag permission;
+             * turning it off requires being an owner of the repo.
+             */
             fun restrictedMode(restrictedMode: Boolean?) =
                 restrictedMode(JsonField.ofNullable(restrictedMode))
 
@@ -695,6 +760,7 @@ private constructor(
                 this.restrictedMode = restrictedMode
             }
 
+            /** Labels for the repo, replacing the current list. */
             fun tags(tags: List<String>?) = tags(JsonField.ofNullable(tags))
 
             /** Alias for calling [Builder.tags] with `tags.orElse(null)`. */

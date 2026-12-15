@@ -37,6 +37,7 @@ private constructor(
 
     fun commit(): Optional<String> = Optional.ofNullable(commit)
 
+    /** GetExamples includes the example runs linked to the commit; requires authentication */
     fun getExamples(): Optional<Boolean> = Optional.ofNullable(getExamples)
 
     /** Comma-separated list of optional fields: "model", "is_draft" */
@@ -45,6 +46,7 @@ private constructor(
     /** Deprecated: use Include instead */
     fun includeModel(): Optional<Boolean> = Optional.ofNullable(includeModel)
 
+    /** IsView counts this read as a view instead of a download in the commit's statistics */
     fun isView(): Optional<Boolean> = Optional.ofNullable(isView)
 
     /** Additional headers to send with the request. */
@@ -104,6 +106,7 @@ private constructor(
         /** Alias for calling [Builder.commit] with `commit.orElse(null)`. */
         fun commit(commit: Optional<String>) = commit(commit.getOrNull())
 
+        /** GetExamples includes the example runs linked to the commit; requires authentication */
         fun getExamples(getExamples: Boolean?) = apply { this.getExamples = getExamples }
 
         /**
@@ -135,6 +138,7 @@ private constructor(
         /** Alias for calling [Builder.includeModel] with `includeModel.orElse(null)`. */
         fun includeModel(includeModel: Optional<Boolean>) = includeModel(includeModel.getOrNull())
 
+        /** IsView counts this read as a view instead of a download in the commit's statistics */
         fun isView(isView: Boolean?) = apply { this.isView = isView }
 
         /**

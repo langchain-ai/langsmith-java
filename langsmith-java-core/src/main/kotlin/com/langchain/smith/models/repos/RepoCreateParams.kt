@@ -23,7 +23,12 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Create a repo. */
+/**
+ * Create an empty repo in the current workspace.
+ *
+ * Push content to it with a commit. Returns 409 when the workspace already has a repo with the same
+ * handle.
+ */
 class RepoCreateParams
 private constructor(
     private val body: Body,
@@ -32,54 +37,75 @@ private constructor(
 ) : Params {
 
     /**
+     * Whether anyone can read the repo. Public repos are refused when the organization disables
+     * public sharing.
+     *
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
     fun isPublic(): Boolean = body.isPublic()
 
     /**
+     * Name of the repo, unique in the workspace: lowercase letters, digits, hyphens and
+     * underscores, starting with a letter.
+     *
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
     fun repoHandle(): String = body.repoHandle()
 
     /**
+     * Short description of the repo.
+     *
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
     fun description(): Optional<String> = body.description()
 
     /**
+     * Markdown readme shown on the repo page.
+     *
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
     fun readme(): Optional<String> = body.readme()
 
     /**
+     * Kind of repo: prompt (the default), file, agent or skill.
+     *
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
     fun repoType(): Optional<RepoType> = body.repoType()
 
     /**
+     * When true, only the repo's owners can manage its tags and owners or delete it. The creator
+     * becomes the first owner.
+     *
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
     fun restrictedMode(): Optional<Boolean> = body.restrictedMode()
 
     /**
+     * Where the repo comes from: internal or external.
+     *
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
     fun source(): Optional<Source> = body.source()
 
     /**
+     * IDs of resource tag values to apply to the new repo. At most 100.
+     *
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
     fun tagValueIds(): Optional<List<String>> = body.tagValueIds()
 
     /**
+     * Free-form labels stored on the repo, for example a use case or model.
+     *
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
@@ -200,6 +226,10 @@ private constructor(
          */
         fun body(body: Body) = apply { this.body = body.toBuilder() }
 
+        /**
+         * Whether anyone can read the repo. Public repos are refused when the organization disables
+         * public sharing.
+         */
         fun isPublic(isPublic: Boolean) = apply { body.isPublic(isPublic) }
 
         /**
@@ -211,6 +241,10 @@ private constructor(
          */
         fun isPublic(isPublic: JsonField<Boolean>) = apply { body.isPublic(isPublic) }
 
+        /**
+         * Name of the repo, unique in the workspace: lowercase letters, digits, hyphens and
+         * underscores, starting with a letter.
+         */
         fun repoHandle(repoHandle: String) = apply { body.repoHandle(repoHandle) }
 
         /**
@@ -222,6 +256,7 @@ private constructor(
          */
         fun repoHandle(repoHandle: JsonField<String>) = apply { body.repoHandle(repoHandle) }
 
+        /** Short description of the repo. */
         fun description(description: String?) = apply { body.description(description) }
 
         /** Alias for calling [Builder.description] with `description.orElse(null)`. */
@@ -236,6 +271,7 @@ private constructor(
          */
         fun description(description: JsonField<String>) = apply { body.description(description) }
 
+        /** Markdown readme shown on the repo page. */
         fun readme(readme: String?) = apply { body.readme(readme) }
 
         /** Alias for calling [Builder.readme] with `readme.orElse(null)`. */
@@ -249,6 +285,7 @@ private constructor(
          */
         fun readme(readme: JsonField<String>) = apply { body.readme(readme) }
 
+        /** Kind of repo: prompt (the default), file, agent or skill. */
         fun repoType(repoType: RepoType) = apply { body.repoType(repoType) }
 
         /**
@@ -260,6 +297,10 @@ private constructor(
          */
         fun repoType(repoType: JsonField<RepoType>) = apply { body.repoType(repoType) }
 
+        /**
+         * When true, only the repo's owners can manage its tags and owners or delete it. The
+         * creator becomes the first owner.
+         */
         fun restrictedMode(restrictedMode: Boolean?) = apply { body.restrictedMode(restrictedMode) }
 
         /**
@@ -284,6 +325,7 @@ private constructor(
             body.restrictedMode(restrictedMode)
         }
 
+        /** Where the repo comes from: internal or external. */
         fun source(source: Source?) = apply { body.source(source) }
 
         /** Alias for calling [Builder.source] with `source.orElse(null)`. */
@@ -297,6 +339,7 @@ private constructor(
          */
         fun source(source: JsonField<Source>) = apply { body.source(source) }
 
+        /** IDs of resource tag values to apply to the new repo. At most 100. */
         fun tagValueIds(tagValueIds: List<String>?) = apply { body.tagValueIds(tagValueIds) }
 
         /** Alias for calling [Builder.tagValueIds] with `tagValueIds.orElse(null)`. */
@@ -320,6 +363,7 @@ private constructor(
          */
         fun addTagValueId(tagValueId: String) = apply { body.addTagValueId(tagValueId) }
 
+        /** Free-form labels stored on the repo, for example a use case or model. */
         fun tags(tags: List<String>?) = apply { body.tags(tags) }
 
         /** Alias for calling [Builder.tags] with `tags.orElse(null)`. */
@@ -534,54 +578,75 @@ private constructor(
         )
 
         /**
+         * Whether anyone can read the repo. Public repos are refused when the organization disables
+         * public sharing.
+         *
          * @throws LangChainInvalidDataException if the JSON field has an unexpected type or is
          *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
          */
         fun isPublic(): Boolean = isPublic.getRequired("is_public")
 
         /**
+         * Name of the repo, unique in the workspace: lowercase letters, digits, hyphens and
+         * underscores, starting with a letter.
+         *
          * @throws LangChainInvalidDataException if the JSON field has an unexpected type or is
          *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
          */
         fun repoHandle(): String = repoHandle.getRequired("repo_handle")
 
         /**
+         * Short description of the repo.
+         *
          * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
          */
         fun description(): Optional<String> = description.getOptional("description")
 
         /**
+         * Markdown readme shown on the repo page.
+         *
          * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
          */
         fun readme(): Optional<String> = readme.getOptional("readme")
 
         /**
+         * Kind of repo: prompt (the default), file, agent or skill.
+         *
          * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
          */
         fun repoType(): Optional<RepoType> = repoType.getOptional("repo_type")
 
         /**
+         * When true, only the repo's owners can manage its tags and owners or delete it. The
+         * creator becomes the first owner.
+         *
          * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
          */
         fun restrictedMode(): Optional<Boolean> = restrictedMode.getOptional("restricted_mode")
 
         /**
+         * Where the repo comes from: internal or external.
+         *
          * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
          */
         fun source(): Optional<Source> = source.getOptional("source")
 
         /**
+         * IDs of resource tag values to apply to the new repo. At most 100.
+         *
          * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
          */
         fun tagValueIds(): Optional<List<String>> = tagValueIds.getOptional("tag_value_ids")
 
         /**
+         * Free-form labels stored on the repo, for example a use case or model.
+         *
          * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
          */
@@ -713,6 +778,10 @@ private constructor(
                 additionalProperties = body.additionalProperties.toMutableMap()
             }
 
+            /**
+             * Whether anyone can read the repo. Public repos are refused when the organization
+             * disables public sharing.
+             */
             fun isPublic(isPublic: Boolean) = isPublic(JsonField.of(isPublic))
 
             /**
@@ -724,6 +793,10 @@ private constructor(
              */
             fun isPublic(isPublic: JsonField<Boolean>) = apply { this.isPublic = isPublic }
 
+            /**
+             * Name of the repo, unique in the workspace: lowercase letters, digits, hyphens and
+             * underscores, starting with a letter.
+             */
             fun repoHandle(repoHandle: String) = repoHandle(JsonField.of(repoHandle))
 
             /**
@@ -735,6 +808,7 @@ private constructor(
              */
             fun repoHandle(repoHandle: JsonField<String>) = apply { this.repoHandle = repoHandle }
 
+            /** Short description of the repo. */
             fun description(description: String?) = description(JsonField.ofNullable(description))
 
             /** Alias for calling [Builder.description] with `description.orElse(null)`. */
@@ -751,6 +825,7 @@ private constructor(
                 this.description = description
             }
 
+            /** Markdown readme shown on the repo page. */
             fun readme(readme: String?) = readme(JsonField.ofNullable(readme))
 
             /** Alias for calling [Builder.readme] with `readme.orElse(null)`. */
@@ -765,6 +840,7 @@ private constructor(
              */
             fun readme(readme: JsonField<String>) = apply { this.readme = readme }
 
+            /** Kind of repo: prompt (the default), file, agent or skill. */
             fun repoType(repoType: RepoType) = repoType(JsonField.of(repoType))
 
             /**
@@ -776,6 +852,10 @@ private constructor(
              */
             fun repoType(repoType: JsonField<RepoType>) = apply { this.repoType = repoType }
 
+            /**
+             * When true, only the repo's owners can manage its tags and owners or delete it. The
+             * creator becomes the first owner.
+             */
             fun restrictedMode(restrictedMode: Boolean?) =
                 restrictedMode(JsonField.ofNullable(restrictedMode))
 
@@ -801,6 +881,7 @@ private constructor(
                 this.restrictedMode = restrictedMode
             }
 
+            /** Where the repo comes from: internal or external. */
             fun source(source: Source?) = source(JsonField.ofNullable(source))
 
             /** Alias for calling [Builder.source] with `source.orElse(null)`. */
@@ -815,6 +896,7 @@ private constructor(
              */
             fun source(source: JsonField<Source>) = apply { this.source = source }
 
+            /** IDs of resource tag values to apply to the new repo. At most 100. */
             fun tagValueIds(tagValueIds: List<String>?) =
                 tagValueIds(JsonField.ofNullable(tagValueIds))
 
@@ -845,6 +927,7 @@ private constructor(
                     }
             }
 
+            /** Free-form labels stored on the repo, for example a use case or model. */
             fun tags(tags: List<String>?) = tags(JsonField.ofNullable(tags))
 
             /** Alias for calling [Builder.tags] with `tags.orElse(null)`. */
@@ -1011,6 +1094,7 @@ private constructor(
             "Body{isPublic=$isPublic, repoHandle=$repoHandle, description=$description, readme=$readme, repoType=$repoType, restrictedMode=$restrictedMode, source=$source, tagValueIds=$tagValueIds, tags=$tags, additionalProperties=$additionalProperties}"
     }
 
+    /** Kind of repo: prompt (the default), file, agent or skill. */
     class RepoType @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
 
         /**
@@ -1159,6 +1243,7 @@ private constructor(
         override fun toString() = value.toString()
     }
 
+    /** Where the repo comes from: internal or external. */
     class Source @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
 
         /**
