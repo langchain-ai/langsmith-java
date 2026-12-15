@@ -22,6 +22,11 @@ import com.langchain.smith.models.workspaces.WorkspaceDeleteParams
 import com.langchain.smith.models.workspaces.WorkspaceDeleteResponse
 import com.langchain.smith.models.workspaces.WorkspaceListParams
 import com.langchain.smith.models.workspaces.WorkspaceListResponse
+import com.langchain.smith.models.workspaces.WorkspaceListV1Params
+import com.langchain.smith.models.workspaces.WorkspaceListV1Response
+import com.langchain.smith.models.workspaces.WorkspaceListV2PageAsync
+import com.langchain.smith.models.workspaces.WorkspaceListV2PageResponse
+import com.langchain.smith.models.workspaces.WorkspaceListV2Params
 import com.langchain.smith.models.workspaces.WorkspaceRetrieveParams
 import com.langchain.smith.models.workspaces.WorkspaceRetrieveResponse
 import com.langchain.smith.models.workspaces.WorkspaceUpdateParams
@@ -63,19 +68,36 @@ class WorkspaceServiceAsyncImpl internal constructor(private val clientOptions: 
         // patch /api/v1/workspaces/{workspace_id}
         withRawResponse().update(params, requestOptions).thenApply { it.parse() }
 
-    override fun list(
-        params: WorkspaceListParams,
-        requestOptions: RequestOptions,
-    ): CompletableFuture<List<WorkspaceListResponse>> =
-        // get /api/v1/workspaces
-        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
-
     override fun delete(
         params: WorkspaceDeleteParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<WorkspaceDeleteResponse> =
         // delete /api/v1/workspaces/{workspace_id}
         withRawResponse().delete(params, requestOptions).thenApply { it.parse() }
+
+    @Deprecated(
+        "Deprecated: use listV2 instead, which calls GET /api/v2/workspaces and pages with a cursor. The v1 endpoint is scheduled for removal on May 31, 2027."
+    )
+    override fun listV1(
+        params: WorkspaceListV1Params,
+        requestOptions: RequestOptions,
+    ): CompletableFuture<List<WorkspaceListV1Response>> =
+        // get /api/v1/workspaces
+        withRawResponse().listV1(params, requestOptions).thenApply { it.parse() }
+
+    override fun listV2(
+        params: WorkspaceListV2Params,
+        requestOptions: RequestOptions,
+    ): CompletableFuture<WorkspaceListV2PageAsync> =
+        // get /api/v2/workspaces
+        withRawResponse().listV2(params, requestOptions).thenApply { it.parse() }
+
+    override fun list(
+        params: WorkspaceListParams,
+        requestOptions: RequestOptions,
+    ): CompletableFuture<List<WorkspaceListResponse>> =
+        // get /api/v1/workspaces
+        withRawResponse().list(params, requestOptions).thenApply { it.parse() }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         WorkspaceServiceAsync.WithRawResponse {
@@ -188,36 +210,6 @@ class WorkspaceServiceAsyncImpl internal constructor(private val clientOptions: 
                 }
         }
 
-        private val listHandler: Handler<List<WorkspaceListResponse>> =
-            jsonHandler<List<WorkspaceListResponse>>(clientOptions.jsonMapper)
-
-        override fun list(
-            params: WorkspaceListParams,
-            requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<List<WorkspaceListResponse>>> {
-            val request =
-                HttpRequest.builder()
-                    .method(HttpMethod.GET)
-                    .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("api", "v1", "workspaces")
-                    .build()
-                    .prepareAsync(clientOptions, params)
-            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
-            return request
-                .thenComposeAsync { clientOptions.httpClient.executeAsync(it, requestOptions) }
-                .thenApply { response ->
-                    errorHandler.handle(response).parseable {
-                        response
-                            .use { listHandler.handle(it) }
-                            .also {
-                                if (requestOptions.responseValidation!!) {
-                                    it.forEach { it.validate() }
-                                }
-                            }
-                    }
-                }
-        }
-
         private val deleteHandler: Handler<WorkspaceDeleteResponse> =
             jsonHandler<WorkspaceDeleteResponse>(clientOptions.jsonMapper)
 
@@ -246,6 +238,107 @@ class WorkspaceServiceAsyncImpl internal constructor(private val clientOptions: 
                             .also {
                                 if (requestOptions.responseValidation!!) {
                                     it.validate()
+                                }
+                            }
+                    }
+                }
+        }
+
+        private val listV1Handler: Handler<List<WorkspaceListV1Response>> =
+            jsonHandler<List<WorkspaceListV1Response>>(clientOptions.jsonMapper)
+
+        @Deprecated(
+            "Deprecated: use listV2 instead, which calls GET /api/v2/workspaces and pages with a cursor. The v1 endpoint is scheduled for removal on May 31, 2027."
+        )
+        override fun listV1(
+            params: WorkspaceListV1Params,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<List<WorkspaceListV1Response>>> {
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.GET)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("api", "v1", "workspaces")
+                    .build()
+                    .prepareAsync(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            return request
+                .thenComposeAsync { clientOptions.httpClient.executeAsync(it, requestOptions) }
+                .thenApply { response ->
+                    errorHandler.handle(response).parseable {
+                        response
+                            .use { listV1Handler.handle(it) }
+                            .also {
+                                if (requestOptions.responseValidation!!) {
+                                    it.forEach { it.validate() }
+                                }
+                            }
+                    }
+                }
+        }
+
+        private val listV2Handler: Handler<WorkspaceListV2PageResponse> =
+            jsonHandler<WorkspaceListV2PageResponse>(clientOptions.jsonMapper)
+
+        override fun listV2(
+            params: WorkspaceListV2Params,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<WorkspaceListV2PageAsync>> {
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.GET)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("api", "v2", "workspaces")
+                    .build()
+                    .prepareAsync(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            return request
+                .thenComposeAsync { clientOptions.httpClient.executeAsync(it, requestOptions) }
+                .thenApply { response ->
+                    errorHandler.handle(response).parseable {
+                        response
+                            .use { listV2Handler.handle(it) }
+                            .also {
+                                if (requestOptions.responseValidation!!) {
+                                    it.validate()
+                                }
+                            }
+                            .let {
+                                WorkspaceListV2PageAsync.builder()
+                                    .service(WorkspaceServiceAsyncImpl(clientOptions))
+                                    .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
+                                    .params(params)
+                                    .response(it)
+                                    .build()
+                            }
+                    }
+                }
+        }
+
+        private val listHandler: Handler<List<WorkspaceListResponse>> =
+            jsonHandler<List<WorkspaceListResponse>>(clientOptions.jsonMapper)
+
+        override fun list(
+            params: WorkspaceListParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<List<WorkspaceListResponse>>> {
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.GET)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("api", "v1", "workspaces")
+                    .build()
+                    .prepareAsync(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            return request
+                .thenComposeAsync { clientOptions.httpClient.executeAsync(it, requestOptions) }
+                .thenApply { response ->
+                    errorHandler.handle(response).parseable {
+                        response
+                            .use { listHandler.handle(it) }
+                            .also {
+                                if (requestOptions.responseValidation!!) {
+                                    it.forEach { it.validate() }
                                 }
                             }
                     }

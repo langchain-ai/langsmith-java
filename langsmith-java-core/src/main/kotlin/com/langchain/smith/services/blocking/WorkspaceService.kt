@@ -12,6 +12,10 @@ import com.langchain.smith.models.workspaces.WorkspaceDeleteParams
 import com.langchain.smith.models.workspaces.WorkspaceDeleteResponse
 import com.langchain.smith.models.workspaces.WorkspaceListParams
 import com.langchain.smith.models.workspaces.WorkspaceListResponse
+import com.langchain.smith.models.workspaces.WorkspaceListV1Params
+import com.langchain.smith.models.workspaces.WorkspaceListV1Response
+import com.langchain.smith.models.workspaces.WorkspaceListV2Page
+import com.langchain.smith.models.workspaces.WorkspaceListV2Params
 import com.langchain.smith.models.workspaces.WorkspaceRetrieveParams
 import com.langchain.smith.models.workspaces.WorkspaceRetrieveResponse
 import com.langchain.smith.models.workspaces.WorkspaceUpdateParams
@@ -101,27 +105,6 @@ interface WorkspaceService {
     ): WorkspaceUpdateResponse
 
     /**
-     * Get all workspaces visible to this auth in the current org. Does not create a new
-     * workspace/org.
-     */
-    fun list(): List<WorkspaceListResponse> = list(WorkspaceListParams.none())
-
-    /** @see list */
-    fun list(
-        params: WorkspaceListParams = WorkspaceListParams.none(),
-        requestOptions: RequestOptions = RequestOptions.none(),
-    ): List<WorkspaceListResponse>
-
-    /** @see list */
-    fun list(
-        params: WorkspaceListParams = WorkspaceListParams.none()
-    ): List<WorkspaceListResponse> = list(params, RequestOptions.none())
-
-    /** @see list */
-    fun list(requestOptions: RequestOptions): List<WorkspaceListResponse> =
-        list(WorkspaceListParams.none(), requestOptions)
-
-    /**
      * Delete a workspace and its data.
      *
      * Only the workspace the request is scoped to (the X-Tenant-Id header, or the API key's
@@ -158,6 +141,91 @@ interface WorkspaceService {
     /** @see delete */
     fun delete(workspaceId: String, requestOptions: RequestOptions): WorkspaceDeleteResponse =
         delete(workspaceId, WorkspaceDeleteParams.none(), requestOptions)
+
+    /**
+     * Get all workspaces visible to this auth in the current org. Does not create a new
+     * workspace/org.
+     *
+     * Deprecated: use GET /api/v2/workspaces, which returns an object with items and next_cursor.
+     * Pass next_cursor as cursor until it is null. The include_deleted option is supported on both
+     * versions.
+     */
+    @Deprecated(
+        "Deprecated: use listV2 instead, which calls GET /api/v2/workspaces and pages with a cursor. The v1 endpoint is scheduled for removal on May 31, 2027."
+    )
+    fun listV1(): List<WorkspaceListV1Response> = listV1(WorkspaceListV1Params.none())
+
+    /** @see listV1 */
+    @Deprecated(
+        "Deprecated: use listV2 instead, which calls GET /api/v2/workspaces and pages with a cursor. The v1 endpoint is scheduled for removal on May 31, 2027."
+    )
+    fun listV1(
+        params: WorkspaceListV1Params = WorkspaceListV1Params.none(),
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): List<WorkspaceListV1Response>
+
+    /** @see listV1 */
+    @Deprecated(
+        "Deprecated: use listV2 instead, which calls GET /api/v2/workspaces and pages with a cursor. The v1 endpoint is scheduled for removal on May 31, 2027."
+    )
+    fun listV1(
+        params: WorkspaceListV1Params = WorkspaceListV1Params.none()
+    ): List<WorkspaceListV1Response> = listV1(params, RequestOptions.none())
+
+    /** @see listV1 */
+    @Deprecated(
+        "Deprecated: use listV2 instead, which calls GET /api/v2/workspaces and pages with a cursor. The v1 endpoint is scheduled for removal on May 31, 2027."
+    )
+    fun listV1(requestOptions: RequestOptions): List<WorkspaceListV1Response> =
+        listV1(WorkspaceListV1Params.none(), requestOptions)
+
+    /**
+     * List the workspaces in the current organization where the caller has a role, with the
+     * caller's role and permissions in each. Workspaces are sorted by sort_by, then by id. Pass
+     * next_cursor as cursor to retrieve the next page, keeping the other query parameters
+     * unchanged. Pagination reflects the current workspaces on each request, rather than a
+     * snapshot.
+     */
+    fun listV2(): WorkspaceListV2Page = listV2(WorkspaceListV2Params.none())
+
+    /** @see listV2 */
+    fun listV2(
+        params: WorkspaceListV2Params = WorkspaceListV2Params.none(),
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): WorkspaceListV2Page
+
+    /** @see listV2 */
+    fun listV2(params: WorkspaceListV2Params = WorkspaceListV2Params.none()): WorkspaceListV2Page =
+        listV2(params, RequestOptions.none())
+
+    /** @see listV2 */
+    fun listV2(requestOptions: RequestOptions): WorkspaceListV2Page =
+        listV2(WorkspaceListV2Params.none(), requestOptions)
+
+    /**
+     * Get all workspaces visible to this auth in the current org. Does not create a new
+     * workspace/org.
+     *
+     * Deprecated: use GET /api/v2/workspaces, which returns an object with items and next_cursor.
+     * Pass next_cursor as cursor until it is null. The include_deleted option is supported on both
+     * versions.
+     */
+    fun list(): List<WorkspaceListResponse> = list(WorkspaceListParams.none())
+
+    /** @see list */
+    fun list(
+        params: WorkspaceListParams = WorkspaceListParams.none(),
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): List<WorkspaceListResponse>
+
+    /** @see list */
+    fun list(
+        params: WorkspaceListParams = WorkspaceListParams.none()
+    ): List<WorkspaceListResponse> = list(params, RequestOptions.none())
+
+    /** @see list */
+    fun list(requestOptions: RequestOptions): List<WorkspaceListResponse> =
+        list(WorkspaceListParams.none(), requestOptions)
 
     /** A view of [WorkspaceService] that provides access to raw HTTP responses for each method. */
     interface WithRawResponse {
@@ -262,31 +330,6 @@ interface WorkspaceService {
         ): HttpResponseFor<WorkspaceUpdateResponse>
 
         /**
-         * Returns a raw HTTP response for `get /api/v1/workspaces`, but is otherwise the same as
-         * [WorkspaceService.list].
-         */
-        @MustBeClosed
-        fun list(): HttpResponseFor<List<WorkspaceListResponse>> = list(WorkspaceListParams.none())
-
-        /** @see list */
-        @MustBeClosed
-        fun list(
-            params: WorkspaceListParams = WorkspaceListParams.none(),
-            requestOptions: RequestOptions = RequestOptions.none(),
-        ): HttpResponseFor<List<WorkspaceListResponse>>
-
-        /** @see list */
-        @MustBeClosed
-        fun list(
-            params: WorkspaceListParams = WorkspaceListParams.none()
-        ): HttpResponseFor<List<WorkspaceListResponse>> = list(params, RequestOptions.none())
-
-        /** @see list */
-        @MustBeClosed
-        fun list(requestOptions: RequestOptions): HttpResponseFor<List<WorkspaceListResponse>> =
-            list(WorkspaceListParams.none(), requestOptions)
-
-        /**
          * Returns a raw HTTP response for `delete /api/v1/workspaces/{workspace_id}`, but is
          * otherwise the same as [WorkspaceService.delete].
          */
@@ -330,5 +373,93 @@ interface WorkspaceService {
             requestOptions: RequestOptions,
         ): HttpResponseFor<WorkspaceDeleteResponse> =
             delete(workspaceId, WorkspaceDeleteParams.none(), requestOptions)
+
+        /**
+         * Returns a raw HTTP response for `get /api/v1/workspaces`, but is otherwise the same as
+         * [WorkspaceService.listV1].
+         */
+        @Deprecated(
+            "Deprecated: use listV2 instead, which calls GET /api/v2/workspaces and pages with a cursor. The v1 endpoint is scheduled for removal on May 31, 2027."
+        )
+        @MustBeClosed
+        fun listV1(): HttpResponseFor<List<WorkspaceListV1Response>> =
+            listV1(WorkspaceListV1Params.none())
+
+        /** @see listV1 */
+        @Deprecated(
+            "Deprecated: use listV2 instead, which calls GET /api/v2/workspaces and pages with a cursor. The v1 endpoint is scheduled for removal on May 31, 2027."
+        )
+        @MustBeClosed
+        fun listV1(
+            params: WorkspaceListV1Params = WorkspaceListV1Params.none(),
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<List<WorkspaceListV1Response>>
+
+        /** @see listV1 */
+        @Deprecated(
+            "Deprecated: use listV2 instead, which calls GET /api/v2/workspaces and pages with a cursor. The v1 endpoint is scheduled for removal on May 31, 2027."
+        )
+        @MustBeClosed
+        fun listV1(
+            params: WorkspaceListV1Params = WorkspaceListV1Params.none()
+        ): HttpResponseFor<List<WorkspaceListV1Response>> = listV1(params, RequestOptions.none())
+
+        /** @see listV1 */
+        @Deprecated(
+            "Deprecated: use listV2 instead, which calls GET /api/v2/workspaces and pages with a cursor. The v1 endpoint is scheduled for removal on May 31, 2027."
+        )
+        @MustBeClosed
+        fun listV1(requestOptions: RequestOptions): HttpResponseFor<List<WorkspaceListV1Response>> =
+            listV1(WorkspaceListV1Params.none(), requestOptions)
+
+        /**
+         * Returns a raw HTTP response for `get /api/v2/workspaces`, but is otherwise the same as
+         * [WorkspaceService.listV2].
+         */
+        @MustBeClosed
+        fun listV2(): HttpResponseFor<WorkspaceListV2Page> = listV2(WorkspaceListV2Params.none())
+
+        /** @see listV2 */
+        @MustBeClosed
+        fun listV2(
+            params: WorkspaceListV2Params = WorkspaceListV2Params.none(),
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<WorkspaceListV2Page>
+
+        /** @see listV2 */
+        @MustBeClosed
+        fun listV2(
+            params: WorkspaceListV2Params = WorkspaceListV2Params.none()
+        ): HttpResponseFor<WorkspaceListV2Page> = listV2(params, RequestOptions.none())
+
+        /** @see listV2 */
+        @MustBeClosed
+        fun listV2(requestOptions: RequestOptions): HttpResponseFor<WorkspaceListV2Page> =
+            listV2(WorkspaceListV2Params.none(), requestOptions)
+
+        /**
+         * Returns a raw HTTP response for `get /api/v1/workspaces`, but is otherwise the same as
+         * [WorkspaceService.list].
+         */
+        @MustBeClosed
+        fun list(): HttpResponseFor<List<WorkspaceListResponse>> = list(WorkspaceListParams.none())
+
+        /** @see list */
+        @MustBeClosed
+        fun list(
+            params: WorkspaceListParams = WorkspaceListParams.none(),
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<List<WorkspaceListResponse>>
+
+        /** @see list */
+        @MustBeClosed
+        fun list(
+            params: WorkspaceListParams = WorkspaceListParams.none()
+        ): HttpResponseFor<List<WorkspaceListResponse>> = list(params, RequestOptions.none())
+
+        /** @see list */
+        @MustBeClosed
+        fun list(requestOptions: RequestOptions): HttpResponseFor<List<WorkspaceListResponse>> =
+            list(WorkspaceListParams.none(), requestOptions)
     }
 }

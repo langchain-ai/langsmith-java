@@ -5,6 +5,7 @@ package com.langchain.smith.services.blocking
 import com.langchain.smith.client.okhttp.LangsmithOkHttpClient
 import com.langchain.smith.models.workspaces.WorkspaceCreateParams
 import com.langchain.smith.models.workspaces.WorkspaceListParams
+import com.langchain.smith.models.workspaces.WorkspaceListV1Params
 import com.langchain.smith.models.workspaces.WorkspaceRetrieveParams
 import com.langchain.smith.models.workspaces.WorkspaceUpdateParams
 import org.junit.jupiter.api.Disabled
@@ -70,6 +71,48 @@ internal class WorkspaceServiceTest {
 
     @Disabled("Mock server tests are disabled")
     @Test
+    fun delete() {
+        val client =
+            LangsmithOkHttpClient.builder().apiKey("My API Key").tenantId("My Tenant ID").build()
+        val workspaceService = client.workspaces()
+
+        val workspace = workspaceService.delete("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+
+        workspace.validate()
+    }
+
+    @Disabled("Mock server tests are disabled")
+    @Test
+    fun listV1() {
+        val client =
+            LangsmithOkHttpClient.builder().apiKey("My API Key").tenantId("My Tenant ID").build()
+        val workspaceService = client.workspaces()
+
+        val response =
+            workspaceService.listV1(
+                WorkspaceListV1Params.builder()
+                    .dataPlaneId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                    .includeDeleted(true)
+                    .build()
+            )
+
+        response.forEach { it.validate() }
+    }
+
+    @Disabled("Mock server tests are disabled")
+    @Test
+    fun listV2() {
+        val client =
+            LangsmithOkHttpClient.builder().apiKey("My API Key").tenantId("My Tenant ID").build()
+        val workspaceService = client.workspaces()
+
+        val page = workspaceService.listV2()
+
+        page.response().validate()
+    }
+
+    @Disabled("Mock server tests are disabled")
+    @Test
     fun list() {
         val client =
             LangsmithOkHttpClient.builder().apiKey("My API Key").tenantId("My Tenant ID").build()
@@ -84,17 +127,5 @@ internal class WorkspaceServiceTest {
             )
 
         workspaces.forEach { it.validate() }
-    }
-
-    @Disabled("Mock server tests are disabled")
-    @Test
-    fun delete() {
-        val client =
-            LangsmithOkHttpClient.builder().apiKey("My API Key").tenantId("My Tenant ID").build()
-        val workspaceService = client.workspaces()
-
-        val workspace = workspaceService.delete("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-
-        workspace.validate()
     }
 }

@@ -11,6 +11,10 @@ import com.langchain.smith.models.workspaces.WorkspaceDeleteParams
 import com.langchain.smith.models.workspaces.WorkspaceDeleteResponse
 import com.langchain.smith.models.workspaces.WorkspaceListParams
 import com.langchain.smith.models.workspaces.WorkspaceListResponse
+import com.langchain.smith.models.workspaces.WorkspaceListV1Params
+import com.langchain.smith.models.workspaces.WorkspaceListV1Response
+import com.langchain.smith.models.workspaces.WorkspaceListV2PageAsync
+import com.langchain.smith.models.workspaces.WorkspaceListV2Params
 import com.langchain.smith.models.workspaces.WorkspaceRetrieveParams
 import com.langchain.smith.models.workspaces.WorkspaceRetrieveResponse
 import com.langchain.smith.models.workspaces.WorkspaceUpdateParams
@@ -108,27 +112,6 @@ interface WorkspaceServiceAsync {
     ): CompletableFuture<WorkspaceUpdateResponse>
 
     /**
-     * Get all workspaces visible to this auth in the current org. Does not create a new
-     * workspace/org.
-     */
-    fun list(): CompletableFuture<List<WorkspaceListResponse>> = list(WorkspaceListParams.none())
-
-    /** @see list */
-    fun list(
-        params: WorkspaceListParams = WorkspaceListParams.none(),
-        requestOptions: RequestOptions = RequestOptions.none(),
-    ): CompletableFuture<List<WorkspaceListResponse>>
-
-    /** @see list */
-    fun list(
-        params: WorkspaceListParams = WorkspaceListParams.none()
-    ): CompletableFuture<List<WorkspaceListResponse>> = list(params, RequestOptions.none())
-
-    /** @see list */
-    fun list(requestOptions: RequestOptions): CompletableFuture<List<WorkspaceListResponse>> =
-        list(WorkspaceListParams.none(), requestOptions)
-
-    /**
      * Delete a workspace and its data.
      *
      * Only the workspace the request is scoped to (the X-Tenant-Id header, or the API key's
@@ -169,6 +152,93 @@ interface WorkspaceServiceAsync {
         requestOptions: RequestOptions,
     ): CompletableFuture<WorkspaceDeleteResponse> =
         delete(workspaceId, WorkspaceDeleteParams.none(), requestOptions)
+
+    /**
+     * Get all workspaces visible to this auth in the current org. Does not create a new
+     * workspace/org.
+     *
+     * Deprecated: use GET /api/v2/workspaces, which returns an object with items and next_cursor.
+     * Pass next_cursor as cursor until it is null. The include_deleted option is supported on both
+     * versions.
+     */
+    @Deprecated(
+        "Deprecated: use listV2 instead, which calls GET /api/v2/workspaces and pages with a cursor. The v1 endpoint is scheduled for removal on May 31, 2027."
+    )
+    fun listV1(): CompletableFuture<List<WorkspaceListV1Response>> =
+        listV1(WorkspaceListV1Params.none())
+
+    /** @see listV1 */
+    @Deprecated(
+        "Deprecated: use listV2 instead, which calls GET /api/v2/workspaces and pages with a cursor. The v1 endpoint is scheduled for removal on May 31, 2027."
+    )
+    fun listV1(
+        params: WorkspaceListV1Params = WorkspaceListV1Params.none(),
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): CompletableFuture<List<WorkspaceListV1Response>>
+
+    /** @see listV1 */
+    @Deprecated(
+        "Deprecated: use listV2 instead, which calls GET /api/v2/workspaces and pages with a cursor. The v1 endpoint is scheduled for removal on May 31, 2027."
+    )
+    fun listV1(
+        params: WorkspaceListV1Params = WorkspaceListV1Params.none()
+    ): CompletableFuture<List<WorkspaceListV1Response>> = listV1(params, RequestOptions.none())
+
+    /** @see listV1 */
+    @Deprecated(
+        "Deprecated: use listV2 instead, which calls GET /api/v2/workspaces and pages with a cursor. The v1 endpoint is scheduled for removal on May 31, 2027."
+    )
+    fun listV1(requestOptions: RequestOptions): CompletableFuture<List<WorkspaceListV1Response>> =
+        listV1(WorkspaceListV1Params.none(), requestOptions)
+
+    /**
+     * List the workspaces in the current organization where the caller has a role, with the
+     * caller's role and permissions in each. Workspaces are sorted by sort_by, then by id. Pass
+     * next_cursor as cursor to retrieve the next page, keeping the other query parameters
+     * unchanged. Pagination reflects the current workspaces on each request, rather than a
+     * snapshot.
+     */
+    fun listV2(): CompletableFuture<WorkspaceListV2PageAsync> = listV2(WorkspaceListV2Params.none())
+
+    /** @see listV2 */
+    fun listV2(
+        params: WorkspaceListV2Params = WorkspaceListV2Params.none(),
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): CompletableFuture<WorkspaceListV2PageAsync>
+
+    /** @see listV2 */
+    fun listV2(
+        params: WorkspaceListV2Params = WorkspaceListV2Params.none()
+    ): CompletableFuture<WorkspaceListV2PageAsync> = listV2(params, RequestOptions.none())
+
+    /** @see listV2 */
+    fun listV2(requestOptions: RequestOptions): CompletableFuture<WorkspaceListV2PageAsync> =
+        listV2(WorkspaceListV2Params.none(), requestOptions)
+
+    /**
+     * Get all workspaces visible to this auth in the current org. Does not create a new
+     * workspace/org.
+     *
+     * Deprecated: use GET /api/v2/workspaces, which returns an object with items and next_cursor.
+     * Pass next_cursor as cursor until it is null. The include_deleted option is supported on both
+     * versions.
+     */
+    fun list(): CompletableFuture<List<WorkspaceListResponse>> = list(WorkspaceListParams.none())
+
+    /** @see list */
+    fun list(
+        params: WorkspaceListParams = WorkspaceListParams.none(),
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): CompletableFuture<List<WorkspaceListResponse>>
+
+    /** @see list */
+    fun list(
+        params: WorkspaceListParams = WorkspaceListParams.none()
+    ): CompletableFuture<List<WorkspaceListResponse>> = list(params, RequestOptions.none())
+
+    /** @see list */
+    fun list(requestOptions: RequestOptions): CompletableFuture<List<WorkspaceListResponse>> =
+        list(WorkspaceListParams.none(), requestOptions)
 
     /**
      * A view of [WorkspaceServiceAsync] that provides access to raw HTTP responses for each method.
@@ -273,31 +343,6 @@ interface WorkspaceServiceAsync {
         ): CompletableFuture<HttpResponseFor<WorkspaceUpdateResponse>>
 
         /**
-         * Returns a raw HTTP response for `get /api/v1/workspaces`, but is otherwise the same as
-         * [WorkspaceServiceAsync.list].
-         */
-        fun list(): CompletableFuture<HttpResponseFor<List<WorkspaceListResponse>>> =
-            list(WorkspaceListParams.none())
-
-        /** @see list */
-        fun list(
-            params: WorkspaceListParams = WorkspaceListParams.none(),
-            requestOptions: RequestOptions = RequestOptions.none(),
-        ): CompletableFuture<HttpResponseFor<List<WorkspaceListResponse>>>
-
-        /** @see list */
-        fun list(
-            params: WorkspaceListParams = WorkspaceListParams.none()
-        ): CompletableFuture<HttpResponseFor<List<WorkspaceListResponse>>> =
-            list(params, RequestOptions.none())
-
-        /** @see list */
-        fun list(
-            requestOptions: RequestOptions
-        ): CompletableFuture<HttpResponseFor<List<WorkspaceListResponse>>> =
-            list(WorkspaceListParams.none(), requestOptions)
-
-        /**
          * Returns a raw HTTP response for `delete /api/v1/workspaces/{workspace_id}`, but is
          * otherwise the same as [WorkspaceServiceAsync.delete].
          */
@@ -339,5 +384,92 @@ interface WorkspaceServiceAsync {
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<WorkspaceDeleteResponse>> =
             delete(workspaceId, WorkspaceDeleteParams.none(), requestOptions)
+
+        /**
+         * Returns a raw HTTP response for `get /api/v1/workspaces`, but is otherwise the same as
+         * [WorkspaceServiceAsync.listV1].
+         */
+        @Deprecated(
+            "Deprecated: use listV2 instead, which calls GET /api/v2/workspaces and pages with a cursor. The v1 endpoint is scheduled for removal on May 31, 2027."
+        )
+        fun listV1(): CompletableFuture<HttpResponseFor<List<WorkspaceListV1Response>>> =
+            listV1(WorkspaceListV1Params.none())
+
+        /** @see listV1 */
+        @Deprecated(
+            "Deprecated: use listV2 instead, which calls GET /api/v2/workspaces and pages with a cursor. The v1 endpoint is scheduled for removal on May 31, 2027."
+        )
+        fun listV1(
+            params: WorkspaceListV1Params = WorkspaceListV1Params.none(),
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): CompletableFuture<HttpResponseFor<List<WorkspaceListV1Response>>>
+
+        /** @see listV1 */
+        @Deprecated(
+            "Deprecated: use listV2 instead, which calls GET /api/v2/workspaces and pages with a cursor. The v1 endpoint is scheduled for removal on May 31, 2027."
+        )
+        fun listV1(
+            params: WorkspaceListV1Params = WorkspaceListV1Params.none()
+        ): CompletableFuture<HttpResponseFor<List<WorkspaceListV1Response>>> =
+            listV1(params, RequestOptions.none())
+
+        /** @see listV1 */
+        @Deprecated(
+            "Deprecated: use listV2 instead, which calls GET /api/v2/workspaces and pages with a cursor. The v1 endpoint is scheduled for removal on May 31, 2027."
+        )
+        fun listV1(
+            requestOptions: RequestOptions
+        ): CompletableFuture<HttpResponseFor<List<WorkspaceListV1Response>>> =
+            listV1(WorkspaceListV1Params.none(), requestOptions)
+
+        /**
+         * Returns a raw HTTP response for `get /api/v2/workspaces`, but is otherwise the same as
+         * [WorkspaceServiceAsync.listV2].
+         */
+        fun listV2(): CompletableFuture<HttpResponseFor<WorkspaceListV2PageAsync>> =
+            listV2(WorkspaceListV2Params.none())
+
+        /** @see listV2 */
+        fun listV2(
+            params: WorkspaceListV2Params = WorkspaceListV2Params.none(),
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): CompletableFuture<HttpResponseFor<WorkspaceListV2PageAsync>>
+
+        /** @see listV2 */
+        fun listV2(
+            params: WorkspaceListV2Params = WorkspaceListV2Params.none()
+        ): CompletableFuture<HttpResponseFor<WorkspaceListV2PageAsync>> =
+            listV2(params, RequestOptions.none())
+
+        /** @see listV2 */
+        fun listV2(
+            requestOptions: RequestOptions
+        ): CompletableFuture<HttpResponseFor<WorkspaceListV2PageAsync>> =
+            listV2(WorkspaceListV2Params.none(), requestOptions)
+
+        /**
+         * Returns a raw HTTP response for `get /api/v1/workspaces`, but is otherwise the same as
+         * [WorkspaceServiceAsync.list].
+         */
+        fun list(): CompletableFuture<HttpResponseFor<List<WorkspaceListResponse>>> =
+            list(WorkspaceListParams.none())
+
+        /** @see list */
+        fun list(
+            params: WorkspaceListParams = WorkspaceListParams.none(),
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): CompletableFuture<HttpResponseFor<List<WorkspaceListResponse>>>
+
+        /** @see list */
+        fun list(
+            params: WorkspaceListParams = WorkspaceListParams.none()
+        ): CompletableFuture<HttpResponseFor<List<WorkspaceListResponse>>> =
+            list(params, RequestOptions.none())
+
+        /** @see list */
+        fun list(
+            requestOptions: RequestOptions
+        ): CompletableFuture<HttpResponseFor<List<WorkspaceListResponse>>> =
+            list(WorkspaceListParams.none(), requestOptions)
     }
 }
