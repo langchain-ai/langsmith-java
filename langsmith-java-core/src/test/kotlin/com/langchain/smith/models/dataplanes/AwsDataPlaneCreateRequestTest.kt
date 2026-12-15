@@ -48,6 +48,12 @@ internal class AwsDataPlaneCreateRequestTest {
                         .vpcId("vpc_id")
                         .build()
                 )
+                .customDomain(
+                    AwsDataPlaneCreateRequest.CustomDomain.builder()
+                        .certificateArn("certificate_arn")
+                        .hostname("hostname")
+                        .build()
+                )
                 .customerManagedKeys(
                     AwsDataPlaneCreateRequest.CustomerManagedKeys.builder()
                         .keyArn("key_arn")
@@ -102,6 +108,13 @@ internal class AwsDataPlaneCreateRequestTest {
                     .addPrivateDbSubnetId("string")
                     .addPublicSubnetId("string")
                     .vpcId("vpc_id")
+                    .build()
+            )
+        assertThat(awsDataPlaneCreateRequest.customDomain())
+            .contains(
+                AwsDataPlaneCreateRequest.CustomDomain.builder()
+                    .certificateArn("certificate_arn")
+                    .hostname("hostname")
                     .build()
             )
         assertThat(awsDataPlaneCreateRequest.customerManagedKeys())
@@ -166,6 +179,12 @@ internal class AwsDataPlaneCreateRequestTest {
                         .addPrivateDbSubnetId("string")
                         .addPublicSubnetId("string")
                         .vpcId("vpc_id")
+                        .build()
+                )
+                .customDomain(
+                    AwsDataPlaneCreateRequest.CustomDomain.builder()
+                        .certificateArn("certificate_arn")
+                        .hostname("hostname")
                         .build()
                 )
                 .customerManagedKeys(

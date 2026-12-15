@@ -55,6 +55,12 @@ internal class DataPlaneServiceTest {
                             .vpcId("vpc_id")
                             .build()
                     )
+                    .customDomain(
+                        AwsDataPlaneCreateRequest.CustomDomain.builder()
+                            .certificateArn("certificate_arn")
+                            .hostname("hostname")
+                            .build()
+                    )
                     .customerManagedKeys(
                         AwsDataPlaneCreateRequest.CustomerManagedKeys.builder()
                             .keyArn("key_arn")

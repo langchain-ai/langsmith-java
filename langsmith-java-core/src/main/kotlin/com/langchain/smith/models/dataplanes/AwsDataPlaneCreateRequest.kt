@@ -29,6 +29,7 @@ private constructor(
     private val additionalTags: JsonField<List<AdditionalTag>>,
     private val byoiam: JsonField<Byoiam>,
     private val byovpc: JsonField<Byovpc>,
+    private val customDomain: JsonField<CustomDomain>,
     private val customerManagedKeys: JsonField<CustomerManagedKeys>,
     private val eksApiPrivatelinkDisabled: JsonField<Boolean>,
     private val ingress: JsonField<Ingress>,
@@ -51,6 +52,9 @@ private constructor(
         additionalTags: JsonField<List<AdditionalTag>> = JsonMissing.of(),
         @JsonProperty("byoiam") @ExcludeMissing byoiam: JsonField<Byoiam> = JsonMissing.of(),
         @JsonProperty("byovpc") @ExcludeMissing byovpc: JsonField<Byovpc> = JsonMissing.of(),
+        @JsonProperty("custom_domain")
+        @ExcludeMissing
+        customDomain: JsonField<CustomDomain> = JsonMissing.of(),
         @JsonProperty("customer_managed_keys")
         @ExcludeMissing
         customerManagedKeys: JsonField<CustomerManagedKeys> = JsonMissing.of(),
@@ -79,6 +83,7 @@ private constructor(
         additionalTags,
         byoiam,
         byovpc,
+        customDomain,
         customerManagedKeys,
         eksApiPrivatelinkDisabled,
         ingress,
@@ -146,6 +151,14 @@ private constructor(
      *   server responded with an unexpected value).
      */
     fun byovpc(): Optional<Byovpc> = byovpc.getOptional("byovpc")
+
+    /**
+     * CustomDomain serves the data plane at a customer hostname. It cannot change after creation.
+     *
+     * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun customDomain(): Optional<CustomDomain> = customDomain.getOptional("custom_domain")
 
     /**
      * CustomerManagedKeys encrypts data plane storage with customer-managed KMS keys.
@@ -275,6 +288,15 @@ private constructor(
     @JsonProperty("byovpc") @ExcludeMissing fun _byovpc(): JsonField<Byovpc> = byovpc
 
     /**
+     * Returns the raw JSON value of [customDomain].
+     *
+     * Unlike [customDomain], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("custom_domain")
+    @ExcludeMissing
+    fun _customDomain(): JsonField<CustomDomain> = customDomain
+
+    /**
      * Returns the raw JSON value of [customerManagedKeys].
      *
      * Unlike [customerManagedKeys], this method doesn't throw if the JSON field has an unexpected
@@ -390,6 +412,7 @@ private constructor(
         private var additionalTags: JsonField<MutableList<AdditionalTag>>? = null
         private var byoiam: JsonField<Byoiam> = JsonMissing.of()
         private var byovpc: JsonField<Byovpc> = JsonMissing.of()
+        private var customDomain: JsonField<CustomDomain> = JsonMissing.of()
         private var customerManagedKeys: JsonField<CustomerManagedKeys> = JsonMissing.of()
         private var eksApiPrivatelinkDisabled: JsonField<Boolean> = JsonMissing.of()
         private var ingress: JsonField<Ingress> = JsonMissing.of()
@@ -409,6 +432,7 @@ private constructor(
             additionalTags = awsDataPlaneCreateRequest.additionalTags.map { it.toMutableList() }
             byoiam = awsDataPlaneCreateRequest.byoiam
             byovpc = awsDataPlaneCreateRequest.byovpc
+            customDomain = awsDataPlaneCreateRequest.customDomain
             customerManagedKeys = awsDataPlaneCreateRequest.customerManagedKeys
             eksApiPrivatelinkDisabled = awsDataPlaneCreateRequest.eksApiPrivatelinkDisabled
             ingress = awsDataPlaneCreateRequest.ingress
@@ -521,6 +545,23 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun byovpc(byovpc: JsonField<Byovpc>) = apply { this.byovpc = byovpc }
+
+        /**
+         * CustomDomain serves the data plane at a customer hostname. It cannot change after
+         * creation.
+         */
+        fun customDomain(customDomain: CustomDomain) = customDomain(JsonField.of(customDomain))
+
+        /**
+         * Sets [Builder.customDomain] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.customDomain] with a well-typed [CustomDomain] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun customDomain(customDomain: JsonField<CustomDomain>) = apply {
+            this.customDomain = customDomain
+        }
 
         /** CustomerManagedKeys encrypts data plane storage with customer-managed KMS keys. */
         fun customerManagedKeys(customerManagedKeys: CustomerManagedKeys) =
@@ -703,6 +744,7 @@ private constructor(
                 (additionalTags ?: JsonMissing.of()).map { it.toImmutable() },
                 byoiam,
                 byovpc,
+                customDomain,
                 customerManagedKeys,
                 eksApiPrivatelinkDisabled,
                 ingress,
@@ -737,6 +779,7 @@ private constructor(
         additionalTags().ifPresent { it.forEach { it.validate() } }
         byoiam().ifPresent { it.validate() }
         byovpc().ifPresent { it.validate() }
+        customDomain().ifPresent { it.validate() }
         customerManagedKeys().ifPresent { it.validate() }
         eksApiPrivatelinkDisabled()
         ingress().ifPresent { it.validate() }
@@ -770,6 +813,7 @@ private constructor(
             (additionalTags.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
             (byoiam.asKnown().getOrNull()?.validity() ?: 0) +
             (byovpc.asKnown().getOrNull()?.validity() ?: 0) +
+            (customDomain.asKnown().getOrNull()?.validity() ?: 0) +
             (customerManagedKeys.asKnown().getOrNull()?.validity() ?: 0) +
             (if (eksApiPrivatelinkDisabled.asKnown().isPresent) 1 else 0) +
             (ingress.asKnown().getOrNull()?.validity() ?: 0) +
@@ -1862,6 +1906,234 @@ private constructor(
             "Byovpc{privateAppSubnetIds=$privateAppSubnetIds, privateDbSubnetIds=$privateDbSubnetIds, publicSubnetIds=$publicSubnetIds, vpcId=$vpcId, additionalProperties=$additionalProperties}"
     }
 
+    /**
+     * CustomDomain serves the data plane at a customer hostname. It cannot change after creation.
+     */
+    class CustomDomain
+    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+    private constructor(
+        private val certificateArn: JsonField<String>,
+        private val hostname: JsonField<String>,
+        private val additionalProperties: MutableMap<String, JsonValue>,
+    ) {
+
+        @JsonCreator
+        private constructor(
+            @JsonProperty("certificate_arn")
+            @ExcludeMissing
+            certificateArn: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("hostname") @ExcludeMissing hostname: JsonField<String> = JsonMissing.of(),
+        ) : this(certificateArn, hostname, mutableMapOf())
+
+        /**
+         * CertificateARN is an ISSUED ACM certificate for hostname and *.hostname, in the data
+         * plane region and role_arn account, tagged managed_by=langsmith.
+         *
+         * @throws LangChainInvalidDataException if the JSON field has an unexpected type or is
+         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         */
+        fun certificateArn(): String = certificateArn.getRequired("certificate_arn")
+
+        /**
+         * Hostname, such as langsmith.example.com. Point it and *.hostname at the load balancer.
+         * LangSmith creates no public DNS records.
+         *
+         * @throws LangChainInvalidDataException if the JSON field has an unexpected type or is
+         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         */
+        fun hostname(): String = hostname.getRequired("hostname")
+
+        /**
+         * Returns the raw JSON value of [certificateArn].
+         *
+         * Unlike [certificateArn], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("certificate_arn")
+        @ExcludeMissing
+        fun _certificateArn(): JsonField<String> = certificateArn
+
+        /**
+         * Returns the raw JSON value of [hostname].
+         *
+         * Unlike [hostname], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("hostname") @ExcludeMissing fun _hostname(): JsonField<String> = hostname
+
+        @JsonAnySetter
+        private fun putAdditionalProperty(key: String, value: JsonValue) {
+            additionalProperties.put(key, value)
+        }
+
+        @JsonAnyGetter
+        @ExcludeMissing
+        fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
+        fun toBuilder() = Builder().from(this)
+
+        companion object {
+
+            /**
+             * Returns a mutable builder for constructing an instance of [CustomDomain].
+             *
+             * The following fields are required:
+             * ```java
+             * .certificateArn()
+             * .hostname()
+             * ```
+             */
+            @JvmStatic fun builder() = Builder()
+        }
+
+        /** A builder for [CustomDomain]. */
+        class Builder internal constructor() {
+
+            private var certificateArn: JsonField<String>? = null
+            private var hostname: JsonField<String>? = null
+            private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+            @JvmSynthetic
+            internal fun from(customDomain: CustomDomain) = apply {
+                certificateArn = customDomain.certificateArn
+                hostname = customDomain.hostname
+                additionalProperties = customDomain.additionalProperties.toMutableMap()
+            }
+
+            /**
+             * CertificateARN is an ISSUED ACM certificate for hostname and *.hostname, in the data
+             * plane region and role_arn account, tagged managed_by=langsmith.
+             */
+            fun certificateArn(certificateArn: String) =
+                certificateArn(JsonField.of(certificateArn))
+
+            /**
+             * Sets [Builder.certificateArn] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.certificateArn] with a well-typed [String] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun certificateArn(certificateArn: JsonField<String>) = apply {
+                this.certificateArn = certificateArn
+            }
+
+            /**
+             * Hostname, such as langsmith.example.com. Point it and *.hostname at the load
+             * balancer. LangSmith creates no public DNS records.
+             */
+            fun hostname(hostname: String) = hostname(JsonField.of(hostname))
+
+            /**
+             * Sets [Builder.hostname] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.hostname] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun hostname(hostname: JsonField<String>) = apply { this.hostname = hostname }
+
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
+
+            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                additionalProperties.put(key, value)
+            }
+
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
+
+            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
+
+            /**
+             * Returns an immutable instance of [CustomDomain].
+             *
+             * Further updates to this [Builder] will not mutate the returned instance.
+             *
+             * The following fields are required:
+             * ```java
+             * .certificateArn()
+             * .hostname()
+             * ```
+             *
+             * @throws IllegalStateException if any required field is unset.
+             */
+            fun build(): CustomDomain =
+                CustomDomain(
+                    checkRequired("certificateArn", certificateArn),
+                    checkRequired("hostname", hostname),
+                    additionalProperties.toMutableMap(),
+                )
+        }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws LangChainInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): CustomDomain = apply {
+            if (validated) {
+                return@apply
+            }
+
+            certificateArn()
+            hostname()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: LangChainInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic
+        internal fun validity(): Int =
+            (if (certificateArn.asKnown().isPresent) 1 else 0) +
+                (if (hostname.asKnown().isPresent) 1 else 0)
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is CustomDomain &&
+                certificateArn == other.certificateArn &&
+                hostname == other.hostname &&
+                additionalProperties == other.additionalProperties
+        }
+
+        private val hashCode: Int by lazy {
+            Objects.hash(certificateArn, hostname, additionalProperties)
+        }
+
+        override fun hashCode(): Int = hashCode
+
+        override fun toString() =
+            "CustomDomain{certificateArn=$certificateArn, hostname=$hostname, additionalProperties=$additionalProperties}"
+    }
+
     /** CustomerManagedKeys encrypts data plane storage with customer-managed KMS keys. */
     class CustomerManagedKeys
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
@@ -2806,6 +3078,7 @@ private constructor(
             additionalTags == other.additionalTags &&
             byoiam == other.byoiam &&
             byovpc == other.byovpc &&
+            customDomain == other.customDomain &&
             customerManagedKeys == other.customerManagedKeys &&
             eksApiPrivatelinkDisabled == other.eksApiPrivatelinkDisabled &&
             ingress == other.ingress &&
@@ -2826,6 +3099,7 @@ private constructor(
             additionalTags,
             byoiam,
             byovpc,
+            customDomain,
             customerManagedKeys,
             eksApiPrivatelinkDisabled,
             ingress,
@@ -2842,5 +3116,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "AwsDataPlaneCreateRequest{name=$name, region=$region, roleArn=$roleArn, additionalTags=$additionalTags, byoiam=$byoiam, byovpc=$byovpc, customerManagedKeys=$customerManagedKeys, eksApiPrivatelinkDisabled=$eksApiPrivatelinkDisabled, ingress=$ingress, isSandboxesEnabled=$isSandboxesEnabled, loadBalancerType=$loadBalancerType, publicLoadBalancer=$publicLoadBalancer, tier=$tier, traceStorage=$traceStorage, vpcCidr=$vpcCidr, additionalProperties=$additionalProperties}"
+        "AwsDataPlaneCreateRequest{name=$name, region=$region, roleArn=$roleArn, additionalTags=$additionalTags, byoiam=$byoiam, byovpc=$byovpc, customDomain=$customDomain, customerManagedKeys=$customerManagedKeys, eksApiPrivatelinkDisabled=$eksApiPrivatelinkDisabled, ingress=$ingress, isSandboxesEnabled=$isSandboxesEnabled, loadBalancerType=$loadBalancerType, publicLoadBalancer=$publicLoadBalancer, tier=$tier, traceStorage=$traceStorage, vpcCidr=$vpcCidr, additionalProperties=$additionalProperties}"
 }
