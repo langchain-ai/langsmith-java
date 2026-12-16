@@ -1,5 +1,49 @@
 # Changelog
 
+## [0.1.0-beta.32](https://github.com/langchain-ai/langsmith-java/compare/v0.1.0-beta.31...v0.1.0-beta.32) (2026-12-16)
+
+
+### ⚠ BREAKING CHANGES
+
+* **annotation-queues:** items.list returns ItemsBidirectionalCursorGetPagination instead of ItemsCursorGetPagination in Python, TypeScript and Go
+* **runs:** cursor-paginate GET /v2/traces/{trace_id}/runs [closes LSO-5055]
+
+### Features
+
+* add cursor-paginated workspaces listing ([be576fd](https://github.com/langchain-ai/langsmith-java/commit/be576fd64c65138fff2cff62398befe7f0866f53))
+* **annotation-queues:** expose previous_cursor on items.list pages ([a875368](https://github.com/langchain-ai/langsmith-java/commit/a875368de9c287e87dc2ea026277bf794b2203b3))
+* **annotation-queues:** items.list returns ItemsBidirectionalCursorGetPagination instead of ItemsCursorGetPagination in Python, TypeScript and Go ([a875368](https://github.com/langchain-ai/langsmith-java/commit/a875368de9c287e87dc2ea026277bf794b2203b3))
+* **annotation-queues:** let backward item lists start from the end ([619f78e](https://github.com/langchain-ai/langsmith-java/commit/619f78ebd5e581b6f510c16c2632073dcf95888d))
+* **byoc:** accept a custom hostname for Azure data planes ([5255013](https://github.com/langchain-ai/langsmith-java/commit/52550132922263794903219dfc74e8e39e84e006))
+* **byoc:** serve GCP data planes at a customer hostname ([d792171](https://github.com/langchain-ai/langsmith-java/commit/d792171de7b40c3fd2887cc401e5ddfd69f0616d))
+* **byoc:** set an AWS custom domain on data plane creation ([766964a](https://github.com/langchain-ai/langsmith-java/commit/766964a1201e41cab4c73e6b8c7d67e42e6e0dbe))
+* **byoc:** show GCP custom domain DNS records in the API and UI ([9b538e5](https://github.com/langchain-ai/langsmith-java/commit/9b538e5384ef105e9a25b0588bbb9b55502bedf6))
+* **charts:** record and show dashboard creators ([849f426](https://github.com/langchain-ai/langsmith-java/commit/849f42627e7f212b5c8994855fedf0937df1ceca))
+* **cli:** expose organization model prices in the SDKs, CLI and MCP catalog ([167c69e](https://github.com/langchain-ai/langsmith-java/commit/167c69ec0da30906aa14bbc384e4edb8dee9feb5))
+* **cli:** expose project end users in the SDKs, CLI and MCP catalog ([8c909f3](https://github.com/langchain-ai/langsmith-java/commit/8c909f357b8db9c89622f15c2922770128b28a71))
+* **cli:** expose prompt repos and commits in the CLI and MCP catalog ([31202bc](https://github.com/langchain-ai/langsmith-java/commit/31202bce1d7ca87e8a95f7db3336d15ad8439864))
+* **cli:** expose user groups in the SDKs, CLI and MCP catalog ([05dfaaa](https://github.com/langchain-ai/langsmith-java/commit/05dfaaa9c8d3a1e512d97fadb4d4a16a4dd40f80))
+* **data-planes:** let BYOC customers set the sandbox host pool size on AWS ([27ba1a8](https://github.com/langchain-ai/langsmith-java/commit/27ba1a82b65a486ac856fc5b58c3c22dfa8722dd))
+* **evaluators:** create raven-1 trajectory model evaluators in one API call ([e6f4dd9](https://github.com/langchain-ai/langsmith-java/commit/e6f4dd9ca3f134ff2eb804b5c5fccdd0874c9c36))
+* **fleet:** publish agent and thread operations and generate them in the SDKs ([4a62e02](https://github.com/langchain-ai/langsmith-java/commit/4a62e02dbc71e80acf264e3dbc2667349e61c644))
+* record which rule added each annotation queue item ([18694fe](https://github.com/langchain-ai/langsmith-java/commit/18694feb574a3bdbb0a8567bd6f971b8f448cc15))
+* **run-rules:** turn off rules whose saved filter SmithDB rejects [closes LSO-5316] ([8bef484](https://github.com/langchain-ai/langsmith-java/commit/8bef48490b0effa7ba8378d6e66b87dda6a18114))
+* **runs:** cursor-paginate GET /v2/traces/{trace_id}/runs [closes LSO-5055] ([8266a5c](https://github.com/langchain-ai/langsmith-java/commit/8266a5caf882bb3d4923592fabafe7c9ffc8b0ed))
+* **sandboxes:** configurable refresh interval for bucket mounts ([836ec5b](https://github.com/langchain-ai/langsmith-java/commit/836ec5b35c8b648a9f157e3b047e622af1669beb))
+* **sandboxes:** support regional endpoints for GCS mounts ([9eecad8](https://github.com/langchain-ai/langsmith-java/commit/9eecad8263d7bd56d6636dd880d37c0c31e36ed7))
+* **sessions:** add Go v2 project delete routes ([7c71c89](https://github.com/langchain-ai/langsmith-java/commit/7c71c89f138f2c9b41aada69a3550bb7029553f0))
+* **smithdb:** support PostgreSQL extended queries in the gateway ([3276b4f](https://github.com/langchain-ai/langsmith-java/commit/3276b4fd02852e0fa8aa4984d9eaaf594dcb9871))
+
+
+### Documentation
+
+* **sql:** describe the SQL dialect for query_sql and sql query ([894ea56](https://github.com/langchain-ai/langsmith-java/commit/894ea5679dbbb23fe4cb48b00403927754c15273))
+
+
+### Build System
+
+* **deps:** bump the minor-and-patch group across 1 directory with 3 updates ([6cbf7f4](https://github.com/langchain-ai/langsmith-java/commit/6cbf7f48a49182867c4003fb356b1f41a24a4b10))
+
 ## [0.1.0-beta.31](https://github.com/langchain-ai/langsmith-java/compare/v0.1.0-beta.30...v0.1.0-beta.31) (2026-12-07)
 
 
