@@ -1,0 +1,266 @@
+// File generated from our OpenAPI spec by Stainless.
+
+package com.langchain.smith.models.fleet.agents
+
+import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
+import com.langchain.smith.core.JsonValue
+import com.langchain.smith.core.jsonMapper
+import java.time.OffsetDateTime
+import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.Test
+
+internal class AgentListResponseTest {
+
+    @Test
+    fun create() {
+        val agentListResponse =
+            AgentListResponse.builder()
+                .id("11111111-1111-1111-1111-111111111111")
+                .accessLevel(AgentListResponse.AccessLevel.WRITE)
+                .archivedAt(OffsetDateTime.parse("2026-10-05T15:00:00Z"))
+                .backend(
+                    AgentListResponse.Backend.builder()
+                        .computerEnvironment(
+                            AgentListResponse.Backend.ComputerEnvironment.builder()
+                                .id("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                                .build()
+                        )
+                        .sandboxConfig(
+                            AgentListResponse.Backend.SandboxConfig.builder()
+                                .deleteAfterStopSeconds(1200L)
+                                .idleTtlSeconds(600L)
+                                .addPolicyId("string")
+                                .sandboxId("sandbox_id")
+                                .sandboxSlug("sandbox_slug")
+                                .scope(AgentListResponse.Backend.SandboxConfig.Scope.THREAD)
+                                .snapshotId("550e8400-e29b-41d4-a716-446655440000")
+                                .status("status")
+                                .build()
+                        )
+                        .type(AgentListResponse.Backend.Type.SANDBOX)
+                        .build()
+                )
+                .canManage(true)
+                .createdAt(OffsetDateTime.parse("2026-01-15T09:30:00Z"))
+                .description("Researches topics and drafts summaries.")
+                .display(
+                    AgentListResponse.Display.builder().icon("Rocket02").iconColor("blue").build()
+                )
+                .extras(
+                    AgentListResponse.Extras.builder()
+                        .putAdditionalProperty("foo", JsonValue.from("bar"))
+                        .build()
+                )
+                .isOwner(true)
+                .locked(false)
+                .lockedAt(OffsetDateTime.parse("2026-11-01T00:00:00Z"))
+                .lockedBy("7f8e9d0c-1b2a-3948-5766-8594a3b2c1d0")
+                .lockedByApiKeyId("3c2b1a09-8f7e-4d6c-5b4a-392817061524")
+                .model(AgentListResponse.Model.builder().id("anthropic:claude-sonnet-4-6").build())
+                .name("Research Assistant")
+                .options(
+                    AgentListResponse.Options.builder()
+                        .traceInputsOutputs(true)
+                        .userTimezone("America/New_York")
+                        .build()
+                )
+                .owner(
+                    AgentListResponse.Owner.builder()
+                        .id("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                        .name("Ada Lovelace")
+                        .build()
+                )
+                .ownerId("7f8e9d0c-1b2a-3948-5766-8594a3b2c1d0")
+                .permissions(
+                    AgentListResponse.Permissions.builder()
+                        .identity(AgentListResponse.Permissions.Identity.PERSONAL)
+                        .sharedUsers(
+                            AgentListResponse.Permissions.SharedUsers.builder()
+                                .addRead("string")
+                                .addRun("string")
+                                .addUpdate("string")
+                                .addWrite("string")
+                                .build()
+                        )
+                        .tenantAccessLevel(AgentListResponse.Permissions.TenantAccessLevel.READ)
+                        .visibility(AgentListResponse.Permissions.Visibility.TENANT)
+                        .build()
+                )
+                .updatedAt(OffsetDateTime.parse("2026-01-15T09:30:00Z"))
+                .build()
+
+        assertThat(agentListResponse.id()).contains("11111111-1111-1111-1111-111111111111")
+        assertThat(agentListResponse.accessLevel()).contains(AgentListResponse.AccessLevel.WRITE)
+        assertThat(agentListResponse.archivedAt())
+            .contains(OffsetDateTime.parse("2026-10-05T15:00:00Z"))
+        assertThat(agentListResponse.backend())
+            .contains(
+                AgentListResponse.Backend.builder()
+                    .computerEnvironment(
+                        AgentListResponse.Backend.ComputerEnvironment.builder()
+                            .id("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                            .build()
+                    )
+                    .sandboxConfig(
+                        AgentListResponse.Backend.SandboxConfig.builder()
+                            .deleteAfterStopSeconds(1200L)
+                            .idleTtlSeconds(600L)
+                            .addPolicyId("string")
+                            .sandboxId("sandbox_id")
+                            .sandboxSlug("sandbox_slug")
+                            .scope(AgentListResponse.Backend.SandboxConfig.Scope.THREAD)
+                            .snapshotId("550e8400-e29b-41d4-a716-446655440000")
+                            .status("status")
+                            .build()
+                    )
+                    .type(AgentListResponse.Backend.Type.SANDBOX)
+                    .build()
+            )
+        assertThat(agentListResponse.canManage()).contains(true)
+        assertThat(agentListResponse.createdAt())
+            .contains(OffsetDateTime.parse("2026-01-15T09:30:00Z"))
+        assertThat(agentListResponse.description())
+            .contains("Researches topics and drafts summaries.")
+        assertThat(agentListResponse.display())
+            .contains(
+                AgentListResponse.Display.builder().icon("Rocket02").iconColor("blue").build()
+            )
+        assertThat(agentListResponse.extras())
+            .contains(
+                AgentListResponse.Extras.builder()
+                    .putAdditionalProperty("foo", JsonValue.from("bar"))
+                    .build()
+            )
+        assertThat(agentListResponse.isOwner()).contains(true)
+        assertThat(agentListResponse.locked()).contains(false)
+        assertThat(agentListResponse.lockedAt())
+            .contains(OffsetDateTime.parse("2026-11-01T00:00:00Z"))
+        assertThat(agentListResponse.lockedBy()).contains("7f8e9d0c-1b2a-3948-5766-8594a3b2c1d0")
+        assertThat(agentListResponse.lockedByApiKeyId())
+            .contains("3c2b1a09-8f7e-4d6c-5b4a-392817061524")
+        assertThat(agentListResponse.model())
+            .contains(AgentListResponse.Model.builder().id("anthropic:claude-sonnet-4-6").build())
+        assertThat(agentListResponse.name()).contains("Research Assistant")
+        assertThat(agentListResponse.options())
+            .contains(
+                AgentListResponse.Options.builder()
+                    .traceInputsOutputs(true)
+                    .userTimezone("America/New_York")
+                    .build()
+            )
+        assertThat(agentListResponse.owner())
+            .contains(
+                AgentListResponse.Owner.builder()
+                    .id("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                    .name("Ada Lovelace")
+                    .build()
+            )
+        assertThat(agentListResponse.ownerId()).contains("7f8e9d0c-1b2a-3948-5766-8594a3b2c1d0")
+        assertThat(agentListResponse.permissions())
+            .contains(
+                AgentListResponse.Permissions.builder()
+                    .identity(AgentListResponse.Permissions.Identity.PERSONAL)
+                    .sharedUsers(
+                        AgentListResponse.Permissions.SharedUsers.builder()
+                            .addRead("string")
+                            .addRun("string")
+                            .addUpdate("string")
+                            .addWrite("string")
+                            .build()
+                    )
+                    .tenantAccessLevel(AgentListResponse.Permissions.TenantAccessLevel.READ)
+                    .visibility(AgentListResponse.Permissions.Visibility.TENANT)
+                    .build()
+            )
+        assertThat(agentListResponse.updatedAt())
+            .contains(OffsetDateTime.parse("2026-01-15T09:30:00Z"))
+    }
+
+    @Test
+    fun roundtrip() {
+        val jsonMapper = jsonMapper()
+        val agentListResponse =
+            AgentListResponse.builder()
+                .id("11111111-1111-1111-1111-111111111111")
+                .accessLevel(AgentListResponse.AccessLevel.WRITE)
+                .archivedAt(OffsetDateTime.parse("2026-10-05T15:00:00Z"))
+                .backend(
+                    AgentListResponse.Backend.builder()
+                        .computerEnvironment(
+                            AgentListResponse.Backend.ComputerEnvironment.builder()
+                                .id("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                                .build()
+                        )
+                        .sandboxConfig(
+                            AgentListResponse.Backend.SandboxConfig.builder()
+                                .deleteAfterStopSeconds(1200L)
+                                .idleTtlSeconds(600L)
+                                .addPolicyId("string")
+                                .sandboxId("sandbox_id")
+                                .sandboxSlug("sandbox_slug")
+                                .scope(AgentListResponse.Backend.SandboxConfig.Scope.THREAD)
+                                .snapshotId("550e8400-e29b-41d4-a716-446655440000")
+                                .status("status")
+                                .build()
+                        )
+                        .type(AgentListResponse.Backend.Type.SANDBOX)
+                        .build()
+                )
+                .canManage(true)
+                .createdAt(OffsetDateTime.parse("2026-01-15T09:30:00Z"))
+                .description("Researches topics and drafts summaries.")
+                .display(
+                    AgentListResponse.Display.builder().icon("Rocket02").iconColor("blue").build()
+                )
+                .extras(
+                    AgentListResponse.Extras.builder()
+                        .putAdditionalProperty("foo", JsonValue.from("bar"))
+                        .build()
+                )
+                .isOwner(true)
+                .locked(false)
+                .lockedAt(OffsetDateTime.parse("2026-11-01T00:00:00Z"))
+                .lockedBy("7f8e9d0c-1b2a-3948-5766-8594a3b2c1d0")
+                .lockedByApiKeyId("3c2b1a09-8f7e-4d6c-5b4a-392817061524")
+                .model(AgentListResponse.Model.builder().id("anthropic:claude-sonnet-4-6").build())
+                .name("Research Assistant")
+                .options(
+                    AgentListResponse.Options.builder()
+                        .traceInputsOutputs(true)
+                        .userTimezone("America/New_York")
+                        .build()
+                )
+                .owner(
+                    AgentListResponse.Owner.builder()
+                        .id("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                        .name("Ada Lovelace")
+                        .build()
+                )
+                .ownerId("7f8e9d0c-1b2a-3948-5766-8594a3b2c1d0")
+                .permissions(
+                    AgentListResponse.Permissions.builder()
+                        .identity(AgentListResponse.Permissions.Identity.PERSONAL)
+                        .sharedUsers(
+                            AgentListResponse.Permissions.SharedUsers.builder()
+                                .addRead("string")
+                                .addRun("string")
+                                .addUpdate("string")
+                                .addWrite("string")
+                                .build()
+                        )
+                        .tenantAccessLevel(AgentListResponse.Permissions.TenantAccessLevel.READ)
+                        .visibility(AgentListResponse.Permissions.Visibility.TENANT)
+                        .build()
+                )
+                .updatedAt(OffsetDateTime.parse("2026-01-15T09:30:00Z"))
+                .build()
+
+        val roundtrippedAgentListResponse =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(agentListResponse),
+                jacksonTypeRef<AgentListResponse>(),
+            )
+
+        assertThat(roundtrippedAgentListResponse).isEqualTo(agentListResponse)
+    }
+}
