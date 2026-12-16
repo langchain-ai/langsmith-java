@@ -861,7 +861,7 @@ private constructor(
 
                 /**
                  * SubjectScope picks the token subject the role trusts: "workspace" (the default)
-                 * or "tag:<tag value id>", which must be one of the sandbox's tag_value_ids. Only
+                 * or `"tag:<tag value id>"`, which must be one of the sandbox's tag_value_ids. Only
                  * valid with role_arn.
                  *
                  * @throws LangChainInvalidDataException if the JSON field has an unexpected type
@@ -954,7 +954,7 @@ private constructor(
 
                     /**
                      * SubjectScope picks the token subject the role trusts: "workspace" (the
-                     * default) or "tag:<tag value id>", which must be one of the sandbox's
+                     * default) or `"tag:<tag value id>"`, which must be one of the sandbox's
                      * tag_value_ids. Only valid with role_arn.
                      */
                     fun subjectScope(subjectScope: String) =
@@ -2717,7 +2717,7 @@ private constructor(
 
                 /**
                  * SubjectScope picks the token subject the federated credential trusts: "workspace"
-                 * (the default) or "tag:<tag value id>", which must be one of the sandbox's
+                 * (the default) or `"tag:<tag value id>"`, which must be one of the sandbox's
                  * tag_value_ids. Only valid with tenant_id.
                  *
                  * @throws LangChainInvalidDataException if the JSON field has an unexpected type
@@ -2840,7 +2840,7 @@ private constructor(
 
                     /**
                      * SubjectScope picks the token subject the federated credential trusts:
-                     * "workspace" (the default) or "tag:<tag value id>", which must be one of the
+                     * "workspace" (the default) or `"tag:<tag value id>"`, which must be one of the
                      * sandbox's tag_value_ids. Only valid with tenant_id.
                      */
                     fun subjectScope(subjectScope: String) =
@@ -4467,7 +4467,7 @@ private constructor(
                 /**
                  * WorkloadIdentityProvider federates an OIDC token LangSmith signs for this
                  * workspace through Workload Identity Federation instead of a service account key:
-                 * //iam.googleapis.com/projects/<number>/locations/global/workloadIdentityPools/<pool>/providers/<provider>.
+                 * `//iam.googleapis.com/projects/<number>/locations/global/workloadIdentityPools/<pool>/providers/<provider>`.
                  * Mutually exclusive with service_account_json. Cannot be changed after creation.
                  *
                  * @throws LangChainInvalidDataException if the JSON field has an unexpected type or
@@ -4490,7 +4490,7 @@ private constructor(
 
                 /**
                  * SubjectScope picks the token subject the provider trusts: "workspace" (the
-                 * default) or "tag:<tag value id>", which must be one of the sandbox's
+                 * default) or `"tag:<tag value id>"`, which must be one of the sandbox's
                  * tag_value_ids. Only valid with workload_identity_provider.
                  *
                  * @throws LangChainInvalidDataException if the JSON field has an unexpected type
@@ -4583,7 +4583,7 @@ private constructor(
                      * WorkloadIdentityProvider federates an OIDC token LangSmith signs for this
                      * workspace through Workload Identity Federation instead of a service account
                      * key:
-                     * //iam.googleapis.com/projects/<number>/locations/global/workloadIdentityPools/<pool>/providers/<provider>.
+                     * `//iam.googleapis.com/projects/<number>/locations/global/workloadIdentityPools/<pool>/providers/<provider>`.
                      * Mutually exclusive with service_account_json. Cannot be changed after
                      * creation.
                      */
@@ -4623,7 +4623,7 @@ private constructor(
 
                     /**
                      * SubjectScope picks the token subject the provider trusts: "workspace" (the
-                     * default) or "tag:<tag value id>", which must be one of the sandbox's
+                     * default) or `"tag:<tag value id>"`, which must be one of the sandbox's
                      * tag_value_ids. Only valid with workload_identity_provider.
                      */
                     fun subjectScope(subjectScope: String) =
@@ -7726,7 +7726,7 @@ private constructor(
 
                 /**
                  * Location sends the mount's requests to the regional endpoint
-                 * https://storage.<location>.rep.googleapis.com instead of the global
+                 * `https://storage.<location>.rep.googleapis.com` instead of the global
                  * storage.googleapis.com. Set it to the bucket's region, such as europe-west1 or
                  * asia-southeast1: a regional endpoint serves only buckets in its location, and is
                  * faster for a bucket far from the sandbox. Leave it unset for a multi-region (US,
@@ -7823,7 +7823,7 @@ private constructor(
 
                     /**
                      * Location sends the mount's requests to the regional endpoint
-                     * https://storage.<location>.rep.googleapis.com instead of the global
+                     * `https://storage.<location>.rep.googleapis.com` instead of the global
                      * storage.googleapis.com. Set it to the bucket's region, such as europe-west1
                      * or asia-southeast1: a regional endpoint serves only buckets in its location,
                      * and is faster for a bucket far from the sandbox. Leave it unset for a
@@ -9231,7 +9231,7 @@ private constructor(
 
                 /**
                  * Location sends the mount's requests to the regional endpoint
-                 * https://storage.<location>.rep.googleapis.com instead of the global
+                 * `https://storage.<location>.rep.googleapis.com` instead of the global
                  * storage.googleapis.com. Set it to the bucket's region, such as europe-west1 or
                  * asia-southeast1: a regional endpoint serves only buckets in its location, and is
                  * faster for a bucket far from the sandbox. Leave it unset for a multi-region (US,
@@ -9328,7 +9328,7 @@ private constructor(
 
                     /**
                      * Location sends the mount's requests to the regional endpoint
-                     * https://storage.<location>.rep.googleapis.com instead of the global
+                     * `https://storage.<location>.rep.googleapis.com` instead of the global
                      * storage.googleapis.com. Set it to the bucket's region, such as europe-west1
                      * or asia-southeast1: a regional endpoint serves only buckets in its location,
                      * and is faster for a bucket far from the sandbox. Leave it unset for a
@@ -13774,7 +13774,7 @@ private constructor(
 
                 /**
                  * Location sends the mount's requests to the regional endpoint
-                 * https://storage.<location>.rep.googleapis.com instead of the global
+                 * `https://storage.<location>.rep.googleapis.com` instead of the global
                  * storage.googleapis.com. Set it to the bucket's region, such as europe-west1 or
                  * asia-southeast1: a regional endpoint serves only buckets in its location, and is
                  * faster for a bucket far from the sandbox. Leave it unset for a multi-region (US,
@@ -13871,7 +13871,7 @@ private constructor(
 
                     /**
                      * Location sends the mount's requests to the regional endpoint
-                     * https://storage.<location>.rep.googleapis.com instead of the global
+                     * `https://storage.<location>.rep.googleapis.com` instead of the global
                      * storage.googleapis.com. Set it to the bucket's region, such as europe-west1
                      * or asia-southeast1: a regional endpoint serves only buckets in its location,
                      * and is faster for a bucket far from the sandbox. Leave it unset for a
@@ -16035,7 +16035,7 @@ private constructor(
 
                 /**
                  * Location sends the mount's requests to the regional endpoint
-                 * https://storage.<location>.rep.googleapis.com instead of the global
+                 * `https://storage.<location>.rep.googleapis.com` instead of the global
                  * storage.googleapis.com. Set it to the bucket's region, such as europe-west1 or
                  * asia-southeast1: a regional endpoint serves only buckets in its location, and is
                  * faster for a bucket far from the sandbox. Leave it unset for a multi-region (US,
@@ -16132,7 +16132,7 @@ private constructor(
 
                     /**
                      * Location sends the mount's requests to the regional endpoint
-                     * https://storage.<location>.rep.googleapis.com instead of the global
+                     * `https://storage.<location>.rep.googleapis.com` instead of the global
                      * storage.googleapis.com. Set it to the bucket's region, such as europe-west1
                      * or asia-southeast1: a regional endpoint serves only buckets in its location,
                      * and is faster for a bucket far from the sandbox. Leave it unset for a
@@ -18918,7 +18918,7 @@ private constructor(
 
                 /**
                  * Location sends the mount's requests to the regional endpoint
-                 * https://storage.<location>.rep.googleapis.com instead of the global
+                 * `https://storage.<location>.rep.googleapis.com` instead of the global
                  * storage.googleapis.com. Set it to the bucket's region, such as europe-west1 or
                  * asia-southeast1: a regional endpoint serves only buckets in its location, and is
                  * faster for a bucket far from the sandbox. Leave it unset for a multi-region (US,
@@ -19015,7 +19015,7 @@ private constructor(
 
                     /**
                      * Location sends the mount's requests to the regional endpoint
-                     * https://storage.<location>.rep.googleapis.com instead of the global
+                     * `https://storage.<location>.rep.googleapis.com` instead of the global
                      * storage.googleapis.com. Set it to the bucket's region, such as europe-west1
                      * or asia-southeast1: a regional endpoint serves only buckets in its location,
                      * and is faster for a bucket far from the sandbox. Leave it unset for a

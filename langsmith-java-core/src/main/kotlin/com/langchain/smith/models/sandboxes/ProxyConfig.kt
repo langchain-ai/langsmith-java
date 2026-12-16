@@ -2588,7 +2588,7 @@ private constructor(
 
                 /**
                  * SessionTags are AWS session tags on the role session, for role policies that
-                 * scope access with ${aws:PrincipalTag/<key>}. The role's trust policy must allow
+                 * scope access with `${aws:PrincipalTag/<key>}`. The role's trust policy must allow
                  * sts:TagSession. At most 50; keys are 1-128 and values 1-256 letters, numbers,
                  * spaces or _.:=+-@ (keys may also contain /); keys starting with aws: or
                  * langsmith: are reserved. Only valid with role_arn, and cannot be changed after
@@ -2601,7 +2601,7 @@ private constructor(
 
                 /**
                  * SubjectScope picks the token subject the role trusts: "workspace" (the default)
-                 * or "tag:<tag value id>", which must be one of the sandbox's tag_value_ids. Only
+                 * or `"tag:<tag value id>"`, which must be one of the sandbox's tag_value_ids. Only
                  * valid with role_arn.
                  *
                  * @throws LangChainInvalidDataException if the JSON field has an unexpected type
@@ -2703,7 +2703,7 @@ private constructor(
 
                     /**
                      * SessionTags are AWS session tags on the role session, for role policies that
-                     * scope access with ${aws:PrincipalTag/<key>}. The role's trust policy must
+                     * scope access with `${aws:PrincipalTag/<key>}`. The role's trust policy must
                      * allow sts:TagSession. At most 50; keys are 1-128 and values 1-256 letters,
                      * numbers, spaces or _.:=+-@ (keys may also contain /); keys starting with aws:
                      * or langsmith: are reserved. Only valid with role_arn, and cannot be changed
@@ -2725,7 +2725,7 @@ private constructor(
 
                     /**
                      * SubjectScope picks the token subject the role trusts: "workspace" (the
-                     * default) or "tag:<tag value id>", which must be one of the sandbox's
+                     * default) or `"tag:<tag value id>"`, which must be one of the sandbox's
                      * tag_value_ids. Only valid with role_arn.
                      */
                     fun subjectScope(subjectScope: String) =
@@ -2830,7 +2830,7 @@ private constructor(
 
                 /**
                  * SessionTags are AWS session tags on the role session, for role policies that
-                 * scope access with ${aws:PrincipalTag/<key>}. The role's trust policy must allow
+                 * scope access with `${aws:PrincipalTag/<key>}`. The role's trust policy must allow
                  * sts:TagSession. At most 50; keys are 1-128 and values 1-256 letters, numbers,
                  * spaces or _.:=+-@ (keys may also contain /); keys starting with aws: or
                  * langsmith: are reserved. Only valid with role_arn, and cannot be changed after
@@ -4589,7 +4589,7 @@ private constructor(
 
                 /**
                  * SubjectScope picks the token subject the federated credential trusts: "workspace"
-                 * (the default) or "tag:<tag value id>", which must be one of the sandbox's
+                 * (the default) or `"tag:<tag value id>"`, which must be one of the sandbox's
                  * tag_value_ids. Only valid with tenant_id.
                  *
                  * @throws LangChainInvalidDataException if the JSON field has an unexpected type
@@ -4756,7 +4756,7 @@ private constructor(
 
                     /**
                      * SubjectScope picks the token subject the federated credential trusts:
-                     * "workspace" (the default) or "tag:<tag value id>", which must be one of the
+                     * "workspace" (the default) or `"tag:<tag value id>"`, which must be one of the
                      * sandbox's tag_value_ids. Only valid with tenant_id.
                      */
                     fun subjectScope(subjectScope: String) =
@@ -6768,7 +6768,7 @@ private constructor(
                  * WorkloadIdentityProvider federates an OIDC token LangSmith signs for this
                  * workspace through Workload Identity Federation instead of a service account key.
                  * Use the full resource name:
-                 * //iam.googleapis.com/projects/<number>/locations/global/workloadIdentityPools/<pool>/providers/<provider>.
+                 * `//iam.googleapis.com/projects/<number>/locations/global/workloadIdentityPools/<pool>/providers/<provider>`.
                  * Cannot be changed after creation.
                  *
                  * @throws LangChainInvalidDataException if the JSON field has an unexpected type or
@@ -6799,7 +6799,7 @@ private constructor(
 
                 /**
                  * SubjectScope picks the token subject the provider trusts: "workspace" (the
-                 * default) or "tag:<tag value id>", which must be one of the sandbox's
+                 * default) or `"tag:<tag value id>"`, which must be one of the sandbox's
                  * tag_value_ids. Only valid with workload_identity_provider.
                  *
                  * @throws LangChainInvalidDataException if the JSON field has an unexpected type
@@ -6905,7 +6905,7 @@ private constructor(
                      * WorkloadIdentityProvider federates an OIDC token LangSmith signs for this
                      * workspace through Workload Identity Federation instead of a service account
                      * key. Use the full resource name:
-                     * //iam.googleapis.com/projects/<number>/locations/global/workloadIdentityPools/<pool>/providers/<provider>.
+                     * `//iam.googleapis.com/projects/<number>/locations/global/workloadIdentityPools/<pool>/providers/<provider>`.
                      * Cannot be changed after creation.
                      */
                     fun workloadIdentityProvider(workloadIdentityProvider: String) =
@@ -6972,7 +6972,7 @@ private constructor(
 
                     /**
                      * SubjectScope picks the token subject the provider trusts: "workspace" (the
-                     * default) or "tag:<tag value id>", which must be one of the sandbox's
+                     * default) or `"tag:<tag value id>"`, which must be one of the sandbox's
                      * tag_value_ids. Only valid with workload_identity_provider.
                      */
                     fun subjectScope(subjectScope: String) =
