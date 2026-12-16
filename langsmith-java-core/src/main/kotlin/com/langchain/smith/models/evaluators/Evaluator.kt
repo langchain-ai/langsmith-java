@@ -50,6 +50,7 @@ private constructor(
     private val correctionsDatasetId: JsonField<String>,
     private val datasetId: JsonField<String>,
     private val datasetName: JsonField<String>,
+    private val disabledReason: JsonField<String>,
     private val effectiveSpendLimit: JsonField<EffectiveSpendLimit>,
     private val evaluatorId: JsonField<String>,
     private val evaluatorName: JsonField<String>,
@@ -151,6 +152,9 @@ private constructor(
         @JsonProperty("dataset_name")
         @ExcludeMissing
         datasetName: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("disabled_reason")
+        @ExcludeMissing
+        disabledReason: JsonField<String> = JsonMissing.of(),
         @JsonProperty("effective_spend_limit")
         @ExcludeMissing
         effectiveSpendLimit: JsonField<EffectiveSpendLimit> = JsonMissing.of(),
@@ -248,6 +252,7 @@ private constructor(
         correctionsDatasetId,
         datasetId,
         datasetName,
+        disabledReason,
         effectiveSpendLimit,
         evaluatorId,
         evaluatorName,
@@ -434,6 +439,12 @@ private constructor(
      *   server responded with an unexpected value).
      */
     fun datasetName(): Optional<String> = datasetName.getOptional("dataset_name")
+
+    /**
+     * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun disabledReason(): Optional<String> = disabledReason.getOptional("disabled_reason")
 
     /**
      * spend_limit if set; otherwise the organization's default evaluator spend limit, once the rule
@@ -837,6 +848,15 @@ private constructor(
     fun _datasetName(): JsonField<String> = datasetName
 
     /**
+     * Returns the raw JSON value of [disabledReason].
+     *
+     * Unlike [disabledReason], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("disabled_reason")
+    @ExcludeMissing
+    fun _disabledReason(): JsonField<String> = disabledReason
+
+    /**
      * Returns the raw JSON value of [effectiveSpendLimit].
      *
      * Unlike [effectiveSpendLimit], this method doesn't throw if the JSON field has an unexpected
@@ -1132,6 +1152,7 @@ private constructor(
         private var correctionsDatasetId: JsonField<String> = JsonMissing.of()
         private var datasetId: JsonField<String> = JsonMissing.of()
         private var datasetName: JsonField<String> = JsonMissing.of()
+        private var disabledReason: JsonField<String> = JsonMissing.of()
         private var effectiveSpendLimit: JsonField<EffectiveSpendLimit> = JsonMissing.of()
         private var evaluatorId: JsonField<String> = JsonMissing.of()
         private var evaluatorName: JsonField<String> = JsonMissing.of()
@@ -1188,6 +1209,7 @@ private constructor(
             correctionsDatasetId = evaluator.correctionsDatasetId
             datasetId = evaluator.datasetId
             datasetName = evaluator.datasetName
+            disabledReason = evaluator.disabledReason
             effectiveSpendLimit = evaluator.effectiveSpendLimit
             evaluatorId = evaluator.evaluatorId
             evaluatorName = evaluator.evaluatorName
@@ -1659,6 +1681,24 @@ private constructor(
          * value.
          */
         fun datasetName(datasetName: JsonField<String>) = apply { this.datasetName = datasetName }
+
+        fun disabledReason(disabledReason: String?) =
+            disabledReason(JsonField.ofNullable(disabledReason))
+
+        /** Alias for calling [Builder.disabledReason] with `disabledReason.orElse(null)`. */
+        fun disabledReason(disabledReason: Optional<String>) =
+            disabledReason(disabledReason.getOrNull())
+
+        /**
+         * Sets [Builder.disabledReason] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.disabledReason] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun disabledReason(disabledReason: JsonField<String>) = apply {
+            this.disabledReason = disabledReason
+        }
 
         /**
          * spend_limit if set; otherwise the organization's default evaluator spend limit, once the
@@ -2218,6 +2258,7 @@ private constructor(
                 correctionsDatasetId,
                 datasetId,
                 datasetName,
+                disabledReason,
                 effectiveSpendLimit,
                 evaluatorId,
                 evaluatorName,
@@ -2289,6 +2330,7 @@ private constructor(
         correctionsDatasetId()
         datasetId()
         datasetName()
+        disabledReason()
         effectiveSpendLimit().ifPresent { it.validate() }
         evaluatorId()
         evaluatorName()
@@ -2359,6 +2401,7 @@ private constructor(
             (if (correctionsDatasetId.asKnown().isPresent) 1 else 0) +
             (if (datasetId.asKnown().isPresent) 1 else 0) +
             (if (datasetName.asKnown().isPresent) 1 else 0) +
+            (if (disabledReason.asKnown().isPresent) 1 else 0) +
             (effectiveSpendLimit.asKnown().getOrNull()?.validity() ?: 0) +
             (if (evaluatorId.asKnown().isPresent) 1 else 0) +
             (if (evaluatorName.asKnown().isPresent) 1 else 0) +
@@ -3230,6 +3273,7 @@ private constructor(
             correctionsDatasetId == other.correctionsDatasetId &&
             datasetId == other.datasetId &&
             datasetName == other.datasetName &&
+            disabledReason == other.disabledReason &&
             effectiveSpendLimit == other.effectiveSpendLimit &&
             evaluatorId == other.evaluatorId &&
             evaluatorName == other.evaluatorName &&
@@ -3287,6 +3331,7 @@ private constructor(
             correctionsDatasetId,
             datasetId,
             datasetName,
+            disabledReason,
             effectiveSpendLimit,
             evaluatorId,
             evaluatorName,
@@ -3321,5 +3366,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "Evaluator{id=$id, createdAt=$createdAt, displayName=$displayName, evaluatorVersion=$evaluatorVersion, samplingRate=$samplingRate, tenantId=$tenantId, updatedAt=$updatedAt, webhooks=$webhooks, addToAnnotationQueueId=$addToAnnotationQueueId, addToAnnotationQueueName=$addToAnnotationQueueName, addToDatasetId=$addToDatasetId, addToDatasetName=$addToDatasetName, addToDatasetPreferCorrection=$addToDatasetPreferCorrection, alerts=$alerts, alignmentAnnotationQueueId=$alignmentAnnotationQueueId, backfillCompletedAt=$backfillCompletedAt, backfillError=$backfillError, backfillFrom=$backfillFrom, backfillId=$backfillId, backfillProgress=$backfillProgress, backfillStatus=$backfillStatus, codeEvaluators=$codeEvaluators, correctionsDatasetId=$correctionsDatasetId, datasetId=$datasetId, datasetName=$datasetName, effectiveSpendLimit=$effectiveSpendLimit, evaluatorId=$evaluatorId, evaluatorName=$evaluatorName, evaluatorType=$evaluatorType, evaluators=$evaluators, extendAnnotationQueueTraceRetention=$extendAnnotationQueueTraceRetention, extendDatasetTraceRetention=$extendDatasetTraceRetention, extendEvaluatorTraceRetention=$extendEvaluatorTraceRetention, extendOnly=$extendOnly, extendWebhookTraceRetention=$extendWebhookTraceRetention, filter=$filter, groupBy=$groupBy, includeExtendedStats=$includeExtendedStats, isEnabled=$isEnabled, isManagedEvaluator=$isManagedEvaluator, isTracingDisabled=$isTracingDisabled, numFewShotExamples=$numFewShotExamples, sessionId=$sessionId, sessionName=$sessionName, spendLimit=$spendLimit, spendUsd=$spendUsd, threadFilter=$threadFilter, traceCount=$traceCount, traceFilter=$traceFilter, isTransient=$isTransient, treeFilter=$treeFilter, useCorrectionsDataset=$useCorrectionsDataset, additionalProperties=$additionalProperties}"
+        "Evaluator{id=$id, createdAt=$createdAt, displayName=$displayName, evaluatorVersion=$evaluatorVersion, samplingRate=$samplingRate, tenantId=$tenantId, updatedAt=$updatedAt, webhooks=$webhooks, addToAnnotationQueueId=$addToAnnotationQueueId, addToAnnotationQueueName=$addToAnnotationQueueName, addToDatasetId=$addToDatasetId, addToDatasetName=$addToDatasetName, addToDatasetPreferCorrection=$addToDatasetPreferCorrection, alerts=$alerts, alignmentAnnotationQueueId=$alignmentAnnotationQueueId, backfillCompletedAt=$backfillCompletedAt, backfillError=$backfillError, backfillFrom=$backfillFrom, backfillId=$backfillId, backfillProgress=$backfillProgress, backfillStatus=$backfillStatus, codeEvaluators=$codeEvaluators, correctionsDatasetId=$correctionsDatasetId, datasetId=$datasetId, datasetName=$datasetName, disabledReason=$disabledReason, effectiveSpendLimit=$effectiveSpendLimit, evaluatorId=$evaluatorId, evaluatorName=$evaluatorName, evaluatorType=$evaluatorType, evaluators=$evaluators, extendAnnotationQueueTraceRetention=$extendAnnotationQueueTraceRetention, extendDatasetTraceRetention=$extendDatasetTraceRetention, extendEvaluatorTraceRetention=$extendEvaluatorTraceRetention, extendOnly=$extendOnly, extendWebhookTraceRetention=$extendWebhookTraceRetention, filter=$filter, groupBy=$groupBy, includeExtendedStats=$includeExtendedStats, isEnabled=$isEnabled, isManagedEvaluator=$isManagedEvaluator, isTracingDisabled=$isTracingDisabled, numFewShotExamples=$numFewShotExamples, sessionId=$sessionId, sessionName=$sessionName, spendLimit=$spendLimit, spendUsd=$spendUsd, threadFilter=$threadFilter, traceCount=$traceCount, traceFilter=$traceFilter, isTransient=$isTransient, treeFilter=$treeFilter, useCorrectionsDataset=$useCorrectionsDataset, additionalProperties=$additionalProperties}"
 }

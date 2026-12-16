@@ -63,6 +63,7 @@ internal class EvaluatorListV2PageResponseTest {
                         .correctionsDatasetId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                         .datasetId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                         .datasetName("dataset_name")
+                        .disabledReason("disabled_reason")
                         .effectiveSpendLimit(
                             Rule.EffectiveSpendLimit.builder()
                                 .limitUsd("limit_usd")
@@ -186,6 +187,7 @@ internal class EvaluatorListV2PageResponseTest {
                     .correctionsDatasetId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                     .datasetId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                     .datasetName("dataset_name")
+                    .disabledReason("disabled_reason")
                     .effectiveSpendLimit(
                         Rule.EffectiveSpendLimit.builder()
                             .limitUsd("limit_usd")
@@ -310,6 +312,7 @@ internal class EvaluatorListV2PageResponseTest {
                         .correctionsDatasetId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                         .datasetId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                         .datasetName("dataset_name")
+                        .disabledReason("disabled_reason")
                         .effectiveSpendLimit(
                             Rule.EffectiveSpendLimit.builder()
                                 .limitUsd("limit_usd")

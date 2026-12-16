@@ -62,6 +62,7 @@ internal class RuleTest {
                 .correctionsDatasetId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                 .datasetId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                 .datasetName("dataset_name")
+                .disabledReason("disabled_reason")
                 .effectiveSpendLimit(
                     Rule.EffectiveSpendLimit.builder()
                         .limitUsd("limit_usd")
@@ -180,6 +181,7 @@ internal class RuleTest {
         assertThat(rule.correctionsDatasetId()).contains("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
         assertThat(rule.datasetId()).contains("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
         assertThat(rule.datasetName()).contains("dataset_name")
+        assertThat(rule.disabledReason()).contains("disabled_reason")
         assertThat(rule.effectiveSpendLimit())
             .contains(
                 Rule.EffectiveSpendLimit.builder()
@@ -303,6 +305,7 @@ internal class RuleTest {
                 .correctionsDatasetId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                 .datasetId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                 .datasetName("dataset_name")
+                .disabledReason("disabled_reason")
                 .effectiveSpendLimit(
                     Rule.EffectiveSpendLimit.builder()
                         .limitUsd("limit_usd")

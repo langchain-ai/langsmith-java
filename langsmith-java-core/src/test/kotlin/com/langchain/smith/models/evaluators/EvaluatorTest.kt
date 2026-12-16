@@ -65,6 +65,7 @@ internal class EvaluatorTest {
                 .correctionsDatasetId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                 .datasetId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                 .datasetName("dataset_name")
+                .disabledReason("disabled_reason")
                 .effectiveSpendLimit(
                     Evaluator.EffectiveSpendLimit.builder()
                         .limitUsd("limit_usd")
@@ -194,6 +195,7 @@ internal class EvaluatorTest {
             .contains("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
         assertThat(evaluator.datasetId()).contains("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
         assertThat(evaluator.datasetName()).contains("dataset_name")
+        assertThat(evaluator.disabledReason()).contains("disabled_reason")
         assertThat(evaluator.effectiveSpendLimit())
             .contains(
                 Evaluator.EffectiveSpendLimit.builder()
@@ -321,6 +323,7 @@ internal class EvaluatorTest {
                 .correctionsDatasetId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                 .datasetId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                 .datasetName("dataset_name")
+                .disabledReason("disabled_reason")
                 .effectiveSpendLimit(
                     Evaluator.EffectiveSpendLimit.builder()
                         .limitUsd("limit_usd")
