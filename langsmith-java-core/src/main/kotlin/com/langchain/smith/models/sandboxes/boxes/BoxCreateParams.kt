@@ -156,6 +156,7 @@ private constructor(
      * timeout or explicit stop) so the next start resumes from where it left off. Default false
      * discards memory and keeps only the filesystem, so the next start is a cold boot. Restarts
      * triggered by infrastructure maintenance always preserve memory regardless of this setting.
+     * Saved memory is deleted 7 days after the stop; a later start cold-boots.
      *
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -174,6 +175,9 @@ private constructor(
      * nil → if-present: resume from memory when the snapshot has it, else cold-boot (default). true
      * → always: resume from memory; rejected if the snapshot has none. false → never: always
      * cold-boot.
+     *
+     * A snapshot's memory is deleted 7 days after capture and then counts as none: the default
+     * cold-boots, and true is rejected.
      *
      * Applies to this request only.
      *
@@ -660,7 +664,7 @@ private constructor(
          * timeout or explicit stop) so the next start resumes from where it left off. Default false
          * discards memory and keeps only the filesystem, so the next start is a cold boot. Restarts
          * triggered by infrastructure maintenance always preserve memory regardless of this
-         * setting.
+         * setting. Saved memory is deleted 7 days after the stop; a later start cold-boots.
          */
         fun preserveMemoryOnStop(preserveMemoryOnStop: Boolean) = apply {
             body.preserveMemoryOnStop(preserveMemoryOnStop)
@@ -696,6 +700,9 @@ private constructor(
          * nil → if-present: resume from memory when the snapshot has it, else cold-boot (default).
          * true → always: resume from memory; rejected if the snapshot has none. false → never:
          * always cold-boot.
+         *
+         * A snapshot's memory is deleted 7 days after capture and then counts as none: the default
+         * cold-boots, and true is rejected.
          *
          * Applies to this request only.
          */
@@ -1197,7 +1204,7 @@ private constructor(
          * timeout or explicit stop) so the next start resumes from where it left off. Default false
          * discards memory and keeps only the filesystem, so the next start is a cold boot. Restarts
          * triggered by infrastructure maintenance always preserve memory regardless of this
-         * setting.
+         * setting. Saved memory is deleted 7 days after the stop; a later start cold-boots.
          *
          * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
@@ -1217,6 +1224,9 @@ private constructor(
          * nil → if-present: resume from memory when the snapshot has it, else cold-boot (default).
          * true → always: resume from memory; rejected if the snapshot has none. false → never:
          * always cold-boot.
+         *
+         * A snapshot's memory is deleted 7 days after capture and then counts as none: the default
+         * cold-boots, and true is rejected.
          *
          * Applies to this request only.
          *
@@ -1773,7 +1783,8 @@ private constructor(
              * (idle timeout or explicit stop) so the next start resumes from where it left off.
              * Default false discards memory and keeps only the filesystem, so the next start is a
              * cold boot. Restarts triggered by infrastructure maintenance always preserve memory
-             * regardless of this setting.
+             * regardless of this setting. Saved memory is deleted 7 days after the stop; a later
+             * start cold-boots.
              */
             fun preserveMemoryOnStop(preserveMemoryOnStop: Boolean) =
                 preserveMemoryOnStop(JsonField.of(preserveMemoryOnStop))
@@ -1808,6 +1819,9 @@ private constructor(
              * nil → if-present: resume from memory when the snapshot has it, else cold-boot
              * (default). true → always: resume from memory; rejected if the snapshot has none.
              * false → never: always cold-boot.
+             *
+             * A snapshot's memory is deleted 7 days after capture and then counts as none: the
+             * default cold-boots, and true is rejected.
              *
              * Applies to this request only.
              */

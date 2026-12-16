@@ -117,7 +117,8 @@ private constructor(
      * IncludeMemory, when true, captures a full VM memory snapshot alongside the filesystem clone.
      * Only honored when the sandbox is running AND Checkpoint is omitted (i.e. a fresh in-VM
      * checkpoint is requested). Defaults to false to keep snapshots small unless memory restore is
-     * explicitly desired.
+     * explicitly desired. The memory is deleted 7 days after capture; after that, sandboxes created
+     * from the snapshot cold-boot from its filesystem.
      *
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -430,7 +431,8 @@ private constructor(
          * IncludeMemory, when true, captures a full VM memory snapshot alongside the filesystem
          * clone. Only honored when the sandbox is running AND Checkpoint is omitted (i.e. a fresh
          * in-VM checkpoint is requested). Defaults to false to keep snapshots small unless memory
-         * restore is explicitly desired.
+         * restore is explicitly desired. The memory is deleted 7 days after capture; after that,
+         * sandboxes created from the snapshot cold-boot from its filesystem.
          */
         fun includeMemory(includeMemory: Boolean) = apply { body.includeMemory(includeMemory) }
 
@@ -780,7 +782,8 @@ private constructor(
          * IncludeMemory, when true, captures a full VM memory snapshot alongside the filesystem
          * clone. Only honored when the sandbox is running AND Checkpoint is omitted (i.e. a fresh
          * in-VM checkpoint is requested). Defaults to false to keep snapshots small unless memory
-         * restore is explicitly desired.
+         * restore is explicitly desired. The memory is deleted 7 days after capture; after that,
+         * sandboxes created from the snapshot cold-boot from its filesystem.
          *
          * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
@@ -1123,7 +1126,9 @@ private constructor(
              * IncludeMemory, when true, captures a full VM memory snapshot alongside the filesystem
              * clone. Only honored when the sandbox is running AND Checkpoint is omitted (i.e. a
              * fresh in-VM checkpoint is requested). Defaults to false to keep snapshots small
-             * unless memory restore is explicitly desired.
+             * unless memory restore is explicitly desired. The memory is deleted 7 days after
+             * capture; after that, sandboxes created from the snapshot cold-boot from its
+             * filesystem.
              */
             fun includeMemory(includeMemory: Boolean) = includeMemory(JsonField.of(includeMemory))
 
