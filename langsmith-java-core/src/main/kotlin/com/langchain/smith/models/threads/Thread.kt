@@ -25,6 +25,7 @@ private constructor(
     private val feedbackStats: JsonField<FeedbackStats>,
     private val firstInputs: JsonField<String>,
     private val firstTraceId: JsonField<String>,
+    private val lastEndTime: JsonField<OffsetDateTime>,
     private val lastError: JsonField<String>,
     private val lastOutputs: JsonField<String>,
     private val lastTraceId: JsonField<String>,
@@ -56,6 +57,9 @@ private constructor(
         @JsonProperty("first_trace_id")
         @ExcludeMissing
         firstTraceId: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("last_end_time")
+        @ExcludeMissing
+        lastEndTime: JsonField<OffsetDateTime> = JsonMissing.of(),
         @JsonProperty("last_error") @ExcludeMissing lastError: JsonField<String> = JsonMissing.of(),
         @JsonProperty("last_outputs")
         @ExcludeMissing
@@ -99,6 +103,7 @@ private constructor(
         feedbackStats,
         firstInputs,
         firstTraceId,
+        lastEndTime,
         lastError,
         lastOutputs,
         lastTraceId,
@@ -153,6 +158,14 @@ private constructor(
      *   server responded with an unexpected value).
      */
     fun firstTraceId(): Optional<String> = firstTraceId.getOptional("first_trace_id")
+
+    /**
+     * `last_end_time` is the latest recorded trace end time in the thread (RFC3339 date-time).
+     *
+     * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun lastEndTime(): Optional<OffsetDateTime> = lastEndTime.getOptional("last_end_time")
 
     /**
      * `last_error` is a short error summary from the most recent failing trace in the thread.
@@ -337,6 +350,15 @@ private constructor(
     fun _firstTraceId(): JsonField<String> = firstTraceId
 
     /**
+     * Returns the raw JSON value of [lastEndTime].
+     *
+     * Unlike [lastEndTime], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("last_end_time")
+    @ExcludeMissing
+    fun _lastEndTime(): JsonField<OffsetDateTime> = lastEndTime
+
+    /**
      * Returns the raw JSON value of [lastError].
      *
      * Unlike [lastError], this method doesn't throw if the JSON field has an unexpected type.
@@ -484,6 +506,7 @@ private constructor(
         private var feedbackStats: JsonField<FeedbackStats> = JsonMissing.of()
         private var firstInputs: JsonField<String> = JsonMissing.of()
         private var firstTraceId: JsonField<String> = JsonMissing.of()
+        private var lastEndTime: JsonField<OffsetDateTime> = JsonMissing.of()
         private var lastError: JsonField<String> = JsonMissing.of()
         private var lastOutputs: JsonField<String> = JsonMissing.of()
         private var lastTraceId: JsonField<String> = JsonMissing.of()
@@ -508,6 +531,7 @@ private constructor(
             feedbackStats = thread.feedbackStats
             firstInputs = thread.firstInputs
             firstTraceId = thread.firstTraceId
+            lastEndTime = thread.lastEndTime
             lastError = thread.lastError
             lastOutputs = thread.lastOutputs
             lastTraceId = thread.lastTraceId
@@ -588,6 +612,22 @@ private constructor(
          */
         fun firstTraceId(firstTraceId: JsonField<String>) = apply {
             this.firstTraceId = firstTraceId
+        }
+
+        /**
+         * `last_end_time` is the latest recorded trace end time in the thread (RFC3339 date-time).
+         */
+        fun lastEndTime(lastEndTime: OffsetDateTime) = lastEndTime(JsonField.of(lastEndTime))
+
+        /**
+         * Sets [Builder.lastEndTime] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.lastEndTime] with a well-typed [OffsetDateTime] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun lastEndTime(lastEndTime: JsonField<OffsetDateTime>) = apply {
+            this.lastEndTime = lastEndTime
         }
 
         /**
@@ -855,6 +895,7 @@ private constructor(
                 feedbackStats,
                 firstInputs,
                 firstTraceId,
+                lastEndTime,
                 lastError,
                 lastOutputs,
                 lastTraceId,
@@ -894,6 +935,7 @@ private constructor(
         feedbackStats().ifPresent { it.validate() }
         firstInputs()
         firstTraceId()
+        lastEndTime()
         lastError()
         lastOutputs()
         lastTraceId()
@@ -931,6 +973,7 @@ private constructor(
             (feedbackStats.asKnown().getOrNull()?.validity() ?: 0) +
             (if (firstInputs.asKnown().isPresent) 1 else 0) +
             (if (firstTraceId.asKnown().isPresent) 1 else 0) +
+            (if (lastEndTime.asKnown().isPresent) 1 else 0) +
             (if (lastError.asKnown().isPresent) 1 else 0) +
             (if (lastOutputs.asKnown().isPresent) 1 else 0) +
             (if (lastTraceId.asKnown().isPresent) 1 else 0) +
@@ -1298,6 +1341,7 @@ private constructor(
             feedbackStats == other.feedbackStats &&
             firstInputs == other.firstInputs &&
             firstTraceId == other.firstTraceId &&
+            lastEndTime == other.lastEndTime &&
             lastError == other.lastError &&
             lastOutputs == other.lastOutputs &&
             lastTraceId == other.lastTraceId &&
@@ -1323,6 +1367,7 @@ private constructor(
             feedbackStats,
             firstInputs,
             firstTraceId,
+            lastEndTime,
             lastError,
             lastOutputs,
             lastTraceId,
@@ -1346,5 +1391,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "Thread{count=$count, feedbackStats=$feedbackStats, firstInputs=$firstInputs, firstTraceId=$firstTraceId, lastError=$lastError, lastOutputs=$lastOutputs, lastTraceId=$lastTraceId, latencyP50=$latencyP50, latencyP99=$latencyP99, maxStartTime=$maxStartTime, minStartTime=$minStartTime, numErroredTurns=$numErroredTurns, queryMetadata=$queryMetadata, startTime=$startTime, threadId=$threadId, totalCost=$totalCost, totalCostDetails=$totalCostDetails, totalTokenDetails=$totalTokenDetails, totalTokens=$totalTokens, traceId=$traceId, additionalProperties=$additionalProperties}"
+        "Thread{count=$count, feedbackStats=$feedbackStats, firstInputs=$firstInputs, firstTraceId=$firstTraceId, lastEndTime=$lastEndTime, lastError=$lastError, lastOutputs=$lastOutputs, lastTraceId=$lastTraceId, latencyP50=$latencyP50, latencyP99=$latencyP99, maxStartTime=$maxStartTime, minStartTime=$minStartTime, numErroredTurns=$numErroredTurns, queryMetadata=$queryMetadata, startTime=$startTime, threadId=$threadId, totalCost=$totalCost, totalCostDetails=$totalCostDetails, totalTokenDetails=$totalTokenDetails, totalTokens=$totalTokens, traceId=$traceId, additionalProperties=$additionalProperties}"
 }
