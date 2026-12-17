@@ -23,6 +23,7 @@ private constructor(
     private val correctionsDatasetId: JsonField<String>,
     private val datasetId: JsonField<String>,
     private val datasetName: JsonField<String>,
+    private val feedbackKeyFallback: JsonField<String>,
     private val groupBy: JsonField<String>,
     private val numFewShotExamples: JsonField<Long>,
     private val sessionId: JsonField<String>,
@@ -44,6 +45,9 @@ private constructor(
         @JsonProperty("dataset_name")
         @ExcludeMissing
         datasetName: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("feedback_key_fallback")
+        @ExcludeMissing
+        feedbackKeyFallback: JsonField<String> = JsonMissing.of(),
         @JsonProperty("group_by") @ExcludeMissing groupBy: JsonField<String> = JsonMissing.of(),
         @JsonProperty("num_few_shot_examples")
         @ExcludeMissing
@@ -65,6 +69,7 @@ private constructor(
         correctionsDatasetId,
         datasetId,
         datasetName,
+        feedbackKeyFallback,
         groupBy,
         numFewShotExamples,
         sessionId,
@@ -100,6 +105,16 @@ private constructor(
      *   server responded with an unexpected value).
      */
     fun datasetName(): Optional<String> = datasetName.getOptional("dataset_name")
+
+    /**
+     * The feedback key a scalar-returning code evaluator records under for this thread rule (the
+     * rule's display name). Set only when the evaluator declares no feedback keys.
+     *
+     * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun feedbackKeyFallback(): Optional<String> =
+        feedbackKeyFallback.getOptional("feedback_key_fallback")
 
     /**
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -188,6 +203,16 @@ private constructor(
     @JsonProperty("dataset_name")
     @ExcludeMissing
     fun _datasetName(): JsonField<String> = datasetName
+
+    /**
+     * Returns the raw JSON value of [feedbackKeyFallback].
+     *
+     * Unlike [feedbackKeyFallback], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    @JsonProperty("feedback_key_fallback")
+    @ExcludeMissing
+    fun _feedbackKeyFallback(): JsonField<String> = feedbackKeyFallback
 
     /**
      * Returns the raw JSON value of [groupBy].
@@ -280,6 +305,7 @@ private constructor(
         private var correctionsDatasetId: JsonField<String> = JsonMissing.of()
         private var datasetId: JsonField<String> = JsonMissing.of()
         private var datasetName: JsonField<String> = JsonMissing.of()
+        private var feedbackKeyFallback: JsonField<String> = JsonMissing.of()
         private var groupBy: JsonField<String> = JsonMissing.of()
         private var numFewShotExamples: JsonField<Long> = JsonMissing.of()
         private var sessionId: JsonField<String> = JsonMissing.of()
@@ -296,6 +322,7 @@ private constructor(
             correctionsDatasetId = onlineEvaluatorRunRule.correctionsDatasetId
             datasetId = onlineEvaluatorRunRule.datasetId
             datasetName = onlineEvaluatorRunRule.datasetName
+            feedbackKeyFallback = onlineEvaluatorRunRule.feedbackKeyFallback
             groupBy = onlineEvaluatorRunRule.groupBy
             numFewShotExamples = onlineEvaluatorRunRule.numFewShotExamples
             sessionId = onlineEvaluatorRunRule.sessionId
@@ -352,6 +379,24 @@ private constructor(
          * value.
          */
         fun datasetName(datasetName: JsonField<String>) = apply { this.datasetName = datasetName }
+
+        /**
+         * The feedback key a scalar-returning code evaluator records under for this thread rule
+         * (the rule's display name). Set only when the evaluator declares no feedback keys.
+         */
+        fun feedbackKeyFallback(feedbackKeyFallback: String) =
+            feedbackKeyFallback(JsonField.of(feedbackKeyFallback))
+
+        /**
+         * Sets [Builder.feedbackKeyFallback] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.feedbackKeyFallback] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun feedbackKeyFallback(feedbackKeyFallback: JsonField<String>) = apply {
+            this.feedbackKeyFallback = feedbackKeyFallback
+        }
 
         fun groupBy(groupBy: String) = groupBy(JsonField.of(groupBy))
 
@@ -481,6 +526,7 @@ private constructor(
                 correctionsDatasetId,
                 datasetId,
                 datasetName,
+                feedbackKeyFallback,
                 groupBy,
                 numFewShotExamples,
                 sessionId,
@@ -512,6 +558,7 @@ private constructor(
         correctionsDatasetId()
         datasetId()
         datasetName()
+        feedbackKeyFallback()
         groupBy()
         numFewShotExamples()
         sessionId()
@@ -542,6 +589,7 @@ private constructor(
             (if (correctionsDatasetId.asKnown().isPresent) 1 else 0) +
             (if (datasetId.asKnown().isPresent) 1 else 0) +
             (if (datasetName.asKnown().isPresent) 1 else 0) +
+            (if (feedbackKeyFallback.asKnown().isPresent) 1 else 0) +
             (if (groupBy.asKnown().isPresent) 1 else 0) +
             (if (numFewShotExamples.asKnown().isPresent) 1 else 0) +
             (if (sessionId.asKnown().isPresent) 1 else 0) +
@@ -561,6 +609,7 @@ private constructor(
             correctionsDatasetId == other.correctionsDatasetId &&
             datasetId == other.datasetId &&
             datasetName == other.datasetName &&
+            feedbackKeyFallback == other.feedbackKeyFallback &&
             groupBy == other.groupBy &&
             numFewShotExamples == other.numFewShotExamples &&
             sessionId == other.sessionId &&
@@ -578,6 +627,7 @@ private constructor(
             correctionsDatasetId,
             datasetId,
             datasetName,
+            feedbackKeyFallback,
             groupBy,
             numFewShotExamples,
             sessionId,
@@ -593,5 +643,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "OnlineEvaluatorRunRule{id=$id, correctionsDatasetId=$correctionsDatasetId, datasetId=$datasetId, datasetName=$datasetName, groupBy=$groupBy, numFewShotExamples=$numFewShotExamples, sessionId=$sessionId, sessionName=$sessionName, spendLimit=$spendLimit, spendUsd=$spendUsd, traceCount=$traceCount, useCorrectionsDataset=$useCorrectionsDataset, additionalProperties=$additionalProperties}"
+        "OnlineEvaluatorRunRule{id=$id, correctionsDatasetId=$correctionsDatasetId, datasetId=$datasetId, datasetName=$datasetName, feedbackKeyFallback=$feedbackKeyFallback, groupBy=$groupBy, numFewShotExamples=$numFewShotExamples, sessionId=$sessionId, sessionName=$sessionName, spendLimit=$spendLimit, spendUsd=$spendUsd, traceCount=$traceCount, useCorrectionsDataset=$useCorrectionsDataset, additionalProperties=$additionalProperties}"
 }
