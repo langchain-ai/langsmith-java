@@ -14,7 +14,8 @@ import java.util.concurrent.TimeUnit
 internal class PhantomReachableExecutorService(private val executorService: ExecutorService) :
     ExecutorService {
     init {
-        closeWhenPhantomReachable(this) { executorService.shutdown() }
+        // Capture only the delegate so the Cleaner does not retain this wrapper.
+        closeWhenPhantomReachable(this, executorService::shutdown)
     }
 
     override fun execute(command: Runnable) = executorService.execute(command)
