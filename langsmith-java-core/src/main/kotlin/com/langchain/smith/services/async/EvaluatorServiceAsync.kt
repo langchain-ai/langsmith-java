@@ -7,6 +7,7 @@ import com.langchain.smith.core.RequestOptions
 import com.langchain.smith.core.http.HttpResponseFor
 import com.langchain.smith.models.evaluators.Evaluator
 import com.langchain.smith.models.evaluators.EvaluatorCreateDecisionModelParams
+import com.langchain.smith.models.evaluators.EvaluatorCreateRuleParams
 import com.langchain.smith.models.evaluators.EvaluatorCreateTrajectoryModelParams
 import com.langchain.smith.models.evaluators.EvaluatorListParams
 import com.langchain.smith.models.evaluators.EvaluatorListV2PageAsync
@@ -73,6 +74,22 @@ interface EvaluatorServiceAsync {
     /** @see createDecisionModel */
     fun createDecisionModel(
         params: EvaluatorCreateDecisionModelParams,
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): CompletableFuture<Evaluator>
+
+    /**
+     * Create a run rule (automation) on a tracing project or dataset.
+     *
+     * The rule picks runs by filter and sampling rate, then evaluates them, adds them to an
+     * annotation queue or dataset, or sends them to webhooks. Set exactly one of session_id and
+     * dataset_id. Requires the rules:create permission.
+     */
+    fun createRule(params: EvaluatorCreateRuleParams): CompletableFuture<Evaluator> =
+        createRule(params, RequestOptions.none())
+
+    /** @see createRule */
+    fun createRule(
+        params: EvaluatorCreateRuleParams,
         requestOptions: RequestOptions = RequestOptions.none(),
     ): CompletableFuture<Evaluator>
 
@@ -175,6 +192,20 @@ interface EvaluatorServiceAsync {
         /** @see createDecisionModel */
         fun createDecisionModel(
             params: EvaluatorCreateDecisionModelParams,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): CompletableFuture<HttpResponseFor<Evaluator>>
+
+        /**
+         * Returns a raw HTTP response for `post /api/v1/runs/rules`, but is otherwise the same as
+         * [EvaluatorServiceAsync.createRule].
+         */
+        fun createRule(
+            params: EvaluatorCreateRuleParams
+        ): CompletableFuture<HttpResponseFor<Evaluator>> = createRule(params, RequestOptions.none())
+
+        /** @see createRule */
+        fun createRule(
+            params: EvaluatorCreateRuleParams,
             requestOptions: RequestOptions = RequestOptions.none(),
         ): CompletableFuture<HttpResponseFor<Evaluator>>
 

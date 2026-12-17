@@ -17,6 +17,7 @@ import com.langchain.smith.core.http.parseable
 import com.langchain.smith.core.prepareAsync
 import com.langchain.smith.models.evaluators.Evaluator
 import com.langchain.smith.models.evaluators.EvaluatorCreateDecisionModelParams
+import com.langchain.smith.models.evaluators.EvaluatorCreateRuleParams
 import com.langchain.smith.models.evaluators.EvaluatorCreateTrajectoryModelParams
 import com.langchain.smith.models.evaluators.EvaluatorListParams
 import com.langchain.smith.models.evaluators.EvaluatorListV2PageAsync
@@ -53,6 +54,13 @@ class EvaluatorServiceAsyncImpl internal constructor(private val clientOptions: 
     ): CompletableFuture<Evaluator> =
         // post /api/v1/runs/rules/decision-models
         withRawResponse().createDecisionModel(params, requestOptions).thenApply { it.parse() }
+
+    override fun createRule(
+        params: EvaluatorCreateRuleParams,
+        requestOptions: RequestOptions,
+    ): CompletableFuture<Evaluator> =
+        // post /api/v1/runs/rules
+        withRawResponse().createRule(params, requestOptions).thenApply { it.parse() }
 
     override fun createTrajectoryModel(
         params: EvaluatorCreateTrajectoryModelParams,
@@ -136,6 +144,37 @@ class EvaluatorServiceAsyncImpl internal constructor(private val clientOptions: 
                     errorHandler.handle(response).parseable {
                         response
                             .use { createDecisionModelHandler.handle(it) }
+                            .also {
+                                if (requestOptions.responseValidation!!) {
+                                    it.validate()
+                                }
+                            }
+                    }
+                }
+        }
+
+        private val createRuleHandler: Handler<Evaluator> =
+            jsonHandler<Evaluator>(clientOptions.jsonMapper)
+
+        override fun createRule(
+            params: EvaluatorCreateRuleParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Evaluator>> {
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.POST)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("api", "v1", "runs", "rules")
+                    .body(json(clientOptions.jsonMapper, params._body()))
+                    .build()
+                    .prepareAsync(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            return request
+                .thenComposeAsync { clientOptions.httpClient.executeAsync(it, requestOptions) }
+                .thenApply { response ->
+                    errorHandler.handle(response).parseable {
+                        response
+                            .use { createRuleHandler.handle(it) }
                             .also {
                                 if (requestOptions.responseValidation!!) {
                                     it.validate()
