@@ -35,9 +35,9 @@ internal class TraceQueryParamsTest {
                 )
             )
             .semFilter("x")
-            .traceFilter("eq(status, \"error\")")
+            .traceFilter("status:error")
             .addTraceId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-            .treeFilter("has(tags, \"production\")")
+            .treeFilter("tags:production")
             .build()
     }
 
@@ -66,9 +66,9 @@ internal class TraceQueryParamsTest {
                     )
                 )
                 .semFilter("x")
-                .traceFilter("eq(status, \"error\")")
+                .traceFilter("status:error")
                 .addTraceId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-                .treeFilter("has(tags, \"production\")")
+                .treeFilter("tags:production")
                 .build()
 
         val headers = params._headers()
@@ -110,9 +110,9 @@ internal class TraceQueryParamsTest {
                     )
                 )
                 .semFilter("x")
-                .traceFilter("eq(status, \"error\")")
+                .traceFilter("status:error")
                 .addTraceId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-                .treeFilter("has(tags, \"production\")")
+                .treeFilter("tags:production")
                 .build()
 
         val body = params._body()
@@ -138,10 +138,10 @@ internal class TraceQueryParamsTest {
                 RunSelectField.FIRST_TOKEN_TIME,
             )
         assertThat(body.semFilter()).contains("x")
-        assertThat(body.traceFilter()).contains("eq(status, \"error\")")
+        assertThat(body.traceFilter()).contains("status:error")
         assertThat(body.traceIds().getOrNull())
             .containsExactly("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-        assertThat(body.treeFilter()).contains("has(tags, \"production\")")
+        assertThat(body.treeFilter()).contains("tags:production")
     }
 
     @Test

@@ -21,9 +21,9 @@ internal class StreamingQueryParamsTest {
             .pageSize(20L)
             .projectId("0190a1b2-c3d4-7ef0-a5b6-6ea3a82e9328")
             .semFilter("x")
-            .threadFilter("gte(turn_count, 3)")
-            .traceFilter("eq(status, \"error\")")
-            .treeFilter("has(tags, \"production\")")
+            .threadFilter("turn_count:>=3")
+            .traceFilter("status:error")
+            .treeFilter("tags:production")
             .build()
     }
 
@@ -40,9 +40,9 @@ internal class StreamingQueryParamsTest {
                 .pageSize(20L)
                 .projectId("0190a1b2-c3d4-7ef0-a5b6-6ea3a82e9328")
                 .semFilter("x")
-                .threadFilter("gte(turn_count, 3)")
-                .traceFilter("eq(status, \"error\")")
-                .treeFilter("has(tags, \"production\")")
+                .threadFilter("turn_count:>=3")
+                .traceFilter("status:error")
+                .treeFilter("tags:production")
                 .build()
 
         val headers = params._headers()
@@ -72,9 +72,9 @@ internal class StreamingQueryParamsTest {
                 .pageSize(20L)
                 .projectId("0190a1b2-c3d4-7ef0-a5b6-6ea3a82e9328")
                 .semFilter("x")
-                .threadFilter("gte(turn_count, 3)")
-                .traceFilter("eq(status, \"error\")")
-                .treeFilter("has(tags, \"production\")")
+                .threadFilter("turn_count:>=3")
+                .traceFilter("status:error")
+                .treeFilter("tags:production")
                 .build()
 
         val body = params._body()
@@ -87,9 +87,9 @@ internal class StreamingQueryParamsTest {
         assertThat(body.pageSize()).contains(20L)
         assertThat(body.projectId()).contains("0190a1b2-c3d4-7ef0-a5b6-6ea3a82e9328")
         assertThat(body.semFilter()).contains("x")
-        assertThat(body.threadFilter()).contains("gte(turn_count, 3)")
-        assertThat(body.traceFilter()).contains("eq(status, \"error\")")
-        assertThat(body.treeFilter()).contains("has(tags, \"production\")")
+        assertThat(body.threadFilter()).contains("turn_count:>=3")
+        assertThat(body.traceFilter()).contains("status:error")
+        assertThat(body.treeFilter()).contains("tags:production")
     }
 
     @Test

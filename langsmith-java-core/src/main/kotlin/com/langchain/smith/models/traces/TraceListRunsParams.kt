@@ -55,9 +55,9 @@ private constructor(
 
     /**
      * `filter` narrows which runs within this trace are returned, using a LangSmith filter
-     * expression evaluated against each run. For example: `eq(run_type, "llm")` for LLM runs only,
-     * or `eq(status, "error")` for failed runs. See
-     * https://docs.langchain.com/langsmith/trace-query-syntax#filter-query-language for syntax.
+     * expression evaluated against each run. For example: `run_type:llm` for LLM runs only, or
+     * `status:error` for failed runs. See
+     * https://docs.langchain.com/langsmith/filter-traces#query-syntax for syntax.
      */
     fun filter(): Optional<String> = Optional.ofNullable(filter)
 
@@ -159,9 +159,9 @@ private constructor(
 
         /**
          * `filter` narrows which runs within this trace are returned, using a LangSmith filter
-         * expression evaluated against each run. For example: `eq(run_type, "llm")` for LLM runs
-         * only, or `eq(status, "error")` for failed runs. See
-         * https://docs.langchain.com/langsmith/trace-query-syntax#filter-query-language for syntax.
+         * expression evaluated against each run. For example: `run_type:llm` for LLM runs only, or
+         * `status:error` for failed runs. See
+         * https://docs.langchain.com/langsmith/filter-traces#query-syntax for syntax.
          */
         fun filter(filter: String?) = apply { this.filter = filter }
 

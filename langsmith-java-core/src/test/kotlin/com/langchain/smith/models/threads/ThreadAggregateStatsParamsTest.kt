@@ -29,9 +29,9 @@ internal class ThreadAggregateStatsParamsTest {
                     .value(1L)
                     .build()
             )
-            .threadFilter("gte(turn_count, 3)")
-            .traceFilter("eq(status, \"error\")")
-            .treeFilter("has(tags, \"production\")")
+            .threadFilter("turn_count:>=3")
+            .traceFilter("status:error")
+            .treeFilter("tags:production")
             .build()
     }
 
@@ -57,9 +57,9 @@ internal class ThreadAggregateStatsParamsTest {
                         .value(1L)
                         .build()
                 )
-                .threadFilter("gte(turn_count, 3)")
-                .traceFilter("eq(status, \"error\")")
-                .treeFilter("has(tags, \"production\")")
+                .threadFilter("turn_count:>=3")
+                .traceFilter("status:error")
+                .treeFilter("tags:production")
                 .build()
 
         val body = params._body()
@@ -82,9 +82,9 @@ internal class ThreadAggregateStatsParamsTest {
                     .value(1L)
                     .build()
             )
-        assertThat(body.threadFilter()).contains("gte(turn_count, 3)")
-        assertThat(body.traceFilter()).contains("eq(status, \"error\")")
-        assertThat(body.treeFilter()).contains("has(tags, \"production\")")
+        assertThat(body.threadFilter()).contains("turn_count:>=3")
+        assertThat(body.traceFilter()).contains("status:error")
+        assertThat(body.treeFilter()).contains("tags:production")
     }
 
     @Test

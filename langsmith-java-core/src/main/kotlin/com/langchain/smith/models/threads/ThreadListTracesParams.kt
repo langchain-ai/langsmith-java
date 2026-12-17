@@ -47,9 +47,9 @@ private constructor(
 
     /**
      * `filter` narrows which traces are returned for this thread, using a LangSmith filter
-     * expression evaluated against each root trace run. For example: eq(status, "success") or
-     * has(tags, "production"). See
-     * https://docs.langchain.com/langsmith/trace-query-syntax#filter-query-language for syntax.
+     * expression evaluated against each root trace run. For example: status:success or
+     * tags:production. See https://docs.langchain.com/langsmith/filter-traces#query-syntax for
+     * syntax.
      */
     fun filter(): Optional<String> = Optional.ofNullable(filter)
 
@@ -146,9 +146,9 @@ private constructor(
 
         /**
          * `filter` narrows which traces are returned for this thread, using a LangSmith filter
-         * expression evaluated against each root trace run. For example: eq(status, "success") or
-         * has(tags, "production"). See
-         * https://docs.langchain.com/langsmith/trace-query-syntax#filter-query-language for syntax.
+         * expression evaluated against each root trace run. For example: status:success or
+         * tags:production. See https://docs.langchain.com/langsmith/filter-traces#query-syntax for
+         * syntax.
          */
         fun filter(filter: String?) = apply { this.filter = filter }
 

@@ -41,12 +41,12 @@ import kotlin.jvm.optionals.getOrNull
  * Use `trace_filter` to match root-run fields and supported trace-wide aggregates. For example,
  * `total_tokens:>100` uses the token total for the entire trace, not just the root run. Use
  * `tree_filter` to require a matching run anywhere in the trace, including the root. If you supply
- * both, both must match. On deployments that support v2 filter syntax, for example, use
- * `status:error` in `trace_filter` and `run_type:tool` in `tree_filter` to find failed traces that
- * contain a tool run. On deployments that route queries to the legacy backend, v2 filter
- * expressions return HTTP 501. Use
- * [legacy function-style filters](https://docs.langchain.com/langsmith/trace-query-syntax#filter-query-language)
- * instead.
+ * both, both must match. For example, use `status:error` in `trace_filter` and `run_type:tool` in
+ * `tree_filter` to find failed traces that contain a tool run.
+ *
+ * **Self-hosted LangSmith.** If your deployment uses the legacy query backend, use
+ * [legacy function-style filters](https://docs.langchain.com/langsmith/trace-query-syntax#filter-query-language).
+ * V2 filters return HTTP 501 on these deployments.
  *
  * `ai_search` cannot be combined with `sem_filter`. With full AI search enabled, `ai_search`
  * translates natural language into query filters and time bounds and cannot be combined with
@@ -90,8 +90,8 @@ private constructor(
     /**
      * `max_feedback_modified_at` is the exclusive upper bound (RFC3339) on feedback `modified_at`,
      * applied to the feedback conditions in `trace_filter` or `tree_filter` (for example
-     * eq(feedback_key, "correctness")). Requires at least one feedback condition. Root runs must
-     * still fall within the `start_time` window.
+     * feedback.correctness:*). Requires at least one feedback condition. Root runs must still fall
+     * within the `start_time` window.
      *
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -110,8 +110,8 @@ private constructor(
     /**
      * `min_feedback_modified_at` is the inclusive lower bound (RFC3339) on feedback `modified_at`,
      * applied to the feedback conditions in `trace_filter` or `tree_filter` (for example
-     * eq(feedback_key, "correctness")). Requires at least one feedback condition. Root runs must
-     * still fall within the `start_time` window.
+     * feedback.correctness:*). Requires at least one feedback condition. Root runs must still fall
+     * within the `start_time` window.
      *
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -167,7 +167,7 @@ private constructor(
     /**
      * `trace_filter` narrows results to traces whose root run matches this LangSmith filter
      * expression. This filter targets root runs only — `is_root = true` is implied. See
-     * https://docs.langchain.com/langsmith/trace-query-syntax#filter-query-language for syntax.
+     * https://docs.langchain.com/langsmith/filter-traces#query-syntax for syntax.
      *
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -368,8 +368,8 @@ private constructor(
         /**
          * `max_feedback_modified_at` is the exclusive upper bound (RFC3339) on feedback
          * `modified_at`, applied to the feedback conditions in `trace_filter` or `tree_filter` (for
-         * example eq(feedback_key, "correctness")). Requires at least one feedback condition. Root
-         * runs must still fall within the `start_time` window.
+         * example feedback.correctness:*). Requires at least one feedback condition. Root runs must
+         * still fall within the `start_time` window.
          */
         fun maxFeedbackModifiedAt(maxFeedbackModifiedAt: OffsetDateTime) = apply {
             body.maxFeedbackModifiedAt(maxFeedbackModifiedAt)
@@ -406,8 +406,8 @@ private constructor(
         /**
          * `min_feedback_modified_at` is the inclusive lower bound (RFC3339) on feedback
          * `modified_at`, applied to the feedback conditions in `trace_filter` or `tree_filter` (for
-         * example eq(feedback_key, "correctness")). Requires at least one feedback condition. Root
-         * runs must still fall within the `start_time` window.
+         * example feedback.correctness:*). Requires at least one feedback condition. Root runs must
+         * still fall within the `start_time` window.
          */
         fun minFeedbackModifiedAt(minFeedbackModifiedAt: OffsetDateTime) = apply {
             body.minFeedbackModifiedAt(minFeedbackModifiedAt)
@@ -509,7 +509,7 @@ private constructor(
         /**
          * `trace_filter` narrows results to traces whose root run matches this LangSmith filter
          * expression. This filter targets root runs only — `is_root = true` is implied. See
-         * https://docs.langchain.com/langsmith/trace-query-syntax#filter-query-language for syntax.
+         * https://docs.langchain.com/langsmith/filter-traces#query-syntax for syntax.
          */
         fun traceFilter(traceFilter: String) = apply { body.traceFilter(traceFilter) }
 
@@ -798,8 +798,8 @@ private constructor(
         /**
          * `max_feedback_modified_at` is the exclusive upper bound (RFC3339) on feedback
          * `modified_at`, applied to the feedback conditions in `trace_filter` or `tree_filter` (for
-         * example eq(feedback_key, "correctness")). Requires at least one feedback condition. Root
-         * runs must still fall within the `start_time` window.
+         * example feedback.correctness:*). Requires at least one feedback condition. Root runs must
+         * still fall within the `start_time` window.
          *
          * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
@@ -819,8 +819,8 @@ private constructor(
         /**
          * `min_feedback_modified_at` is the inclusive lower bound (RFC3339) on feedback
          * `modified_at`, applied to the feedback conditions in `trace_filter` or `tree_filter` (for
-         * example eq(feedback_key, "correctness")). Requires at least one feedback condition. Root
-         * runs must still fall within the `start_time` window.
+         * example feedback.correctness:*). Requires at least one feedback condition. Root runs must
+         * still fall within the `start_time` window.
          *
          * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
@@ -877,7 +877,7 @@ private constructor(
         /**
          * `trace_filter` narrows results to traces whose root run matches this LangSmith filter
          * expression. This filter targets root runs only — `is_root = true` is implied. See
-         * https://docs.langchain.com/langsmith/trace-query-syntax#filter-query-language for syntax.
+         * https://docs.langchain.com/langsmith/filter-traces#query-syntax for syntax.
          *
          * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
@@ -1100,8 +1100,8 @@ private constructor(
             /**
              * `max_feedback_modified_at` is the exclusive upper bound (RFC3339) on feedback
              * `modified_at`, applied to the feedback conditions in `trace_filter` or `tree_filter`
-             * (for example eq(feedback_key, "correctness")). Requires at least one feedback
-             * condition. Root runs must still fall within the `start_time` window.
+             * (for example feedback.correctness:*). Requires at least one feedback condition. Root
+             * runs must still fall within the `start_time` window.
              */
             fun maxFeedbackModifiedAt(maxFeedbackModifiedAt: OffsetDateTime) =
                 maxFeedbackModifiedAt(JsonField.of(maxFeedbackModifiedAt))
@@ -1138,8 +1138,8 @@ private constructor(
             /**
              * `min_feedback_modified_at` is the inclusive lower bound (RFC3339) on feedback
              * `modified_at`, applied to the feedback conditions in `trace_filter` or `tree_filter`
-             * (for example eq(feedback_key, "correctness")). Requires at least one feedback
-             * condition. Root runs must still fall within the `start_time` window.
+             * (for example feedback.correctness:*). Requires at least one feedback condition. Root
+             * runs must still fall within the `start_time` window.
              */
             fun minFeedbackModifiedAt(minFeedbackModifiedAt: OffsetDateTime) =
                 minFeedbackModifiedAt(JsonField.of(minFeedbackModifiedAt))
@@ -1249,8 +1249,7 @@ private constructor(
             /**
              * `trace_filter` narrows results to traces whose root run matches this LangSmith filter
              * expression. This filter targets root runs only — `is_root = true` is implied. See
-             * https://docs.langchain.com/langsmith/trace-query-syntax#filter-query-language for
-             * syntax.
+             * https://docs.langchain.com/langsmith/filter-traces#query-syntax for syntax.
              */
             fun traceFilter(traceFilter: String) = traceFilter(JsonField.of(traceFilter))
 

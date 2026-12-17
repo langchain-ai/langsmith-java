@@ -27,7 +27,7 @@ internal class StreamingServiceTest {
                     .cursor(
                         "eyJ2IjoxLCJhIjoicnVucy5xdWVyeSIsImsiOiJwYXNzIiwiYiI6InNkYiIsInQiOiJsdChjdXJzb3IsICcyMDI1LTEyLTEyIDE5OjAzOjI4LjQ4MTI1NTAxOWIxM2YyJykifQ"
                     )
-                    .filter("and(eq(run_type, \"llm\"), gt(latency, 5))")
+                    .filter("run_type:llm AND latency:>5")
                     .hasError(false)
                     .addId("018e4c7e-a9fb-7ef0-a5b6-6ea3a82e9327")
                     .addId("f47ac10b-58cc-4372-a567-0e02b2c3d479")
@@ -55,9 +55,9 @@ internal class StreamingServiceTest {
                         )
                     )
                     .semFilter("x")
-                    .traceFilter("eq(status, \"success\")")
+                    .traceFilter("status:success")
                     .traceId("f47ac10b-58cc-4372-a567-0e02b2c3d479")
-                    .treeFilter("has(tags, \"production\")")
+                    .treeFilter("tags:production")
                     .build()
             )
 

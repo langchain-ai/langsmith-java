@@ -25,16 +25,17 @@ import kotlin.jvm.optionals.getOrNull
  * the query passed as the request payload. Results are filtered by the given time range and
  * optional filters, with cursor-based pagination.
  *
- * On deployments that support v2 filter syntax, use `trace_filter` to require a matching trace in
- * the thread. It evaluates root-run fields (for example, `status:error`) and supported trace-wide
- * aggregates. For example, `total_tokens:>100` uses the token total for that trace, not just its
- * root run. Use `tree_filter` (for example, `run_type:tool`) to require a matching run anywhere in
- * the thread. These filters can match in different traces within the same thread. Use
- * `thread_filter` for conditions on the complete thread summary, such as `turn_count:>2`. All
- * supplied filters must match. On deployments that route queries to the legacy backend, v2 filter
- * expressions return HTTP 501. Use
+ * Use `trace_filter` to require a matching trace in the thread. It evaluates root-run fields (for
+ * example, `status:error`) and supported trace-wide aggregates. For example, `total_tokens:>100`
+ * uses the token total for that trace, not just its root run. Use `tree_filter` (for example,
+ * `run_type:tool`) to require a matching run anywhere in the thread. These filters can match in
+ * different traces within the same thread. Use `thread_filter` for conditions on the complete
+ * thread summary, such as `turn_count:>2`. All supplied filters must match.
+ *
+ * **Self-hosted LangSmith.** If your deployment uses the legacy query backend, use
  * [legacy function-style filters](https://docs.langchain.com/langsmith/trace-query-syntax#filter-query-language)
- * instead and omit `trace_filter`, `tree_filter`, and `thread_filter`.
+ * in `filter` and omit `trace_filter`, `tree_filter`, and `thread_filter`. V2 filters return HTTP
+ * 501 on these deployments.
  *
  * `ai_search` cannot be combined with `sem_filter`. With full AI search enabled, `ai_search`
  * translates natural language into query filters and time bounds and cannot be combined with
@@ -78,8 +79,8 @@ private constructor(
 
     /**
      * `filter` narrows which threads are returned, using a LangSmith filter expression evaluated
-     * against each thread's root run. For example: has(tags, "production") or eq(status, "error").
-     * See https://docs.langchain.com/langsmith/trace-query-syntax#filter-query-language for syntax.
+     * against each thread's root run. For example: tags:production or status:error. See
+     * https://docs.langchain.com/langsmith/filter-traces#query-syntax for syntax.
      *
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -135,7 +136,7 @@ private constructor(
      * `thread_filter` narrows results using a LangSmith filter expression evaluated against each
      * complete thread summary. Self-hosted deployments require LangSmith v0.17 or later;
      * unsupported deployments return 501. See
-     * https://docs.langchain.com/langsmith/trace-query-syntax#filter-query-language for syntax.
+     * https://docs.langchain.com/langsmith/filter-traces#query-syntax for syntax.
      *
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -147,7 +148,7 @@ private constructor(
      * matches this LangSmith filter expression. Trace-level aggregate fields are evaluated using
      * the complete trace summary. Self-hosted deployments require LangSmith v0.17 or later;
      * unsupported deployments return 501. See
-     * https://docs.langchain.com/langsmith/trace-query-syntax#filter-query-language for syntax.
+     * https://docs.langchain.com/langsmith/filter-traces#query-syntax for syntax.
      *
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -158,7 +159,7 @@ private constructor(
      * `tree_filter` narrows results to threads containing at least one trace with a matching run
      * anywhere in its run tree. Self-hosted deployments require LangSmith v0.17 or later;
      * unsupported deployments return 501. See
-     * https://docs.langchain.com/langsmith/trace-query-syntax#filter-query-language for syntax.
+     * https://docs.langchain.com/langsmith/filter-traces#query-syntax for syntax.
      *
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -327,9 +328,8 @@ private constructor(
 
         /**
          * `filter` narrows which threads are returned, using a LangSmith filter expression
-         * evaluated against each thread's root run. For example: has(tags, "production") or
-         * eq(status, "error"). See
-         * https://docs.langchain.com/langsmith/trace-query-syntax#filter-query-language for syntax.
+         * evaluated against each thread's root run. For example: tags:production or status:error.
+         * See https://docs.langchain.com/langsmith/filter-traces#query-syntax for syntax.
          */
         fun filter(filter: String) = apply { body.filter(filter) }
 
@@ -421,7 +421,7 @@ private constructor(
          * `thread_filter` narrows results using a LangSmith filter expression evaluated against
          * each complete thread summary. Self-hosted deployments require LangSmith v0.17 or later;
          * unsupported deployments return 501. See
-         * https://docs.langchain.com/langsmith/trace-query-syntax#filter-query-language for syntax.
+         * https://docs.langchain.com/langsmith/filter-traces#query-syntax for syntax.
          */
         fun threadFilter(threadFilter: String) = apply { body.threadFilter(threadFilter) }
 
@@ -441,7 +441,7 @@ private constructor(
          * matches this LangSmith filter expression. Trace-level aggregate fields are evaluated
          * using the complete trace summary. Self-hosted deployments require LangSmith v0.17 or
          * later; unsupported deployments return 501. See
-         * https://docs.langchain.com/langsmith/trace-query-syntax#filter-query-language for syntax.
+         * https://docs.langchain.com/langsmith/filter-traces#query-syntax for syntax.
          */
         fun traceFilter(traceFilter: String) = apply { body.traceFilter(traceFilter) }
 
@@ -458,7 +458,7 @@ private constructor(
          * `tree_filter` narrows results to threads containing at least one trace with a matching
          * run anywhere in its run tree. Self-hosted deployments require LangSmith v0.17 or later;
          * unsupported deployments return 501. See
-         * https://docs.langchain.com/langsmith/trace-query-syntax#filter-query-language for syntax.
+         * https://docs.langchain.com/langsmith/filter-traces#query-syntax for syntax.
          */
         fun treeFilter(treeFilter: String) = apply { body.treeFilter(treeFilter) }
 
@@ -697,9 +697,8 @@ private constructor(
 
         /**
          * `filter` narrows which threads are returned, using a LangSmith filter expression
-         * evaluated against each thread's root run. For example: has(tags, "production") or
-         * eq(status, "error"). See
-         * https://docs.langchain.com/langsmith/trace-query-syntax#filter-query-language for syntax.
+         * evaluated against each thread's root run. For example: tags:production or status:error.
+         * See https://docs.langchain.com/langsmith/filter-traces#query-syntax for syntax.
          *
          * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
@@ -755,7 +754,7 @@ private constructor(
          * `thread_filter` narrows results using a LangSmith filter expression evaluated against
          * each complete thread summary. Self-hosted deployments require LangSmith v0.17 or later;
          * unsupported deployments return 501. See
-         * https://docs.langchain.com/langsmith/trace-query-syntax#filter-query-language for syntax.
+         * https://docs.langchain.com/langsmith/filter-traces#query-syntax for syntax.
          *
          * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
@@ -767,7 +766,7 @@ private constructor(
          * matches this LangSmith filter expression. Trace-level aggregate fields are evaluated
          * using the complete trace summary. Self-hosted deployments require LangSmith v0.17 or
          * later; unsupported deployments return 501. See
-         * https://docs.langchain.com/langsmith/trace-query-syntax#filter-query-language for syntax.
+         * https://docs.langchain.com/langsmith/filter-traces#query-syntax for syntax.
          *
          * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
@@ -778,7 +777,7 @@ private constructor(
          * `tree_filter` narrows results to threads containing at least one trace with a matching
          * run anywhere in its run tree. Self-hosted deployments require LangSmith v0.17 or later;
          * unsupported deployments return 501. See
-         * https://docs.langchain.com/langsmith/trace-query-syntax#filter-query-language for syntax.
+         * https://docs.langchain.com/langsmith/filter-traces#query-syntax for syntax.
          *
          * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
@@ -959,9 +958,8 @@ private constructor(
 
             /**
              * `filter` narrows which threads are returned, using a LangSmith filter expression
-             * evaluated against each thread's root run. For example: has(tags, "production") or
-             * eq(status, "error"). See
-             * https://docs.langchain.com/langsmith/trace-query-syntax#filter-query-language for
+             * evaluated against each thread's root run. For example: tags:production or
+             * status:error. See https://docs.langchain.com/langsmith/filter-traces#query-syntax for
              * syntax.
              */
             fun filter(filter: String) = filter(JsonField.of(filter))
@@ -1058,8 +1056,7 @@ private constructor(
              * `thread_filter` narrows results using a LangSmith filter expression evaluated against
              * each complete thread summary. Self-hosted deployments require LangSmith v0.17 or
              * later; unsupported deployments return 501. See
-             * https://docs.langchain.com/langsmith/trace-query-syntax#filter-query-language for
-             * syntax.
+             * https://docs.langchain.com/langsmith/filter-traces#query-syntax for syntax.
              */
             fun threadFilter(threadFilter: String) = threadFilter(JsonField.of(threadFilter))
 
@@ -1079,8 +1076,7 @@ private constructor(
              * run matches this LangSmith filter expression. Trace-level aggregate fields are
              * evaluated using the complete trace summary. Self-hosted deployments require LangSmith
              * v0.17 or later; unsupported deployments return 501. See
-             * https://docs.langchain.com/langsmith/trace-query-syntax#filter-query-language for
-             * syntax.
+             * https://docs.langchain.com/langsmith/filter-traces#query-syntax for syntax.
              */
             fun traceFilter(traceFilter: String) = traceFilter(JsonField.of(traceFilter))
 
@@ -1099,8 +1095,7 @@ private constructor(
              * `tree_filter` narrows results to threads containing at least one trace with a
              * matching run anywhere in its run tree. Self-hosted deployments require LangSmith
              * v0.17 or later; unsupported deployments return 501. See
-             * https://docs.langchain.com/langsmith/trace-query-syntax#filter-query-language for
-             * syntax.
+             * https://docs.langchain.com/langsmith/filter-traces#query-syntax for syntax.
              */
             fun treeFilter(treeFilter: String) = treeFilter(JsonField.of(treeFilter))
 

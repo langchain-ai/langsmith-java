@@ -40,9 +40,9 @@ internal class ThreadServiceTest {
                             .value(1L)
                             .build()
                     )
-                    .threadFilter("gte(turn_count, 3)")
-                    .traceFilter("eq(status, \"error\")")
-                    .treeFilter("has(tags, \"production\")")
+                    .threadFilter("turn_count:>=3")
+                    .traceFilter("status:error")
+                    .treeFilter("tags:production")
                     .build()
             )
 

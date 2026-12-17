@@ -30,6 +30,13 @@ import kotlin.jvm.optionals.getOrNull
  * token totals, and cost totals requested in `select`. Set `stride` to return the statistics as a
  * time series in `buckets`.
  *
+ * Use `trace_filter` with v2 syntax. For example, `status:error` matches traces whose root run has
+ * an error.
+ *
+ * **Self-hosted LangSmith.** If your deployment uses the legacy query backend, use
+ * [legacy function-style filters](https://docs.langchain.com/langsmith/trace-query-syntax#filter-query-language)
+ * in the `filter` field. The equivalent filter is `eq(status, "error")`.
+ *
  * Self-hosted deployments require LangSmith `v0.17` or later.
  */
 class ThreadAggregateStatsParams
