@@ -45,6 +45,8 @@ import com.langchain.smith.services.async.sessions.InsightServiceAsync
 import com.langchain.smith.services.async.sessions.InsightServiceAsyncImpl
 import com.langchain.smith.services.async.sessions.UserServiceAsync
 import com.langchain.smith.services.async.sessions.UserServiceAsyncImpl
+import com.langchain.smith.services.async.sessions.ViewServiceAsync
+import com.langchain.smith.services.async.sessions.ViewServiceAsyncImpl
 import java.util.concurrent.CompletableFuture
 import java.util.function.Consumer
 import kotlin.jvm.optionals.getOrNull
@@ -56,6 +58,8 @@ class SessionServiceAsyncImpl internal constructor(private val clientOptions: Cl
         WithRawResponseImpl(clientOptions)
     }
 
+    private val views: ViewServiceAsync by lazy { ViewServiceAsyncImpl(clientOptions) }
+
     private val users: UserServiceAsync by lazy { UserServiceAsyncImpl(clientOptions) }
 
     private val insights: InsightServiceAsync by lazy { InsightServiceAsyncImpl(clientOptions) }
@@ -64,6 +68,8 @@ class SessionServiceAsyncImpl internal constructor(private val clientOptions: Cl
 
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): SessionServiceAsync =
         SessionServiceAsyncImpl(clientOptions.toBuilder().apply(modifier::accept).build())
+
+    override fun views(): ViewServiceAsync = views
 
     override fun users(): UserServiceAsync = users
 
@@ -188,6 +194,10 @@ class SessionServiceAsyncImpl internal constructor(private val clientOptions: Cl
         private val errorHandler: Handler<HttpResponse> =
             errorHandler(errorBodyHandler(clientOptions.jsonMapper))
 
+        private val views: ViewServiceAsync.WithRawResponse by lazy {
+            ViewServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
         private val users: UserServiceAsync.WithRawResponse by lazy {
             UserServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
@@ -202,6 +212,8 @@ class SessionServiceAsyncImpl internal constructor(private val clientOptions: Cl
             SessionServiceAsyncImpl.WithRawResponseImpl(
                 clientOptions.toBuilder().apply(modifier::accept).build()
             )
+
+        override fun views(): ViewServiceAsync.WithRawResponse = views
 
         override fun users(): UserServiceAsync.WithRawResponse = users
 

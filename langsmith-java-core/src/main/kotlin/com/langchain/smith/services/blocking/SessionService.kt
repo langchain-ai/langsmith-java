@@ -32,6 +32,7 @@ import com.langchain.smith.models.sessions.TracerSession
 import com.langchain.smith.models.sessions.TracerSessionWithoutVirtualFields
 import com.langchain.smith.services.blocking.sessions.InsightService
 import com.langchain.smith.services.blocking.sessions.UserService
+import com.langchain.smith.services.blocking.sessions.ViewService
 import java.util.function.Consumer
 
 interface SessionService {
@@ -47,6 +48,8 @@ interface SessionService {
      * The original service is not modified.
      */
     fun withOptions(modifier: Consumer<ClientOptions.Builder>): SessionService
+
+    fun views(): ViewService
 
     fun users(): UserService
 
@@ -506,6 +509,8 @@ interface SessionService {
          * The original service is not modified.
          */
         fun withOptions(modifier: Consumer<ClientOptions.Builder>): SessionService.WithRawResponse
+
+        fun views(): ViewService.WithRawResponse
 
         fun users(): UserService.WithRawResponse
 

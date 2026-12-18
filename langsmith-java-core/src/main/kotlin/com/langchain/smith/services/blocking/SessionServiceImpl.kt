@@ -45,6 +45,8 @@ import com.langchain.smith.services.blocking.sessions.InsightService
 import com.langchain.smith.services.blocking.sessions.InsightServiceImpl
 import com.langchain.smith.services.blocking.sessions.UserService
 import com.langchain.smith.services.blocking.sessions.UserServiceImpl
+import com.langchain.smith.services.blocking.sessions.ViewService
+import com.langchain.smith.services.blocking.sessions.ViewServiceImpl
 import java.util.function.Consumer
 import kotlin.jvm.optionals.getOrNull
 
@@ -55,6 +57,8 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
         WithRawResponseImpl(clientOptions)
     }
 
+    private val views: ViewService by lazy { ViewServiceImpl(clientOptions) }
+
     private val users: UserService by lazy { UserServiceImpl(clientOptions) }
 
     private val insights: InsightService by lazy { InsightServiceImpl(clientOptions) }
@@ -63,6 +67,8 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
 
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): SessionService =
         SessionServiceImpl(clientOptions.toBuilder().apply(modifier::accept).build())
+
+    override fun views(): ViewService = views
 
     override fun users(): UserService = users
 
@@ -174,6 +180,10 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
         private val errorHandler: Handler<HttpResponse> =
             errorHandler(errorBodyHandler(clientOptions.jsonMapper))
 
+        private val views: ViewService.WithRawResponse by lazy {
+            ViewServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
         private val users: UserService.WithRawResponse by lazy {
             UserServiceImpl.WithRawResponseImpl(clientOptions)
         }
@@ -188,6 +198,8 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
             SessionServiceImpl.WithRawResponseImpl(
                 clientOptions.toBuilder().apply(modifier::accept).build()
             )
+
+        override fun views(): ViewService.WithRawResponse = views
 
         override fun users(): UserService.WithRawResponse = users
 
