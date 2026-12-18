@@ -18,6 +18,9 @@ import com.langchain.smith.core.prepare
 import com.langchain.smith.models.datasets.DatasetVersion
 import com.langchain.smith.models.datasets.versions.VersionListPage
 import com.langchain.smith.models.datasets.versions.VersionListParams
+import com.langchain.smith.models.datasets.versions.VersionListV2Page
+import com.langchain.smith.models.datasets.versions.VersionListV2PageResponse
+import com.langchain.smith.models.datasets.versions.VersionListV2Params
 import com.langchain.smith.models.datasets.versions.VersionRetrieveDiffParams
 import com.langchain.smith.models.datasets.versions.VersionRetrieveDiffResponse
 import java.util.function.Consumer
@@ -38,6 +41,13 @@ class VersionServiceImpl internal constructor(private val clientOptions: ClientO
     override fun list(params: VersionListParams, requestOptions: RequestOptions): VersionListPage =
         // get /api/v1/datasets/{dataset_id}/versions
         withRawResponse().list(params, requestOptions).parse()
+
+    override fun listV2(
+        params: VersionListV2Params,
+        requestOptions: RequestOptions,
+    ): VersionListV2Page =
+        // get /api/v2/datasets/{dataset_id}/versions
+        withRawResponse().listV2(params, requestOptions).parse()
 
     override fun retrieveDiff(
         params: VersionRetrieveDiffParams,
@@ -91,6 +101,43 @@ class VersionServiceImpl internal constructor(private val clientOptions: ClientO
                             .service(VersionServiceImpl(clientOptions))
                             .params(params)
                             .items(it)
+                            .build()
+                    }
+            }
+        }
+
+        private val listV2Handler: Handler<VersionListV2PageResponse> =
+            jsonHandler<VersionListV2PageResponse>(clientOptions.jsonMapper)
+
+        override fun listV2(
+            params: VersionListV2Params,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<VersionListV2Page> {
+            // We check here instead of in the params builder because this can be specified
+            // positionally or in the params class.
+            checkRequired("datasetId", params.datasetId().getOrNull())
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.GET)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("api", "v2", "datasets", params._pathParam(0), "versions")
+                    .build()
+                    .prepare(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            val response = clientOptions.httpClient.execute(request, requestOptions)
+            return errorHandler.handle(response).parseable {
+                response
+                    .use { listV2Handler.handle(it) }
+                    .also {
+                        if (requestOptions.responseValidation!!) {
+                            it.validate()
+                        }
+                    }
+                    .let {
+                        VersionListV2Page.builder()
+                            .service(VersionServiceImpl(clientOptions))
+                            .params(params)
+                            .response(it)
                             .build()
                     }
             }

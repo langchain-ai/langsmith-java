@@ -28,6 +28,22 @@ internal class VersionServiceAsyncTest {
 
     @Disabled("Mock server tests are disabled")
     @Test
+    fun listV2() {
+        val client =
+            LangsmithOkHttpClientAsync.builder()
+                .apiKey("My API Key")
+                .tenantId("My Tenant ID")
+                .build()
+        val versionServiceAsync = client.datasets().versions()
+
+        val pageFuture = versionServiceAsync.listV2("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+
+        val page = pageFuture.get()
+        page.response().validate()
+    }
+
+    @Disabled("Mock server tests are disabled")
+    @Test
     fun retrieveDiff() {
         val client =
             LangsmithOkHttpClientAsync.builder()

@@ -7,6 +7,8 @@ import com.langchain.smith.core.RequestOptions
 import com.langchain.smith.core.http.HttpResponseFor
 import com.langchain.smith.models.datasets.versions.VersionListPageAsync
 import com.langchain.smith.models.datasets.versions.VersionListParams
+import com.langchain.smith.models.datasets.versions.VersionListV2PageAsync
+import com.langchain.smith.models.datasets.versions.VersionListV2Params
 import com.langchain.smith.models.datasets.versions.VersionRetrieveDiffParams
 import com.langchain.smith.models.datasets.versions.VersionRetrieveDiffResponse
 import java.util.concurrent.CompletableFuture
@@ -60,6 +62,47 @@ interface VersionServiceAsync {
         requestOptions: RequestOptions,
     ): CompletableFuture<VersionListPageAsync> =
         list(datasetId, VersionListParams.none(), requestOptions)
+
+    /**
+     * Returns one page of the versions of a dataset, newest first. A version is the state of the
+     * dataset after a change to its examples; its as_of is the time of that change, and its tags
+     * are the tags pointing at it. Pass the next_cursor of a response as cursor, with the same
+     * search and example_id, to get the next page. next_cursor is null on the last page. Requires
+     * permission to read the dataset.
+     */
+    fun listV2(datasetId: String): CompletableFuture<VersionListV2PageAsync> =
+        listV2(datasetId, VersionListV2Params.none())
+
+    /** @see listV2 */
+    fun listV2(
+        datasetId: String,
+        params: VersionListV2Params = VersionListV2Params.none(),
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): CompletableFuture<VersionListV2PageAsync> =
+        listV2(params.toBuilder().datasetId(datasetId).build(), requestOptions)
+
+    /** @see listV2 */
+    fun listV2(
+        datasetId: String,
+        params: VersionListV2Params = VersionListV2Params.none(),
+    ): CompletableFuture<VersionListV2PageAsync> = listV2(datasetId, params, RequestOptions.none())
+
+    /** @see listV2 */
+    fun listV2(
+        params: VersionListV2Params,
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): CompletableFuture<VersionListV2PageAsync>
+
+    /** @see listV2 */
+    fun listV2(params: VersionListV2Params): CompletableFuture<VersionListV2PageAsync> =
+        listV2(params, RequestOptions.none())
+
+    /** @see listV2 */
+    fun listV2(
+        datasetId: String,
+        requestOptions: RequestOptions,
+    ): CompletableFuture<VersionListV2PageAsync> =
+        listV2(datasetId, VersionListV2Params.none(), requestOptions)
 
     /** Get diff between two dataset versions. */
     fun retrieveDiff(
@@ -141,6 +184,47 @@ interface VersionServiceAsync {
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<VersionListPageAsync>> =
             list(datasetId, VersionListParams.none(), requestOptions)
+
+        /**
+         * Returns a raw HTTP response for `get /api/v2/datasets/{dataset_id}/versions`, but is
+         * otherwise the same as [VersionServiceAsync.listV2].
+         */
+        fun listV2(datasetId: String): CompletableFuture<HttpResponseFor<VersionListV2PageAsync>> =
+            listV2(datasetId, VersionListV2Params.none())
+
+        /** @see listV2 */
+        fun listV2(
+            datasetId: String,
+            params: VersionListV2Params = VersionListV2Params.none(),
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): CompletableFuture<HttpResponseFor<VersionListV2PageAsync>> =
+            listV2(params.toBuilder().datasetId(datasetId).build(), requestOptions)
+
+        /** @see listV2 */
+        fun listV2(
+            datasetId: String,
+            params: VersionListV2Params = VersionListV2Params.none(),
+        ): CompletableFuture<HttpResponseFor<VersionListV2PageAsync>> =
+            listV2(datasetId, params, RequestOptions.none())
+
+        /** @see listV2 */
+        fun listV2(
+            params: VersionListV2Params,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): CompletableFuture<HttpResponseFor<VersionListV2PageAsync>>
+
+        /** @see listV2 */
+        fun listV2(
+            params: VersionListV2Params
+        ): CompletableFuture<HttpResponseFor<VersionListV2PageAsync>> =
+            listV2(params, RequestOptions.none())
+
+        /** @see listV2 */
+        fun listV2(
+            datasetId: String,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<VersionListV2PageAsync>> =
+            listV2(datasetId, VersionListV2Params.none(), requestOptions)
 
         /**
          * Returns a raw HTTP response for `get /api/v1/datasets/{dataset_id}/versions/diff`, but is

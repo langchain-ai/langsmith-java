@@ -18,6 +18,9 @@ import com.langchain.smith.core.prepareAsync
 import com.langchain.smith.models.datasets.DatasetVersion
 import com.langchain.smith.models.datasets.versions.VersionListPageAsync
 import com.langchain.smith.models.datasets.versions.VersionListParams
+import com.langchain.smith.models.datasets.versions.VersionListV2PageAsync
+import com.langchain.smith.models.datasets.versions.VersionListV2PageResponse
+import com.langchain.smith.models.datasets.versions.VersionListV2Params
 import com.langchain.smith.models.datasets.versions.VersionRetrieveDiffParams
 import com.langchain.smith.models.datasets.versions.VersionRetrieveDiffResponse
 import java.util.concurrent.CompletableFuture
@@ -42,6 +45,13 @@ class VersionServiceAsyncImpl internal constructor(private val clientOptions: Cl
     ): CompletableFuture<VersionListPageAsync> =
         // get /api/v1/datasets/{dataset_id}/versions
         withRawResponse().list(params, requestOptions).thenApply { it.parse() }
+
+    override fun listV2(
+        params: VersionListV2Params,
+        requestOptions: RequestOptions,
+    ): CompletableFuture<VersionListV2PageAsync> =
+        // get /api/v2/datasets/{dataset_id}/versions
+        withRawResponse().listV2(params, requestOptions).thenApply { it.parse() }
 
     override fun retrieveDiff(
         params: VersionRetrieveDiffParams,
@@ -98,6 +108,47 @@ class VersionServiceAsyncImpl internal constructor(private val clientOptions: Cl
                                     .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
                                     .params(params)
                                     .items(it)
+                                    .build()
+                            }
+                    }
+                }
+        }
+
+        private val listV2Handler: Handler<VersionListV2PageResponse> =
+            jsonHandler<VersionListV2PageResponse>(clientOptions.jsonMapper)
+
+        override fun listV2(
+            params: VersionListV2Params,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<VersionListV2PageAsync>> {
+            // We check here instead of in the params builder because this can be specified
+            // positionally or in the params class.
+            checkRequired("datasetId", params.datasetId().getOrNull())
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.GET)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("api", "v2", "datasets", params._pathParam(0), "versions")
+                    .build()
+                    .prepareAsync(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            return request
+                .thenComposeAsync { clientOptions.httpClient.executeAsync(it, requestOptions) }
+                .thenApply { response ->
+                    errorHandler.handle(response).parseable {
+                        response
+                            .use { listV2Handler.handle(it) }
+                            .also {
+                                if (requestOptions.responseValidation!!) {
+                                    it.validate()
+                                }
+                            }
+                            .let {
+                                VersionListV2PageAsync.builder()
+                                    .service(VersionServiceAsyncImpl(clientOptions))
+                                    .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
+                                    .params(params)
+                                    .response(it)
                                     .build()
                             }
                     }
