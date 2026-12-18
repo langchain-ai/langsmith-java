@@ -28,6 +28,7 @@ private constructor(
     private val displayName: JsonField<String>,
     private val isDeleted: JsonField<Boolean>,
     private val isPersonal: JsonField<Boolean>,
+    private val dataPlaneFrontendEnabled: JsonField<Boolean>,
     private val dataPlaneName: JsonField<String>,
     private val dataPlaneRegion: JsonField<String>,
     private val dataPlaneUrl: JsonField<String>,
@@ -55,6 +56,9 @@ private constructor(
         @JsonProperty("is_personal")
         @ExcludeMissing
         isPersonal: JsonField<Boolean> = JsonMissing.of(),
+        @JsonProperty("data_plane_frontend_enabled")
+        @ExcludeMissing
+        dataPlaneFrontendEnabled: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("data_plane_name")
         @ExcludeMissing
         dataPlaneName: JsonField<String> = JsonMissing.of(),
@@ -82,6 +86,7 @@ private constructor(
         displayName,
         isDeleted,
         isPersonal,
+        dataPlaneFrontendEnabled,
         dataPlaneName,
         dataPlaneRegion,
         dataPlaneUrl,
@@ -123,6 +128,13 @@ private constructor(
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
     fun isPersonal(): Boolean = isPersonal.getRequired("is_personal")
+
+    /**
+     * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun dataPlaneFrontendEnabled(): Optional<Boolean> =
+        dataPlaneFrontendEnabled.getOptional("data_plane_frontend_enabled")
 
     /**
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -216,6 +228,16 @@ private constructor(
      * Unlike [isPersonal], this method doesn't throw if the JSON field has an unexpected type.
      */
     @JsonProperty("is_personal") @ExcludeMissing fun _isPersonal(): JsonField<Boolean> = isPersonal
+
+    /**
+     * Returns the raw JSON value of [dataPlaneFrontendEnabled].
+     *
+     * Unlike [dataPlaneFrontendEnabled], this method doesn't throw if the JSON field has an
+     * unexpected type.
+     */
+    @JsonProperty("data_plane_frontend_enabled")
+    @ExcludeMissing
+    fun _dataPlaneFrontendEnabled(): JsonField<Boolean> = dataPlaneFrontendEnabled
 
     /**
      * Returns the raw JSON value of [dataPlaneName].
@@ -332,6 +354,7 @@ private constructor(
         private var displayName: JsonField<String>? = null
         private var isDeleted: JsonField<Boolean>? = null
         private var isPersonal: JsonField<Boolean>? = null
+        private var dataPlaneFrontendEnabled: JsonField<Boolean> = JsonMissing.of()
         private var dataPlaneName: JsonField<String> = JsonMissing.of()
         private var dataPlaneRegion: JsonField<String> = JsonMissing.of()
         private var dataPlaneUrl: JsonField<String> = JsonMissing.of()
@@ -350,6 +373,7 @@ private constructor(
             displayName = workspaceUpdateResponse.displayName
             isDeleted = workspaceUpdateResponse.isDeleted
             isPersonal = workspaceUpdateResponse.isPersonal
+            dataPlaneFrontendEnabled = workspaceUpdateResponse.dataPlaneFrontendEnabled
             dataPlaneName = workspaceUpdateResponse.dataPlaneName
             dataPlaneRegion = workspaceUpdateResponse.dataPlaneRegion
             dataPlaneUrl = workspaceUpdateResponse.dataPlaneUrl
@@ -415,6 +439,20 @@ private constructor(
          * value.
          */
         fun isPersonal(isPersonal: JsonField<Boolean>) = apply { this.isPersonal = isPersonal }
+
+        fun dataPlaneFrontendEnabled(dataPlaneFrontendEnabled: Boolean) =
+            dataPlaneFrontendEnabled(JsonField.of(dataPlaneFrontendEnabled))
+
+        /**
+         * Sets [Builder.dataPlaneFrontendEnabled] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.dataPlaneFrontendEnabled] with a well-typed [Boolean]
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
+         */
+        fun dataPlaneFrontendEnabled(dataPlaneFrontendEnabled: JsonField<Boolean>) = apply {
+            this.dataPlaneFrontendEnabled = dataPlaneFrontendEnabled
+        }
 
         fun dataPlaneName(dataPlaneName: String?) =
             dataPlaneName(JsonField.ofNullable(dataPlaneName))
@@ -610,6 +648,7 @@ private constructor(
                 checkRequired("displayName", displayName),
                 checkRequired("isDeleted", isDeleted),
                 checkRequired("isPersonal", isPersonal),
+                dataPlaneFrontendEnabled,
                 dataPlaneName,
                 dataPlaneRegion,
                 dataPlaneUrl,
@@ -643,6 +682,7 @@ private constructor(
         displayName()
         isDeleted()
         isPersonal()
+        dataPlaneFrontendEnabled()
         dataPlaneName()
         dataPlaneRegion()
         dataPlaneUrl()
@@ -675,6 +715,7 @@ private constructor(
             (if (displayName.asKnown().isPresent) 1 else 0) +
             (if (isDeleted.asKnown().isPresent) 1 else 0) +
             (if (isPersonal.asKnown().isPresent) 1 else 0) +
+            (if (dataPlaneFrontendEnabled.asKnown().isPresent) 1 else 0) +
             (if (dataPlaneName.asKnown().isPresent) 1 else 0) +
             (if (dataPlaneRegion.asKnown().isPresent) 1 else 0) +
             (if (dataPlaneUrl.asKnown().isPresent) 1 else 0) +
@@ -696,6 +737,7 @@ private constructor(
             displayName == other.displayName &&
             isDeleted == other.isDeleted &&
             isPersonal == other.isPersonal &&
+            dataPlaneFrontendEnabled == other.dataPlaneFrontendEnabled &&
             dataPlaneName == other.dataPlaneName &&
             dataPlaneRegion == other.dataPlaneRegion &&
             dataPlaneUrl == other.dataPlaneUrl &&
@@ -715,6 +757,7 @@ private constructor(
             displayName,
             isDeleted,
             isPersonal,
+            dataPlaneFrontendEnabled,
             dataPlaneName,
             dataPlaneRegion,
             dataPlaneUrl,
@@ -731,5 +774,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "WorkspaceUpdateResponse{id=$id, createdAt=$createdAt, displayName=$displayName, isDeleted=$isDeleted, isPersonal=$isPersonal, dataPlaneName=$dataPlaneName, dataPlaneRegion=$dataPlaneRegion, dataPlaneUrl=$dataPlaneUrl, organizationId=$organizationId, permissions=$permissions, readOnly=$readOnly, roleId=$roleId, roleName=$roleName, tenantHandle=$tenantHandle, additionalProperties=$additionalProperties}"
+        "WorkspaceUpdateResponse{id=$id, createdAt=$createdAt, displayName=$displayName, isDeleted=$isDeleted, isPersonal=$isPersonal, dataPlaneFrontendEnabled=$dataPlaneFrontendEnabled, dataPlaneName=$dataPlaneName, dataPlaneRegion=$dataPlaneRegion, dataPlaneUrl=$dataPlaneUrl, organizationId=$organizationId, permissions=$permissions, readOnly=$readOnly, roleId=$roleId, roleName=$roleName, tenantHandle=$tenantHandle, additionalProperties=$additionalProperties}"
 }
