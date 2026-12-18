@@ -22,9 +22,9 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * Updates supplied fields and returns the refreshed resource without optional run statistics.
- * Omitted fields remain unchanged. Null clears description, default_dataset_id, end_time, or extra.
- * Extra merges top-level keys; null values remove keys.
+ * Updates the supplied fields of a tracing project or experiment and returns the refreshed project
+ * without optional run statistics. Omitted fields remain unchanged. Null clears description,
+ * default_dataset_id, end_time, or extra. Extra merges top-level keys; null values remove keys.
  */
 class SessionUpdateV2Params
 private constructor(
@@ -37,24 +37,33 @@ private constructor(
     fun sessionId(): Optional<String> = Optional.ofNullable(sessionId)
 
     /**
+     * The project's default dataset, used when adding its runs to a dataset. Null clears it.
+     *
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
     fun defaultDatasetId(): Optional<String> = body.defaultDatasetId()
 
     /**
+     * Project description. Null clears it.
+     *
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
     fun description(): Optional<String> = body.description()
 
     /**
+     * When the project ended, as an ISO 8601 timestamp. Null clears it.
+     *
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
     fun endTime(): Optional<OffsetDateTime> = body.endTime()
 
     /**
+     * Project metadata. Its top-level keys are merged into the existing value; a key set to null is
+     * removed. Null clears all of it.
+     *
      * This arbitrary value can be deserialized into a custom type using the `convert` method:
      * ```java
      * MyClass myObject = sessionUpdateV2Params.extra().convert(MyClass.class);
@@ -63,18 +72,27 @@ private constructor(
     fun _extra(): JsonValue = body._extra()
 
     /**
+     * Retention in days for traces while trace_tier is LONG_LIVED. One of the deployment's allowed
+     * values (allowed_longlived_ttl_days in /info). The value is kept while trace_tier is
+     * SHORT_LIVED. Null means the project uses the workspace retention.
+     *
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
     fun longlivedTtlDays(): Optional<Long> = body.longlivedTtlDays()
 
     /**
+     * New project name. Cannot be null.
+     *
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
     fun name(): Optional<String> = body.name()
 
     /**
+     * Retention tier for new traces: LONG_LIVED or SHORT_LIVED. Changing it requires the permission
+     * to increase or decrease the project's trace tier.
+     *
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
@@ -177,6 +195,9 @@ private constructor(
          */
         fun body(body: Body) = apply { this.body = body.toBuilder() }
 
+        /**
+         * The project's default dataset, used when adding its runs to a dataset. Null clears it.
+         */
         fun defaultDatasetId(defaultDatasetId: String?) = apply {
             body.defaultDatasetId(defaultDatasetId)
         }
@@ -196,6 +217,7 @@ private constructor(
             body.defaultDatasetId(defaultDatasetId)
         }
 
+        /** Project description. Null clears it. */
         fun description(description: String?) = apply { body.description(description) }
 
         /** Alias for calling [Builder.description] with `description.orElse(null)`. */
@@ -210,6 +232,7 @@ private constructor(
          */
         fun description(description: JsonField<String>) = apply { body.description(description) }
 
+        /** When the project ended, as an ISO 8601 timestamp. Null clears it. */
         fun endTime(endTime: OffsetDateTime?) = apply { body.endTime(endTime) }
 
         /** Alias for calling [Builder.endTime] with `endTime.orElse(null)`. */
@@ -224,8 +247,17 @@ private constructor(
          */
         fun endTime(endTime: JsonField<OffsetDateTime>) = apply { body.endTime(endTime) }
 
+        /**
+         * Project metadata. Its top-level keys are merged into the existing value; a key set to
+         * null is removed. Null clears all of it.
+         */
         fun extra(extra: JsonValue) = apply { body.extra(extra) }
 
+        /**
+         * Retention in days for traces while trace_tier is LONG_LIVED. One of the deployment's
+         * allowed values (allowed_longlived_ttl_days in /info). The value is kept while trace_tier
+         * is SHORT_LIVED. Null means the project uses the workspace retention.
+         */
         fun longlivedTtlDays(longlivedTtlDays: Long?) = apply {
             body.longlivedTtlDays(longlivedTtlDays)
         }
@@ -252,6 +284,7 @@ private constructor(
             body.longlivedTtlDays(longlivedTtlDays)
         }
 
+        /** New project name. Cannot be null. */
         fun name(name: String) = apply { body.name(name) }
 
         /**
@@ -262,6 +295,10 @@ private constructor(
          */
         fun name(name: JsonField<String>) = apply { body.name(name) }
 
+        /**
+         * Retention tier for new traces: LONG_LIVED or SHORT_LIVED. Changing it requires the
+         * permission to increase or decrease the project's trace tier.
+         */
         fun traceTier(traceTier: TraceTier) = apply { body.traceTier(traceTier) }
 
         /**
@@ -460,6 +497,8 @@ private constructor(
         )
 
         /**
+         * The project's default dataset, used when adding its runs to a dataset. Null clears it.
+         *
          * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
          */
@@ -467,18 +506,25 @@ private constructor(
             defaultDatasetId.getOptional("default_dataset_id")
 
         /**
+         * Project description. Null clears it.
+         *
          * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
          */
         fun description(): Optional<String> = description.getOptional("description")
 
         /**
+         * When the project ended, as an ISO 8601 timestamp. Null clears it.
+         *
          * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
          */
         fun endTime(): Optional<OffsetDateTime> = endTime.getOptional("end_time")
 
         /**
+         * Project metadata. Its top-level keys are merged into the existing value; a key set to
+         * null is removed. Null clears all of it.
+         *
          * This arbitrary value can be deserialized into a custom type using the `convert` method:
          * ```java
          * MyClass myObject = body.extra().convert(MyClass.class);
@@ -487,18 +533,27 @@ private constructor(
         @JsonProperty("extra") @ExcludeMissing fun _extra(): JsonValue = extra
 
         /**
+         * Retention in days for traces while trace_tier is LONG_LIVED. One of the deployment's
+         * allowed values (allowed_longlived_ttl_days in /info). The value is kept while trace_tier
+         * is SHORT_LIVED. Null means the project uses the workspace retention.
+         *
          * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
          */
         fun longlivedTtlDays(): Optional<Long> = longlivedTtlDays.getOptional("longlived_ttl_days")
 
         /**
+         * New project name. Cannot be null.
+         *
          * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
          */
         fun name(): Optional<String> = name.getOptional("name")
 
         /**
+         * Retention tier for new traces: LONG_LIVED or SHORT_LIVED. Changing it requires the
+         * permission to increase or decrease the project's trace tier.
+         *
          * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
          */
@@ -600,6 +655,10 @@ private constructor(
                 additionalProperties = body.additionalProperties.toMutableMap()
             }
 
+            /**
+             * The project's default dataset, used when adding its runs to a dataset. Null clears
+             * it.
+             */
             fun defaultDatasetId(defaultDatasetId: String?) =
                 defaultDatasetId(JsonField.ofNullable(defaultDatasetId))
 
@@ -620,6 +679,7 @@ private constructor(
                 this.defaultDatasetId = defaultDatasetId
             }
 
+            /** Project description. Null clears it. */
             fun description(description: String?) = description(JsonField.ofNullable(description))
 
             /** Alias for calling [Builder.description] with `description.orElse(null)`. */
@@ -636,6 +696,7 @@ private constructor(
                 this.description = description
             }
 
+            /** When the project ended, as an ISO 8601 timestamp. Null clears it. */
             fun endTime(endTime: OffsetDateTime?) = endTime(JsonField.ofNullable(endTime))
 
             /** Alias for calling [Builder.endTime] with `endTime.orElse(null)`. */
@@ -650,8 +711,17 @@ private constructor(
              */
             fun endTime(endTime: JsonField<OffsetDateTime>) = apply { this.endTime = endTime }
 
+            /**
+             * Project metadata. Its top-level keys are merged into the existing value; a key set to
+             * null is removed. Null clears all of it.
+             */
             fun extra(extra: JsonValue) = apply { this.extra = extra }
 
+            /**
+             * Retention in days for traces while trace_tier is LONG_LIVED. One of the deployment's
+             * allowed values (allowed_longlived_ttl_days in /info). The value is kept while
+             * trace_tier is SHORT_LIVED. Null means the project uses the workspace retention.
+             */
             fun longlivedTtlDays(longlivedTtlDays: Long?) =
                 longlivedTtlDays(JsonField.ofNullable(longlivedTtlDays))
 
@@ -680,6 +750,7 @@ private constructor(
                 this.longlivedTtlDays = longlivedTtlDays
             }
 
+            /** New project name. Cannot be null. */
             fun name(name: String) = name(JsonField.of(name))
 
             /**
@@ -691,6 +762,10 @@ private constructor(
              */
             fun name(name: JsonField<String>) = apply { this.name = name }
 
+            /**
+             * Retention tier for new traces: LONG_LIVED or SHORT_LIVED. Changing it requires the
+             * permission to increase or decrease the project's trace tier.
+             */
             fun traceTier(traceTier: TraceTier) = traceTier(JsonField.of(traceTier))
 
             /**
@@ -822,6 +897,10 @@ private constructor(
             "Body{defaultDatasetId=$defaultDatasetId, description=$description, endTime=$endTime, extra=$extra, longlivedTtlDays=$longlivedTtlDays, name=$name, traceTier=$traceTier, additionalProperties=$additionalProperties}"
     }
 
+    /**
+     * Retention tier for new traces: LONG_LIVED or SHORT_LIVED. Changing it requires the permission
+     * to increase or decrease the project's trace tier.
+     */
     class TraceTier @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
 
         /**

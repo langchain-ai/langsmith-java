@@ -473,9 +473,10 @@ interface SessionServiceAsync {
         retrieveV2(sessionId, SessionRetrieveV2Params.none(), requestOptions)
 
     /**
-     * Updates supplied fields and returns the refreshed resource without optional run statistics.
-     * Omitted fields remain unchanged. Null clears description, default_dataset_id, end_time, or
-     * extra. Extra merges top-level keys; null values remove keys.
+     * Updates the supplied fields of a tracing project or experiment and returns the refreshed
+     * project without optional run statistics. Omitted fields remain unchanged. Null clears
+     * description, default_dataset_id, end_time, or extra. Extra merges top-level keys; null values
+     * remove keys.
      */
     fun updateV2(sessionId: String): CompletableFuture<Session> =
         updateV2(sessionId, SessionUpdateV2Params.none())
