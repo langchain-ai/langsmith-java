@@ -56,6 +56,8 @@ import com.langchain.smith.services.blocking.runs.ShareService
 import com.langchain.smith.services.blocking.runs.ShareServiceImpl
 import com.langchain.smith.services.blocking.runs.StreamingService
 import com.langchain.smith.services.blocking.runs.StreamingServiceImpl
+import com.langchain.smith.services.blocking.runs.UserService
+import com.langchain.smith.services.blocking.runs.UserServiceImpl
 import com.langchain.smith.services.isZstdCompressionEnabled
 import com.langchain.smith.services.shouldDefaultRunCompressionEnabled
 import java.util.concurrent.CompletableFuture
@@ -87,6 +89,8 @@ class RunServiceImpl internal constructor(private val clientOptions: ClientOptio
     private val streaming: StreamingService by lazy { StreamingServiceImpl(clientOptions) }
 
     private val share: ShareService by lazy { ShareServiceImpl(clientOptions) }
+
+    private val users: UserService by lazy { UserServiceImpl(clientOptions) }
 
     override fun withRawResponse(): RunService.WithRawResponse = withRawResponse
 
@@ -140,6 +144,8 @@ class RunServiceImpl internal constructor(private val clientOptions: ClientOptio
     override fun streaming(): StreamingService = streaming
 
     override fun share(): ShareService = share
+
+    override fun users(): UserService = users
 
     override fun create(
         params: RunCreateParams,
@@ -293,6 +299,10 @@ class RunServiceImpl internal constructor(private val clientOptions: ClientOptio
             ShareServiceImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val users: UserService.WithRawResponse by lazy {
+            UserServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
         override fun withOptions(
             modifier: Consumer<ClientOptions.Builder>
         ): RunService.WithRawResponse =
@@ -303,6 +313,8 @@ class RunServiceImpl internal constructor(private val clientOptions: ClientOptio
         override fun streaming(): StreamingService.WithRawResponse = streaming
 
         override fun share(): ShareService.WithRawResponse = share
+
+        override fun users(): UserService.WithRawResponse = users
 
         private val createHandler: Handler<RunCreateResponse> =
             jsonHandler<RunCreateResponse>(clientOptions.jsonMapper)

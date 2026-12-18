@@ -33,6 +33,7 @@ import com.langchain.smith.models.runs.RunUpdateResponse
 import com.langchain.smith.services.async.runs.RuleServiceAsync
 import com.langchain.smith.services.async.runs.ShareServiceAsync
 import com.langchain.smith.services.async.runs.StreamingServiceAsync
+import com.langchain.smith.services.async.runs.UserServiceAsync
 import java.util.concurrent.CompletableFuture
 import java.util.function.Consumer
 
@@ -58,6 +59,8 @@ interface RunServiceAsync {
 
     /** Flushes any queued runs, completing when all pending requests have been sent. */
     fun flush(): CompletableFuture<Void?> = CompletableFuture.completedFuture(null)
+
+    fun users(): UserServiceAsync
 
     /**
      * Queues a single run for ingestion. The request body must be a JSON-encoded run object that
@@ -463,6 +466,8 @@ interface RunServiceAsync {
         fun streaming(): StreamingServiceAsync.WithRawResponse
 
         fun share(): ShareServiceAsync.WithRawResponse
+
+        fun users(): UserServiceAsync.WithRawResponse
 
         /**
          * Returns a raw HTTP response for `post /api/v1/runs`, but is otherwise the same as

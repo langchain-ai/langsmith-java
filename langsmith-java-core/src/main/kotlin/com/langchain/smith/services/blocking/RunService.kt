@@ -34,6 +34,7 @@ import com.langchain.smith.models.runs.RunUpdateResponse
 import com.langchain.smith.services.blocking.runs.RuleService
 import com.langchain.smith.services.blocking.runs.ShareService
 import com.langchain.smith.services.blocking.runs.StreamingService
+import com.langchain.smith.services.blocking.runs.UserService
 import java.util.function.Consumer
 
 interface RunService {
@@ -58,6 +59,8 @@ interface RunService {
 
     /** Flushes any queued runs, blocking until all pending requests have been sent. */
     fun flush() {}
+
+    fun users(): UserService
 
     /**
      * Queues a single run for ingestion. The request body must be a JSON-encoded run object that
@@ -446,6 +449,8 @@ interface RunService {
 
         /** Flushes any queued runs, blocking until all pending requests have been sent. */
         fun flush() {}
+
+        fun users(): UserService.WithRawResponse
 
         /**
          * Returns a raw HTTP response for `post /api/v1/runs`, but is otherwise the same as
