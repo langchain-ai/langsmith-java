@@ -43,6 +43,7 @@ internal class SnapshotServiceTest {
                             .workDir("work_dir")
                             .build()
                     )
+                    .startupCommand("string")
                     .tag("tag")
                     .build()
             )

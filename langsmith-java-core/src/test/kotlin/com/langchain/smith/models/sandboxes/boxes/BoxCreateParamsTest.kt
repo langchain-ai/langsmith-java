@@ -258,6 +258,7 @@ internal class BoxCreateParamsTest {
             .snapshot("snapshot")
             .snapshotId("snapshot_id")
             .snapshotName("snapshot_name")
+            .startupCommand("string")
             .addTagValueId("string")
             .vcpus(0L)
             .addVolume(
@@ -529,6 +530,7 @@ internal class BoxCreateParamsTest {
                 .snapshot("snapshot")
                 .snapshotId("snapshot_id")
                 .snapshotName("snapshot_name")
+                .startupCommand("string")
                 .addTagValueId("string")
                 .vcpus(0L)
                 .addVolume(
@@ -792,6 +794,8 @@ internal class BoxCreateParamsTest {
         assertThat(body.snapshot()).contains("snapshot")
         assertThat(body.snapshotId()).contains("snapshot_id")
         assertThat(body.snapshotName()).contains("snapshot_name")
+        assertThat(body.startupCommand())
+            .contains(BoxCreateParams.StartupCommand.ofString("string"))
         assertThat(body.tagValueIds().getOrNull()).containsExactly("string")
         assertThat(body.vcpus()).contains(0L)
         assertThat(body.volumes().getOrNull())

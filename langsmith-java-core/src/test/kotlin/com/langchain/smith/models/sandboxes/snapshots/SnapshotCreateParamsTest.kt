@@ -34,6 +34,7 @@ internal class SnapshotCreateParamsTest {
                     .workDir("work_dir")
                     .build()
             )
+            .startupCommand("string")
             .tag("tag")
             .build()
     }
@@ -65,6 +66,7 @@ internal class SnapshotCreateParamsTest {
                         .workDir("work_dir")
                         .build()
                 )
+                .startupCommand("string")
                 .tag("tag")
                 .build()
 
@@ -95,6 +97,8 @@ internal class SnapshotCreateParamsTest {
                     .workDir("work_dir")
                     .build()
             )
+        assertThat(body.startupCommand())
+            .contains(SnapshotCreateParams.StartupCommand.ofString("string"))
         assertThat(body.tag()).contains("tag")
     }
 

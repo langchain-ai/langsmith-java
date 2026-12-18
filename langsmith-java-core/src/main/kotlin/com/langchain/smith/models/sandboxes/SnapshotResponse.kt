@@ -6,12 +6,23 @@ import com.fasterxml.jackson.annotation.JsonAnyGetter
 import com.fasterxml.jackson.annotation.JsonAnySetter
 import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonProperty
+import com.fasterxml.jackson.core.JsonGenerator
+import com.fasterxml.jackson.core.ObjectCodec
+import com.fasterxml.jackson.databind.JsonNode
+import com.fasterxml.jackson.databind.SerializerProvider
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize
+import com.fasterxml.jackson.databind.annotation.JsonSerialize
+import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
+import com.langchain.smith.core.BaseDeserializer
+import com.langchain.smith.core.BaseSerializer
 import com.langchain.smith.core.Enum
 import com.langchain.smith.core.ExcludeMissing
 import com.langchain.smith.core.JsonField
 import com.langchain.smith.core.JsonMissing
 import com.langchain.smith.core.JsonValue
+import com.langchain.smith.core.allMaxBy
 import com.langchain.smith.core.checkKnown
+import com.langchain.smith.core.getOrThrow
 import com.langchain.smith.core.toImmutable
 import com.langchain.smith.errors.LangChainInvalidDataException
 import java.util.Collections
@@ -41,6 +52,7 @@ private constructor(
     private val registryId: JsonField<String>,
     private val runConfig: JsonField<RunConfig>,
     private val sourceSandboxId: JsonField<String>,
+    private val startupCommand: JsonField<StartupCommand>,
     private val status: JsonField<String>,
     private val statusMessage: JsonField<String>,
     private val tags: JsonField<List<String>>,
@@ -97,6 +109,9 @@ private constructor(
         @JsonProperty("source_sandbox_id")
         @ExcludeMissing
         sourceSandboxId: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("startup_command")
+        @ExcludeMissing
+        startupCommand: JsonField<StartupCommand> = JsonMissing.of(),
         @JsonProperty("status") @ExcludeMissing status: JsonField<String> = JsonMissing.of(),
         @JsonProperty("status_message")
         @ExcludeMissing
@@ -123,6 +138,7 @@ private constructor(
         registryId,
         runConfig,
         sourceSandboxId,
+        startupCommand,
         status,
         statusMessage,
         tags,
@@ -275,6 +291,15 @@ private constructor(
      *   server responded with an unexpected value).
      */
     fun sourceSandboxId(): Optional<String> = sourceSandboxId.getOptional("source_sandbox_id")
+
+    /**
+     * StartupCommand is what sandboxes from this snapshot keep running in the background, unless
+     * their create request sets their own. Absent when it carries none.
+     *
+     * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun startupCommand(): Optional<StartupCommand> = startupCommand.getOptional("startup_command")
 
     /**
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -457,6 +482,15 @@ private constructor(
     fun _sourceSandboxId(): JsonField<String> = sourceSandboxId
 
     /**
+     * Returns the raw JSON value of [startupCommand].
+     *
+     * Unlike [startupCommand], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("startup_command")
+    @ExcludeMissing
+    fun _startupCommand(): JsonField<StartupCommand> = startupCommand
+
+    /**
      * Returns the raw JSON value of [status].
      *
      * Unlike [status], this method doesn't throw if the JSON field has an unexpected type.
@@ -526,6 +560,7 @@ private constructor(
         private var registryId: JsonField<String> = JsonMissing.of()
         private var runConfig: JsonField<RunConfig> = JsonMissing.of()
         private var sourceSandboxId: JsonField<String> = JsonMissing.of()
+        private var startupCommand: JsonField<StartupCommand> = JsonMissing.of()
         private var status: JsonField<String> = JsonMissing.of()
         private var statusMessage: JsonField<String> = JsonMissing.of()
         private var tags: JsonField<MutableList<String>>? = null
@@ -553,6 +588,7 @@ private constructor(
             registryId = snapshotResponse.registryId
             runConfig = snapshotResponse.runConfig
             sourceSandboxId = snapshotResponse.sourceSandboxId
+            startupCommand = snapshotResponse.startupCommand
             status = snapshotResponse.status
             statusMessage = snapshotResponse.statusMessage
             tags = snapshotResponse.tags.map { it.toMutableList() }
@@ -835,6 +871,31 @@ private constructor(
             this.sourceSandboxId = sourceSandboxId
         }
 
+        /**
+         * StartupCommand is what sandboxes from this snapshot keep running in the background,
+         * unless their create request sets their own. Absent when it carries none.
+         */
+        fun startupCommand(startupCommand: StartupCommand) =
+            startupCommand(JsonField.of(startupCommand))
+
+        /**
+         * Sets [Builder.startupCommand] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.startupCommand] with a well-typed [StartupCommand] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun startupCommand(startupCommand: JsonField<StartupCommand>) = apply {
+            this.startupCommand = startupCommand
+        }
+
+        /** Alias for calling [startupCommand] with `StartupCommand.ofString(string)`. */
+        fun startupCommand(string: String) = startupCommand(StartupCommand.ofString(string))
+
+        /** Alias for calling [startupCommand] with `StartupCommand.ofStrings(strings)`. */
+        fun startupCommandOfStrings(strings: List<String>) =
+            startupCommand(StartupCommand.ofStrings(strings))
+
         fun status(status: String) = status(JsonField.of(status))
 
         /**
@@ -940,6 +1001,7 @@ private constructor(
                 registryId,
                 runConfig,
                 sourceSandboxId,
+                startupCommand,
                 status,
                 statusMessage,
                 (tags ?: JsonMissing.of()).map { it.toImmutable() },
@@ -982,6 +1044,7 @@ private constructor(
         registryId()
         runConfig().ifPresent { it.validate() }
         sourceSandboxId()
+        startupCommand().ifPresent { it.validate() }
         status()
         statusMessage()
         tags()
@@ -1023,6 +1086,7 @@ private constructor(
             (if (registryId.asKnown().isPresent) 1 else 0) +
             (runConfig.asKnown().getOrNull()?.validity() ?: 0) +
             (if (sourceSandboxId.asKnown().isPresent) 1 else 0) +
+            (startupCommand.asKnown().getOrNull()?.validity() ?: 0) +
             (if (status.asKnown().isPresent) 1 else 0) +
             (if (statusMessage.asKnown().isPresent) 1 else 0) +
             (tags.asKnown().getOrNull()?.size ?: 0) +
@@ -1772,6 +1836,219 @@ private constructor(
             "RunConfig{envVars=$envVars, user=$user, workDir=$workDir, additionalProperties=$additionalProperties}"
     }
 
+    /**
+     * StartupCommand is what sandboxes from this snapshot keep running in the background, unless
+     * their create request sets their own. Absent when it carries none.
+     */
+    @JsonDeserialize(using = StartupCommand.Deserializer::class)
+    @JsonSerialize(using = StartupCommand.Serializer::class)
+    class StartupCommand
+    private constructor(
+        private val string: String? = null,
+        private val strings: List<String>? = null,
+        private val _json: JsonValue? = null,
+    ) {
+
+        fun string(): Optional<String> = Optional.ofNullable(string)
+
+        fun strings(): Optional<List<String>> = Optional.ofNullable(strings)
+
+        fun isString(): Boolean = string != null
+
+        fun isStrings(): Boolean = strings != null
+
+        fun asString(): String = string.getOrThrow("string")
+
+        fun asStrings(): List<String> = strings.getOrThrow("strings")
+
+        fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
+
+        /**
+         * Maps this instance's current variant to a value of type [T] using the given [visitor].
+         *
+         * Note that this method is _not_ forwards compatible with new variants from the API, unless
+         * [visitor] overrides [Visitor.unknown]. To handle variants not known to this version of
+         * the SDK gracefully, consider overriding [Visitor.unknown]:
+         * ```java
+         * import com.langchain.smith.core.JsonValue;
+         * import java.util.Optional;
+         *
+         * Optional<String> result = startupCommand.accept(new StartupCommand.Visitor<Optional<String>>() {
+         *     @Override
+         *     public Optional<String> visitString(String string) {
+         *         return Optional.of(string.toString());
+         *     }
+         *
+         *     // ...
+         *
+         *     @Override
+         *     public Optional<String> unknown(JsonValue json) {
+         *         // Or inspect the `json`.
+         *         return Optional.empty();
+         *     }
+         * });
+         * ```
+         *
+         * @throws LangChainInvalidDataException if [Visitor.unknown] is not overridden in [visitor]
+         *   and the current variant is unknown.
+         */
+        fun <T> accept(visitor: Visitor<T>): T =
+            when {
+                string != null -> visitor.visitString(string)
+                strings != null -> visitor.visitStrings(strings)
+                else -> visitor.unknown(_json)
+            }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws LangChainInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): StartupCommand = apply {
+            if (validated) {
+                return@apply
+            }
+
+            accept(
+                object : Visitor<Unit> {
+                    override fun visitString(string: String) {}
+
+                    override fun visitStrings(strings: List<String>) {}
+                }
+            )
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: LangChainInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic
+        internal fun validity(): Int =
+            accept(
+                object : Visitor<Int> {
+                    override fun visitString(string: String) = 1
+
+                    override fun visitStrings(strings: List<String>) = strings.size
+
+                    override fun unknown(json: JsonValue?) = 0
+                }
+            )
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is StartupCommand && string == other.string && strings == other.strings
+        }
+
+        override fun hashCode(): Int = Objects.hash(string, strings)
+
+        override fun toString(): String =
+            when {
+                string != null -> "StartupCommand{string=$string}"
+                strings != null -> "StartupCommand{strings=$strings}"
+                _json != null -> "StartupCommand{_unknown=$_json}"
+                else -> throw IllegalStateException("Invalid StartupCommand")
+            }
+
+        companion object {
+
+            @JvmStatic fun ofString(string: String) = StartupCommand(string = string)
+
+            @JvmStatic
+            fun ofStrings(strings: List<String>) = StartupCommand(strings = strings.toImmutable())
+        }
+
+        /**
+         * An interface that defines how to map each variant of [StartupCommand] to a value of type
+         * [T].
+         */
+        interface Visitor<out T> {
+
+            fun visitString(string: String): T
+
+            fun visitStrings(strings: List<String>): T
+
+            /**
+             * Maps an unknown variant of [StartupCommand] to a value of type [T].
+             *
+             * An instance of [StartupCommand] can contain an unknown variant if it was deserialized
+             * from data that doesn't match any known variant. For example, if the SDK is on an
+             * older version than the API, then the API may respond with new variants that the SDK
+             * is unaware of.
+             *
+             * @throws LangChainInvalidDataException in the default implementation.
+             */
+            fun unknown(json: JsonValue?): T {
+                throw LangChainInvalidDataException("Unknown StartupCommand: $json")
+            }
+        }
+
+        internal class Deserializer : BaseDeserializer<StartupCommand>(StartupCommand::class) {
+
+            override fun ObjectCodec.deserialize(node: JsonNode): StartupCommand {
+                val json = JsonValue.fromJsonNode(node)
+
+                val bestMatches =
+                    sequenceOf(
+                            tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                                StartupCommand(string = it, _json = json)
+                            },
+                            tryDeserialize(node, jacksonTypeRef<List<String>>())?.let {
+                                StartupCommand(strings = it, _json = json)
+                            },
+                        )
+                        .filterNotNull()
+                        .allMaxBy { it.validity() }
+                        .toList()
+                return when (bestMatches.size) {
+                    // This can happen if what we're deserializing is completely incompatible with
+                    // all the possible variants (e.g. deserializing from boolean).
+                    0 -> StartupCommand(_json = json)
+                    1 -> bestMatches.single()
+                    // If there's more than one match with the highest validity, then use the first
+                    // completely valid match, or simply the first match if none are completely
+                    // valid.
+                    else -> bestMatches.firstOrNull { it.isValid() } ?: bestMatches.first()
+                }
+            }
+        }
+
+        internal class Serializer : BaseSerializer<StartupCommand>(StartupCommand::class) {
+
+            override fun serialize(
+                value: StartupCommand,
+                generator: JsonGenerator,
+                provider: SerializerProvider,
+            ) {
+                when {
+                    value.string != null -> generator.writeObject(value.string)
+                    value.strings != null -> generator.writeObject(value.strings)
+                    value._json != null -> generator.writeObject(value._json)
+                    else -> throw IllegalStateException("Invalid StartupCommand")
+                }
+            }
+        }
+    }
+
     override fun equals(other: Any?): Boolean {
         if (this === other) {
             return true
@@ -1797,6 +2074,7 @@ private constructor(
             registryId == other.registryId &&
             runConfig == other.runConfig &&
             sourceSandboxId == other.sourceSandboxId &&
+            startupCommand == other.startupCommand &&
             status == other.status &&
             statusMessage == other.statusMessage &&
             tags == other.tags &&
@@ -1825,6 +2103,7 @@ private constructor(
             registryId,
             runConfig,
             sourceSandboxId,
+            startupCommand,
             status,
             statusMessage,
             tags,
@@ -1836,5 +2115,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "SnapshotResponse{id=$id, architecture=$architecture, createdAt=$createdAt, createdBy=$createdBy, description=$description, dockerImage=$dockerImage, fsCapacityBytes=$fsCapacityBytes, fsUsedBytes=$fsUsedBytes, imageDigest=$imageDigest, included=$included, labels=$labels, memorySnapshotSizeBytes=$memorySnapshotSizeBytes, mountConfig=$mountConfig, name=$name, nestedVirtualization=$nestedVirtualization, proxyConfig=$proxyConfig, registryId=$registryId, runConfig=$runConfig, sourceSandboxId=$sourceSandboxId, status=$status, statusMessage=$statusMessage, tags=$tags, updatedAt=$updatedAt, additionalProperties=$additionalProperties}"
+        "SnapshotResponse{id=$id, architecture=$architecture, createdAt=$createdAt, createdBy=$createdBy, description=$description, dockerImage=$dockerImage, fsCapacityBytes=$fsCapacityBytes, fsUsedBytes=$fsUsedBytes, imageDigest=$imageDigest, included=$included, labels=$labels, memorySnapshotSizeBytes=$memorySnapshotSizeBytes, mountConfig=$mountConfig, name=$name, nestedVirtualization=$nestedVirtualization, proxyConfig=$proxyConfig, registryId=$registryId, runConfig=$runConfig, sourceSandboxId=$sourceSandboxId, startupCommand=$startupCommand, status=$status, statusMessage=$statusMessage, tags=$tags, updatedAt=$updatedAt, additionalProperties=$additionalProperties}"
 }

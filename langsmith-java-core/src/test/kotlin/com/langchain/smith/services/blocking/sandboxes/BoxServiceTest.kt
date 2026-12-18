@@ -302,6 +302,7 @@ internal class BoxServiceTest {
                     .snapshot("snapshot")
                     .snapshotId("snapshot_id")
                     .snapshotName("snapshot_name")
+                    .startupCommand("string")
                     .addTagValueId("string")
                     .vcpus(0L)
                     .addVolume(
@@ -467,6 +468,7 @@ internal class BoxServiceTest {
                             .workDir("work_dir")
                             .build()
                     )
+                    .startupCommand("string")
                     .addTagValueId("string")
                     .vcpus(0L)
                     .build()
@@ -552,6 +554,7 @@ internal class BoxServiceTest {
                             .workDir("work_dir")
                             .build()
                     )
+                    .startupCommand("string")
                     .tag("tag")
                     .build()
             )
