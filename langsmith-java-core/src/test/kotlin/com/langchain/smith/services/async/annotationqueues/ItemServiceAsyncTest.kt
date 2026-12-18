@@ -156,7 +156,11 @@ internal class ItemServiceAsyncTest {
 
         val responseFuture =
             itemServiceAsync.deleteAll(
-                ItemDeleteAllParams.builder().queueId("queue_id").addItemId("string").build()
+                ItemDeleteAllParams.builder()
+                    .queueId("queue_id")
+                    .addItemId("string")
+                    .addRunId("string")
+                    .build()
             )
 
         val response = responseFuture.get()

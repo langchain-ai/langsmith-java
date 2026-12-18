@@ -203,8 +203,9 @@ interface ItemService {
         createStatus(queueItemId, ItemCreateStatusParams.none(), requestOptions)
 
     /**
-     * Remove RUN or THREAD items from a single annotation queue by item ID. Both active and
-     * completed items can be removed.
+     * Remove RUN or THREAD items from a single annotation queue by item ID, or remove RUN items by
+     * run ID. Provide item_ids or run_ids, not both. Both active and completed items can be
+     * removed. With run_ids, every item of each run is removed.
      */
     fun deleteAll(queueId: String): ItemDeleteAllResponse =
         deleteAll(queueId, ItemDeleteAllParams.none())

@@ -10,7 +10,11 @@ internal class ItemDeleteAllParamsTest {
 
     @Test
     fun create() {
-        ItemDeleteAllParams.builder().queueId("queue_id").addItemId("string").build()
+        ItemDeleteAllParams.builder()
+            .queueId("queue_id")
+            .addItemId("string")
+            .addRunId("string")
+            .build()
     }
 
     @Test
@@ -24,11 +28,17 @@ internal class ItemDeleteAllParamsTest {
 
     @Test
     fun body() {
-        val params = ItemDeleteAllParams.builder().queueId("queue_id").addItemId("string").build()
+        val params =
+            ItemDeleteAllParams.builder()
+                .queueId("queue_id")
+                .addItemId("string")
+                .addRunId("string")
+                .build()
 
         val body = params._body()
 
         assertThat(body.itemIds().getOrNull()).containsExactly("string")
+        assertThat(body.runIds().getOrNull()).containsExactly("string")
     }
 
     @Test

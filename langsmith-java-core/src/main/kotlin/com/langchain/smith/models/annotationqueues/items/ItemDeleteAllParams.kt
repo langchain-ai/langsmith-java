@@ -22,8 +22,9 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * Remove RUN or THREAD items from a single annotation queue by item ID. Both active and completed
- * items can be removed.
+ * Remove RUN or THREAD items from a single annotation queue by item ID, or remove RUN items by run
+ * ID. Provide item_ids or run_ids, not both. Both active and completed items can be removed. With
+ * run_ids, every item of each run is removed.
  */
 class ItemDeleteAllParams
 private constructor(
@@ -42,11 +43,24 @@ private constructor(
     fun itemIds(): Optional<List<String>> = body.itemIds()
 
     /**
+     * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun runIds(): Optional<List<String>> = body.runIds()
+
+    /**
      * Returns the raw JSON value of [itemIds].
      *
      * Unlike [itemIds], this method doesn't throw if the JSON field has an unexpected type.
      */
     fun _itemIds(): JsonField<List<String>> = body._itemIds()
+
+    /**
+     * Returns the raw JSON value of [runIds].
+     *
+     * Unlike [runIds], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _runIds(): JsonField<List<String>> = body._runIds()
 
     fun _additionalBodyProperties(): Map<String, JsonValue> = body._additionalProperties()
 
@@ -93,6 +107,7 @@ private constructor(
          * This is generally only useful if you are already constructing the body separately.
          * Otherwise, it's more convenient to use the top-level setters instead:
          * - [itemIds]
+         * - [runIds]
          */
         fun body(body: Body) = apply { this.body = body.toBuilder() }
 
@@ -113,6 +128,24 @@ private constructor(
          * @throws IllegalStateException if the field was previously set to a non-list.
          */
         fun addItemId(itemId: String) = apply { body.addItemId(itemId) }
+
+        fun runIds(runIds: List<String>) = apply { body.runIds(runIds) }
+
+        /**
+         * Sets [Builder.runIds] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.runIds] with a well-typed `List<String>` value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun runIds(runIds: JsonField<List<String>>) = apply { body.runIds(runIds) }
+
+        /**
+         * Adds a single [String] to [runIds].
+         *
+         * @throws IllegalStateException if the field was previously set to a non-list.
+         */
+        fun addRunId(runId: String) = apply { body.addRunId(runId) }
 
         fun additionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) = apply {
             body.additionalProperties(additionalBodyProperties)
@@ -261,6 +294,7 @@ private constructor(
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
         private val itemIds: JsonField<List<String>>,
+        private val runIds: JsonField<List<String>>,
         private val additionalProperties: MutableMap<String, JsonValue>,
     ) {
 
@@ -268,8 +302,11 @@ private constructor(
         private constructor(
             @JsonProperty("item_ids")
             @ExcludeMissing
-            itemIds: JsonField<List<String>> = JsonMissing.of()
-        ) : this(itemIds, mutableMapOf())
+            itemIds: JsonField<List<String>> = JsonMissing.of(),
+            @JsonProperty("run_ids")
+            @ExcludeMissing
+            runIds: JsonField<List<String>> = JsonMissing.of(),
+        ) : this(itemIds, runIds, mutableMapOf())
 
         /**
          * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
@@ -278,11 +315,24 @@ private constructor(
         fun itemIds(): Optional<List<String>> = itemIds.getOptional("item_ids")
 
         /**
+         * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
+         *   the server responded with an unexpected value).
+         */
+        fun runIds(): Optional<List<String>> = runIds.getOptional("run_ids")
+
+        /**
          * Returns the raw JSON value of [itemIds].
          *
          * Unlike [itemIds], this method doesn't throw if the JSON field has an unexpected type.
          */
         @JsonProperty("item_ids") @ExcludeMissing fun _itemIds(): JsonField<List<String>> = itemIds
+
+        /**
+         * Returns the raw JSON value of [runIds].
+         *
+         * Unlike [runIds], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("run_ids") @ExcludeMissing fun _runIds(): JsonField<List<String>> = runIds
 
         @JsonAnySetter
         private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -306,11 +356,13 @@ private constructor(
         class Builder internal constructor() {
 
             private var itemIds: JsonField<MutableList<String>>? = null
+            private var runIds: JsonField<MutableList<String>>? = null
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             @JvmSynthetic
             internal fun from(body: Body) = apply {
                 itemIds = body.itemIds.map { it.toMutableList() }
+                runIds = body.runIds.map { it.toMutableList() }
                 additionalProperties = body.additionalProperties.toMutableMap()
             }
 
@@ -336,6 +388,31 @@ private constructor(
                 itemIds =
                     (itemIds ?: JsonField.of(mutableListOf())).also {
                         checkKnown("itemIds", it).add(itemId)
+                    }
+            }
+
+            fun runIds(runIds: List<String>) = runIds(JsonField.of(runIds))
+
+            /**
+             * Sets [Builder.runIds] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.runIds] with a well-typed `List<String>` value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun runIds(runIds: JsonField<List<String>>) = apply {
+                this.runIds = runIds.map { it.toMutableList() }
+            }
+
+            /**
+             * Adds a single [String] to [runIds].
+             *
+             * @throws IllegalStateException if the field was previously set to a non-list.
+             */
+            fun addRunId(runId: String) = apply {
+                runIds =
+                    (runIds ?: JsonField.of(mutableListOf())).also {
+                        checkKnown("runIds", it).add(runId)
                     }
             }
 
@@ -366,6 +443,7 @@ private constructor(
             fun build(): Body =
                 Body(
                     (itemIds ?: JsonMissing.of()).map { it.toImmutable() },
+                    (runIds ?: JsonMissing.of()).map { it.toImmutable() },
                     additionalProperties.toMutableMap(),
                 )
         }
@@ -387,6 +465,7 @@ private constructor(
             }
 
             itemIds()
+            runIds()
             validated = true
         }
 
@@ -404,7 +483,9 @@ private constructor(
          *
          * Used for best match union deserialization.
          */
-        @JvmSynthetic internal fun validity(): Int = (itemIds.asKnown().getOrNull()?.size ?: 0)
+        @JvmSynthetic
+        internal fun validity(): Int =
+            (itemIds.asKnown().getOrNull()?.size ?: 0) + (runIds.asKnown().getOrNull()?.size ?: 0)
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -413,15 +494,16 @@ private constructor(
 
             return other is Body &&
                 itemIds == other.itemIds &&
+                runIds == other.runIds &&
                 additionalProperties == other.additionalProperties
         }
 
-        private val hashCode: Int by lazy { Objects.hash(itemIds, additionalProperties) }
+        private val hashCode: Int by lazy { Objects.hash(itemIds, runIds, additionalProperties) }
 
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{itemIds=$itemIds, additionalProperties=$additionalProperties}"
+            "Body{itemIds=$itemIds, runIds=$runIds, additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {

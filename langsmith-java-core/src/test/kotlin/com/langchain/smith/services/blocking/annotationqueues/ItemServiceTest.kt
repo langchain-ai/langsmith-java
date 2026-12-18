@@ -127,7 +127,11 @@ internal class ItemServiceTest {
 
         val response =
             itemService.deleteAll(
-                ItemDeleteAllParams.builder().queueId("queue_id").addItemId("string").build()
+                ItemDeleteAllParams.builder()
+                    .queueId("queue_id")
+                    .addItemId("string")
+                    .addRunId("string")
+                    .build()
             )
 
         response.validate()
