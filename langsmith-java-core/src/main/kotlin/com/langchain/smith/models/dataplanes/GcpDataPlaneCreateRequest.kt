@@ -15,6 +15,7 @@ import com.langchain.smith.errors.LangChainInvalidDataException
 import java.util.Collections
 import java.util.Objects
 import java.util.Optional
+import kotlin.jvm.optionals.getOrNull
 
 class GcpDataPlaneCreateRequest
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
@@ -27,6 +28,7 @@ private constructor(
     private val byoiamEnabled: JsonField<Boolean>,
     private val certificateSecretId: JsonField<String>,
     private val customHostname: JsonField<String>,
+    private val imageRegistry: JsonField<ImageRegistry>,
     private val mtuBytes: JsonField<Long>,
     private val publicLoadBalancer: JsonField<Boolean>,
     private val sandboxesEnabled: JsonField<Boolean>,
@@ -53,6 +55,9 @@ private constructor(
         @JsonProperty("custom_hostname")
         @ExcludeMissing
         customHostname: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("image_registry")
+        @ExcludeMissing
+        imageRegistry: JsonField<ImageRegistry> = JsonMissing.of(),
         @JsonProperty("mtu_bytes") @ExcludeMissing mtuBytes: JsonField<Long> = JsonMissing.of(),
         @JsonProperty("public_load_balancer")
         @ExcludeMissing
@@ -69,6 +74,7 @@ private constructor(
         byoiamEnabled,
         certificateSecretId,
         customHostname,
+        imageRegistry,
         mtuBytes,
         publicLoadBalancer,
         sandboxesEnabled,
@@ -157,6 +163,19 @@ private constructor(
      *   server responded with an unexpected value).
      */
     fun customHostname(): Optional<String> = customHostname.getOptional("custom_hostname")
+
+    /**
+     * ImageRegistry is an Artifact Registry Docker repository in gcp_project_id that LangSmith
+     * copies its images into, for the data plane to pull them from. The customer creates it. With
+     * byoiam_enabled, the customer also creates the langsmith-image-mirror service account and
+     * gives it roles/artifactregistry.writer on the repository; otherwise LangSmith grants that.
+     * LangSmith never deletes images from it. Until a rollout first copies the images, the data
+     * plane pulls them from LangSmith's registry. Omit it to always pull from LangSmith's registry.
+     *
+     * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun imageRegistry(): Optional<ImageRegistry> = imageRegistry.getOptional("image_registry")
 
     /**
      * MTUBytes is the VPC network's MTU, 1300 to 8896, for example 1440 to match a peered network
@@ -254,6 +273,15 @@ private constructor(
     fun _customHostname(): JsonField<String> = customHostname
 
     /**
+     * Returns the raw JSON value of [imageRegistry].
+     *
+     * Unlike [imageRegistry], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("image_registry")
+    @ExcludeMissing
+    fun _imageRegistry(): JsonField<ImageRegistry> = imageRegistry
+
+    /**
      * Returns the raw JSON value of [mtuBytes].
      *
      * Unlike [mtuBytes], this method doesn't throw if the JSON field has an unexpected type.
@@ -320,6 +348,7 @@ private constructor(
         private var byoiamEnabled: JsonField<Boolean> = JsonMissing.of()
         private var certificateSecretId: JsonField<String> = JsonMissing.of()
         private var customHostname: JsonField<String> = JsonMissing.of()
+        private var imageRegistry: JsonField<ImageRegistry> = JsonMissing.of()
         private var mtuBytes: JsonField<Long> = JsonMissing.of()
         private var publicLoadBalancer: JsonField<Boolean> = JsonMissing.of()
         private var sandboxesEnabled: JsonField<Boolean> = JsonMissing.of()
@@ -335,6 +364,7 @@ private constructor(
             byoiamEnabled = gcpDataPlaneCreateRequest.byoiamEnabled
             certificateSecretId = gcpDataPlaneCreateRequest.certificateSecretId
             customHostname = gcpDataPlaneCreateRequest.customHostname
+            imageRegistry = gcpDataPlaneCreateRequest.imageRegistry
             mtuBytes = gcpDataPlaneCreateRequest.mtuBytes
             publicLoadBalancer = gcpDataPlaneCreateRequest.publicLoadBalancer
             sandboxesEnabled = gcpDataPlaneCreateRequest.sandboxesEnabled
@@ -478,6 +508,28 @@ private constructor(
         }
 
         /**
+         * ImageRegistry is an Artifact Registry Docker repository in gcp_project_id that LangSmith
+         * copies its images into, for the data plane to pull them from. The customer creates it.
+         * With byoiam_enabled, the customer also creates the langsmith-image-mirror service account
+         * and gives it roles/artifactregistry.writer on the repository; otherwise LangSmith grants
+         * that. LangSmith never deletes images from it. Until a rollout first copies the images,
+         * the data plane pulls them from LangSmith's registry. Omit it to always pull from
+         * LangSmith's registry.
+         */
+        fun imageRegistry(imageRegistry: ImageRegistry) = imageRegistry(JsonField.of(imageRegistry))
+
+        /**
+         * Sets [Builder.imageRegistry] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.imageRegistry] with a well-typed [ImageRegistry] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun imageRegistry(imageRegistry: JsonField<ImageRegistry>) = apply {
+            this.imageRegistry = imageRegistry
+        }
+
+        /**
          * MTUBytes is the VPC network's MTU, 1300 to 8896, for example 1440 to match a peered
          * network or interconnect. Defaults to GCP's 1460.
          */
@@ -569,6 +621,7 @@ private constructor(
                 byoiamEnabled,
                 certificateSecretId,
                 customHostname,
+                imageRegistry,
                 mtuBytes,
                 publicLoadBalancer,
                 sandboxesEnabled,
@@ -599,6 +652,7 @@ private constructor(
         byoiamEnabled()
         certificateSecretId()
         customHostname()
+        imageRegistry().ifPresent { it.validate() }
         mtuBytes()
         publicLoadBalancer()
         sandboxesEnabled()
@@ -628,9 +682,240 @@ private constructor(
             (if (byoiamEnabled.asKnown().isPresent) 1 else 0) +
             (if (certificateSecretId.asKnown().isPresent) 1 else 0) +
             (if (customHostname.asKnown().isPresent) 1 else 0) +
+            (imageRegistry.asKnown().getOrNull()?.validity() ?: 0) +
             (if (mtuBytes.asKnown().isPresent) 1 else 0) +
             (if (publicLoadBalancer.asKnown().isPresent) 1 else 0) +
             (if (sandboxesEnabled.asKnown().isPresent) 1 else 0)
+
+    /**
+     * ImageRegistry is an Artifact Registry Docker repository in gcp_project_id that LangSmith
+     * copies its images into, for the data plane to pull them from. The customer creates it. With
+     * byoiam_enabled, the customer also creates the langsmith-image-mirror service account and
+     * gives it roles/artifactregistry.writer on the repository; otherwise LangSmith grants that.
+     * LangSmith never deletes images from it. Until a rollout first copies the images, the data
+     * plane pulls them from LangSmith's registry. Omit it to always pull from LangSmith's registry.
+     */
+    class ImageRegistry
+    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+    private constructor(
+        private val location: JsonField<String>,
+        private val repositoryId: JsonField<String>,
+        private val additionalProperties: MutableMap<String, JsonValue>,
+    ) {
+
+        @JsonCreator
+        private constructor(
+            @JsonProperty("location")
+            @ExcludeMissing
+            location: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("repository_id")
+            @ExcludeMissing
+            repositoryId: JsonField<String> = JsonMissing.of(),
+        ) : this(location, repositoryId, mutableMapOf())
+
+        /**
+         * Location is the repository's location, such as us-central1.
+         *
+         * @throws LangChainInvalidDataException if the JSON field has an unexpected type or is
+         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         */
+        fun location(): String = location.getRequired("location")
+
+        /**
+         * RepositoryID is the repository's ID: 1 to 63 lowercase letters, digits or hyphens,
+         * starting with a letter and ending with a letter or digit.
+         *
+         * @throws LangChainInvalidDataException if the JSON field has an unexpected type or is
+         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         */
+        fun repositoryId(): String = repositoryId.getRequired("repository_id")
+
+        /**
+         * Returns the raw JSON value of [location].
+         *
+         * Unlike [location], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("location") @ExcludeMissing fun _location(): JsonField<String> = location
+
+        /**
+         * Returns the raw JSON value of [repositoryId].
+         *
+         * Unlike [repositoryId], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("repository_id")
+        @ExcludeMissing
+        fun _repositoryId(): JsonField<String> = repositoryId
+
+        @JsonAnySetter
+        private fun putAdditionalProperty(key: String, value: JsonValue) {
+            additionalProperties.put(key, value)
+        }
+
+        @JsonAnyGetter
+        @ExcludeMissing
+        fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
+        fun toBuilder() = Builder().from(this)
+
+        companion object {
+
+            /**
+             * Returns a mutable builder for constructing an instance of [ImageRegistry].
+             *
+             * The following fields are required:
+             * ```java
+             * .location()
+             * .repositoryId()
+             * ```
+             */
+            @JvmStatic fun builder() = Builder()
+        }
+
+        /** A builder for [ImageRegistry]. */
+        class Builder internal constructor() {
+
+            private var location: JsonField<String>? = null
+            private var repositoryId: JsonField<String>? = null
+            private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+            @JvmSynthetic
+            internal fun from(imageRegistry: ImageRegistry) = apply {
+                location = imageRegistry.location
+                repositoryId = imageRegistry.repositoryId
+                additionalProperties = imageRegistry.additionalProperties.toMutableMap()
+            }
+
+            /** Location is the repository's location, such as us-central1. */
+            fun location(location: String) = location(JsonField.of(location))
+
+            /**
+             * Sets [Builder.location] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.location] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun location(location: JsonField<String>) = apply { this.location = location }
+
+            /**
+             * RepositoryID is the repository's ID: 1 to 63 lowercase letters, digits or hyphens,
+             * starting with a letter and ending with a letter or digit.
+             */
+            fun repositoryId(repositoryId: String) = repositoryId(JsonField.of(repositoryId))
+
+            /**
+             * Sets [Builder.repositoryId] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.repositoryId] with a well-typed [String] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun repositoryId(repositoryId: JsonField<String>) = apply {
+                this.repositoryId = repositoryId
+            }
+
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
+
+            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                additionalProperties.put(key, value)
+            }
+
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
+
+            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
+
+            /**
+             * Returns an immutable instance of [ImageRegistry].
+             *
+             * Further updates to this [Builder] will not mutate the returned instance.
+             *
+             * The following fields are required:
+             * ```java
+             * .location()
+             * .repositoryId()
+             * ```
+             *
+             * @throws IllegalStateException if any required field is unset.
+             */
+            fun build(): ImageRegistry =
+                ImageRegistry(
+                    checkRequired("location", location),
+                    checkRequired("repositoryId", repositoryId),
+                    additionalProperties.toMutableMap(),
+                )
+        }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws LangChainInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): ImageRegistry = apply {
+            if (validated) {
+                return@apply
+            }
+
+            location()
+            repositoryId()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: LangChainInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic
+        internal fun validity(): Int =
+            (if (location.asKnown().isPresent) 1 else 0) +
+                (if (repositoryId.asKnown().isPresent) 1 else 0)
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is ImageRegistry &&
+                location == other.location &&
+                repositoryId == other.repositoryId &&
+                additionalProperties == other.additionalProperties
+        }
+
+        private val hashCode: Int by lazy {
+            Objects.hash(location, repositoryId, additionalProperties)
+        }
+
+        override fun hashCode(): Int = hashCode
+
+        override fun toString() =
+            "ImageRegistry{location=$location, repositoryId=$repositoryId, additionalProperties=$additionalProperties}"
+    }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -646,6 +931,7 @@ private constructor(
             byoiamEnabled == other.byoiamEnabled &&
             certificateSecretId == other.certificateSecretId &&
             customHostname == other.customHostname &&
+            imageRegistry == other.imageRegistry &&
             mtuBytes == other.mtuBytes &&
             publicLoadBalancer == other.publicLoadBalancer &&
             sandboxesEnabled == other.sandboxesEnabled &&
@@ -662,6 +948,7 @@ private constructor(
             byoiamEnabled,
             certificateSecretId,
             customHostname,
+            imageRegistry,
             mtuBytes,
             publicLoadBalancer,
             sandboxesEnabled,
@@ -672,5 +959,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "GcpDataPlaneCreateRequest{gcpProjectId=$gcpProjectId, name=$name, provisionerServiceAccount=$provisionerServiceAccount, region=$region, vpcCidr=$vpcCidr, byoiamEnabled=$byoiamEnabled, certificateSecretId=$certificateSecretId, customHostname=$customHostname, mtuBytes=$mtuBytes, publicLoadBalancer=$publicLoadBalancer, sandboxesEnabled=$sandboxesEnabled, additionalProperties=$additionalProperties}"
+        "GcpDataPlaneCreateRequest{gcpProjectId=$gcpProjectId, name=$name, provisionerServiceAccount=$provisionerServiceAccount, region=$region, vpcCidr=$vpcCidr, byoiamEnabled=$byoiamEnabled, certificateSecretId=$certificateSecretId, customHostname=$customHostname, imageRegistry=$imageRegistry, mtuBytes=$mtuBytes, publicLoadBalancer=$publicLoadBalancer, sandboxesEnabled=$sandboxesEnabled, additionalProperties=$additionalProperties}"
 }

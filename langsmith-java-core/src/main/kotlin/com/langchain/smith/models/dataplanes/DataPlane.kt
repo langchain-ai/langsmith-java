@@ -29,6 +29,7 @@ private constructor(
     private val customDomain: JsonField<CustomDomain>,
     private val firewall: JsonField<Firewall>,
     private val fleetOidc: JsonField<FleetOidc>,
+    private val imageRegistry: JsonField<ImageRegistry>,
     private val ingress: JsonField<Ingress>,
     private val maintenanceWindow: JsonField<String>,
     private val name: JsonField<String>,
@@ -54,6 +55,9 @@ private constructor(
         @JsonProperty("fleet_oidc")
         @ExcludeMissing
         fleetOidc: JsonField<FleetOidc> = JsonMissing.of(),
+        @JsonProperty("image_registry")
+        @ExcludeMissing
+        imageRegistry: JsonField<ImageRegistry> = JsonMissing.of(),
         @JsonProperty("ingress") @ExcludeMissing ingress: JsonField<Ingress> = JsonMissing.of(),
         @JsonProperty("maintenance_window")
         @ExcludeMissing
@@ -81,6 +85,7 @@ private constructor(
         customDomain,
         firewall,
         fleetOidc,
+        imageRegistry,
         ingress,
         maintenanceWindow,
         name,
@@ -129,6 +134,15 @@ private constructor(
      *   server responded with an unexpected value).
      */
     fun fleetOidc(): Optional<FleetOidc> = fleetOidc.getOptional("fleet_oidc")
+
+    /**
+     * ImageRegistry is the customer's repository a GCP data plane pulls LangSmith's images from.
+     * Omitted when it pulls them from LangSmith's registry.
+     *
+     * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun imageRegistry(): Optional<ImageRegistry> = imageRegistry.getOptional("image_registry")
 
     /**
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -239,6 +253,15 @@ private constructor(
     @JsonProperty("fleet_oidc") @ExcludeMissing fun _fleetOidc(): JsonField<FleetOidc> = fleetOidc
 
     /**
+     * Returns the raw JSON value of [imageRegistry].
+     *
+     * Unlike [imageRegistry], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("image_registry")
+    @ExcludeMissing
+    fun _imageRegistry(): JsonField<ImageRegistry> = imageRegistry
+
+    /**
      * Returns the raw JSON value of [ingress].
      *
      * Unlike [ingress], this method doesn't throw if the JSON field has an unexpected type.
@@ -347,6 +370,7 @@ private constructor(
         private var customDomain: JsonField<CustomDomain> = JsonMissing.of()
         private var firewall: JsonField<Firewall> = JsonMissing.of()
         private var fleetOidc: JsonField<FleetOidc> = JsonMissing.of()
+        private var imageRegistry: JsonField<ImageRegistry> = JsonMissing.of()
         private var ingress: JsonField<Ingress> = JsonMissing.of()
         private var maintenanceWindow: JsonField<String> = JsonMissing.of()
         private var name: JsonField<String> = JsonMissing.of()
@@ -367,6 +391,7 @@ private constructor(
             customDomain = dataPlane.customDomain
             firewall = dataPlane.firewall
             fleetOidc = dataPlane.fleetOidc
+            imageRegistry = dataPlane.imageRegistry
             ingress = dataPlane.ingress
             maintenanceWindow = dataPlane.maintenanceWindow
             name = dataPlane.name
@@ -445,6 +470,23 @@ private constructor(
          * value.
          */
         fun fleetOidc(fleetOidc: JsonField<FleetOidc>) = apply { this.fleetOidc = fleetOidc }
+
+        /**
+         * ImageRegistry is the customer's repository a GCP data plane pulls LangSmith's images
+         * from. Omitted when it pulls them from LangSmith's registry.
+         */
+        fun imageRegistry(imageRegistry: ImageRegistry) = imageRegistry(JsonField.of(imageRegistry))
+
+        /**
+         * Sets [Builder.imageRegistry] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.imageRegistry] with a well-typed [ImageRegistry] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun imageRegistry(imageRegistry: JsonField<ImageRegistry>) = apply {
+            this.imageRegistry = imageRegistry
+        }
 
         fun ingress(ingress: Ingress) = ingress(JsonField.of(ingress))
 
@@ -612,6 +654,7 @@ private constructor(
                 customDomain,
                 firewall,
                 fleetOidc,
+                imageRegistry,
                 ingress,
                 maintenanceWindow,
                 name,
@@ -647,6 +690,7 @@ private constructor(
         customDomain().ifPresent { it.validate() }
         firewall().ifPresent { it.validate() }
         fleetOidc().ifPresent { it.validate() }
+        imageRegistry().ifPresent { it.validate() }
         ingress().ifPresent { it.validate() }
         maintenanceWindow()
         name()
@@ -681,6 +725,7 @@ private constructor(
             (customDomain.asKnown().getOrNull()?.validity() ?: 0) +
             (firewall.asKnown().getOrNull()?.validity() ?: 0) +
             (fleetOidc.asKnown().getOrNull()?.validity() ?: 0) +
+            (imageRegistry.asKnown().getOrNull()?.validity() ?: 0) +
             (ingress.asKnown().getOrNull()?.validity() ?: 0) +
             (if (maintenanceWindow.asKnown().isPresent) 1 else 0) +
             (if (name.asKnown().isPresent) 1 else 0) +
@@ -2362,6 +2407,232 @@ private constructor(
 
         override fun toString() =
             "FleetOidc{audience=$audience, emailClaim=$emailClaim, groupsClaim=$groupsClaim, isEnabled=$isEnabled, issuerUrl=$issuerUrl, provider=$provider, subjectClaim=$subjectClaim, tenantClaim=$tenantClaim, tenantMappings=$tenantMappings, additionalProperties=$additionalProperties}"
+    }
+
+    /**
+     * ImageRegistry is the customer's repository a GCP data plane pulls LangSmith's images from.
+     * Omitted when it pulls them from LangSmith's registry.
+     */
+    class ImageRegistry
+    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+    private constructor(
+        private val location: JsonField<String>,
+        private val repositoryId: JsonField<String>,
+        private val additionalProperties: MutableMap<String, JsonValue>,
+    ) {
+
+        @JsonCreator
+        private constructor(
+            @JsonProperty("location")
+            @ExcludeMissing
+            location: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("repository_id")
+            @ExcludeMissing
+            repositoryId: JsonField<String> = JsonMissing.of(),
+        ) : this(location, repositoryId, mutableMapOf())
+
+        /**
+         * Location is the repository's location, such as us-central1.
+         *
+         * @throws LangChainInvalidDataException if the JSON field has an unexpected type or is
+         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         */
+        fun location(): String = location.getRequired("location")
+
+        /**
+         * RepositoryID is the repository's ID: 1 to 63 lowercase letters, digits or hyphens,
+         * starting with a letter and ending with a letter or digit.
+         *
+         * @throws LangChainInvalidDataException if the JSON field has an unexpected type or is
+         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         */
+        fun repositoryId(): String = repositoryId.getRequired("repository_id")
+
+        /**
+         * Returns the raw JSON value of [location].
+         *
+         * Unlike [location], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("location") @ExcludeMissing fun _location(): JsonField<String> = location
+
+        /**
+         * Returns the raw JSON value of [repositoryId].
+         *
+         * Unlike [repositoryId], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("repository_id")
+        @ExcludeMissing
+        fun _repositoryId(): JsonField<String> = repositoryId
+
+        @JsonAnySetter
+        private fun putAdditionalProperty(key: String, value: JsonValue) {
+            additionalProperties.put(key, value)
+        }
+
+        @JsonAnyGetter
+        @ExcludeMissing
+        fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
+        fun toBuilder() = Builder().from(this)
+
+        companion object {
+
+            /**
+             * Returns a mutable builder for constructing an instance of [ImageRegistry].
+             *
+             * The following fields are required:
+             * ```java
+             * .location()
+             * .repositoryId()
+             * ```
+             */
+            @JvmStatic fun builder() = Builder()
+        }
+
+        /** A builder for [ImageRegistry]. */
+        class Builder internal constructor() {
+
+            private var location: JsonField<String>? = null
+            private var repositoryId: JsonField<String>? = null
+            private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+            @JvmSynthetic
+            internal fun from(imageRegistry: ImageRegistry) = apply {
+                location = imageRegistry.location
+                repositoryId = imageRegistry.repositoryId
+                additionalProperties = imageRegistry.additionalProperties.toMutableMap()
+            }
+
+            /** Location is the repository's location, such as us-central1. */
+            fun location(location: String) = location(JsonField.of(location))
+
+            /**
+             * Sets [Builder.location] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.location] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun location(location: JsonField<String>) = apply { this.location = location }
+
+            /**
+             * RepositoryID is the repository's ID: 1 to 63 lowercase letters, digits or hyphens,
+             * starting with a letter and ending with a letter or digit.
+             */
+            fun repositoryId(repositoryId: String) = repositoryId(JsonField.of(repositoryId))
+
+            /**
+             * Sets [Builder.repositoryId] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.repositoryId] with a well-typed [String] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun repositoryId(repositoryId: JsonField<String>) = apply {
+                this.repositoryId = repositoryId
+            }
+
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
+
+            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                additionalProperties.put(key, value)
+            }
+
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
+
+            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
+
+            /**
+             * Returns an immutable instance of [ImageRegistry].
+             *
+             * Further updates to this [Builder] will not mutate the returned instance.
+             *
+             * The following fields are required:
+             * ```java
+             * .location()
+             * .repositoryId()
+             * ```
+             *
+             * @throws IllegalStateException if any required field is unset.
+             */
+            fun build(): ImageRegistry =
+                ImageRegistry(
+                    checkRequired("location", location),
+                    checkRequired("repositoryId", repositoryId),
+                    additionalProperties.toMutableMap(),
+                )
+        }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws LangChainInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): ImageRegistry = apply {
+            if (validated) {
+                return@apply
+            }
+
+            location()
+            repositoryId()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: LangChainInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic
+        internal fun validity(): Int =
+            (if (location.asKnown().isPresent) 1 else 0) +
+                (if (repositoryId.asKnown().isPresent) 1 else 0)
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is ImageRegistry &&
+                location == other.location &&
+                repositoryId == other.repositoryId &&
+                additionalProperties == other.additionalProperties
+        }
+
+        private val hashCode: Int by lazy {
+            Objects.hash(location, repositoryId, additionalProperties)
+        }
+
+        override fun hashCode(): Int = hashCode
+
+        override fun toString() =
+            "ImageRegistry{location=$location, repositoryId=$repositoryId, additionalProperties=$additionalProperties}"
     }
 
     class Ingress
@@ -5383,6 +5654,7 @@ private constructor(
             customDomain == other.customDomain &&
             firewall == other.firewall &&
             fleetOidc == other.fleetOidc &&
+            imageRegistry == other.imageRegistry &&
             ingress == other.ingress &&
             maintenanceWindow == other.maintenanceWindow &&
             name == other.name &&
@@ -5404,6 +5676,7 @@ private constructor(
             customDomain,
             firewall,
             fleetOidc,
+            imageRegistry,
             ingress,
             maintenanceWindow,
             name,
@@ -5421,5 +5694,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "DataPlane{id=$id, apiUrl=$apiUrl, createdAt=$createdAt, customDomain=$customDomain, firewall=$firewall, fleetOidc=$fleetOidc, ingress=$ingress, maintenanceWindow=$maintenanceWindow, name=$name, provisioningSettings=$provisioningSettings, region=$region, sandboxHosts=$sandboxHosts, status=$status, statusUpdatedAt=$statusUpdatedAt, ttl=$ttl, workspaces=$workspaces, additionalProperties=$additionalProperties}"
+        "DataPlane{id=$id, apiUrl=$apiUrl, createdAt=$createdAt, customDomain=$customDomain, firewall=$firewall, fleetOidc=$fleetOidc, imageRegistry=$imageRegistry, ingress=$ingress, maintenanceWindow=$maintenanceWindow, name=$name, provisioningSettings=$provisioningSettings, region=$region, sandboxHosts=$sandboxHosts, status=$status, statusUpdatedAt=$statusUpdatedAt, ttl=$ttl, workspaces=$workspaces, additionalProperties=$additionalProperties}"
 }
