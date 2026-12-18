@@ -10,6 +10,8 @@ import com.langchain.smith.services.blocking.AiSearchService
 import com.langchain.smith.services.blocking.AiSearchServiceImpl
 import com.langchain.smith.services.blocking.AnnotationQueueService
 import com.langchain.smith.services.blocking.AnnotationQueueServiceImpl
+import com.langchain.smith.services.blocking.AuditLogService
+import com.langchain.smith.services.blocking.AuditLogServiceImpl
 import com.langchain.smith.services.blocking.ChartService
 import com.langchain.smith.services.blocking.ChartServiceImpl
 import com.langchain.smith.services.blocking.CommitService
@@ -155,6 +157,10 @@ class LangsmithClientImpl(private val clientOptions: ClientOptions) : LangsmithC
         WorkspaceTagServiceImpl(clientOptionsWithUserAgent)
     }
 
+    private val auditLogs: AuditLogService by lazy {
+        AuditLogServiceImpl(clientOptionsWithUserAgent)
+    }
+
     private val userGroups: UserGroupService by lazy {
         UserGroupServiceImpl(clientOptionsWithUserAgent)
     }
@@ -223,6 +229,8 @@ class LangsmithClientImpl(private val clientOptions: ClientOptions) : LangsmithC
     override fun workspaceSecrets(): WorkspaceSecretService = workspaceSecrets
 
     override fun workspaceTags(): WorkspaceTagService = workspaceTags
+
+    override fun auditLogs(): AuditLogService = auditLogs
 
     override fun userGroups(): UserGroupService = userGroups
 
@@ -342,6 +350,10 @@ class LangsmithClientImpl(private val clientOptions: ClientOptions) : LangsmithC
             WorkspaceTagServiceImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val auditLogs: AuditLogService.WithRawResponse by lazy {
+            AuditLogServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
         private val userGroups: UserGroupService.WithRawResponse by lazy {
             UserGroupServiceImpl.WithRawResponseImpl(clientOptions)
         }
@@ -420,6 +432,8 @@ class LangsmithClientImpl(private val clientOptions: ClientOptions) : LangsmithC
         override fun workspaceSecrets(): WorkspaceSecretService.WithRawResponse = workspaceSecrets
 
         override fun workspaceTags(): WorkspaceTagService.WithRawResponse = workspaceTags
+
+        override fun auditLogs(): AuditLogService.WithRawResponse = auditLogs
 
         override fun userGroups(): UserGroupService.WithRawResponse = userGroups
 

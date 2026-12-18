@@ -6,6 +6,7 @@ import com.langchain.smith.core.ClientOptions
 import com.langchain.smith.services.blocking.AgentService
 import com.langchain.smith.services.blocking.AiSearchService
 import com.langchain.smith.services.blocking.AnnotationQueueService
+import com.langchain.smith.services.blocking.AuditLogService
 import com.langchain.smith.services.blocking.ChartService
 import com.langchain.smith.services.blocking.CommitService
 import com.langchain.smith.services.blocking.DataPlaneService
@@ -119,6 +120,8 @@ interface LangsmithClient {
 
     fun workspaceTags(): WorkspaceTagService
 
+    fun auditLogs(): AuditLogService
+
     fun userGroups(): UserGroupService
 
     fun repos(): RepoService
@@ -201,6 +204,8 @@ interface LangsmithClient {
         fun workspaceSecrets(): WorkspaceSecretService.WithRawResponse
 
         fun workspaceTags(): WorkspaceTagService.WithRawResponse
+
+        fun auditLogs(): AuditLogService.WithRawResponse
 
         fun userGroups(): UserGroupService.WithRawResponse
 
