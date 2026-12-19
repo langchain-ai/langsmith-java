@@ -17,7 +17,8 @@ import kotlin.jvm.optionals.getOrNull
  * Returns the specified agent: its metadata (name, description, permissions, runtime, extras) plus
  * the parsed file tree (system prompt, tools, subagents, skills) at the latest commit. Pass
  * `include=owner` to resolve `owner_id` into an `owner` object, and/or `include=files` to also
- * receive the raw file map.
+ * receive the raw file map. For agents shared from another workspace, the response is read-only and
+ * contains only files stored directly in the home workspace's agent repository, not linked files.
  *
  * Responses include `system_prompt` and `instructions` with the same value; `instructions` is
  * deprecated.

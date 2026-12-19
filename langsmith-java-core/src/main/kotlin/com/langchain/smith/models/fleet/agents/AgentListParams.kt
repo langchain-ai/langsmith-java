@@ -17,11 +17,12 @@ import kotlin.jvm.optionals.getOrNull
 /**
  * Returns the agents the authenticated user has access to. The default `audience=user` view returns
  * the agents the caller owns plus any agents that have been directly shared with the caller via
- * `permissions.shared_users`. The alternate `audience=tenant` view returns only the
- * workspace-shared agents (those whose `permissions.visibility` is `tenant`). The
- * `audience=workspace_admin` view returns every agent in the workspace, including private agents
- * the caller can't otherwise see, and requires workspace admin. System-created defaults are always
- * excluded.
+ * `permissions.shared_users`. With per-resource grants enabled, this view also includes available
+ * agents shared from other workspaces in the same organization; these appear with
+ * `access_level=read`. The alternate `audience=tenant` view returns only the workspace-shared
+ * agents (those whose `permissions.visibility` is `tenant`). The `audience=workspace_admin` view
+ * returns every agent in the workspace, including private agents the caller can't otherwise see,
+ * and requires workspace admin. System-created defaults are always excluded.
  *
  * Each item carries two caller-relative fields that describe the authenticated user's relationship
  * to that agent:
@@ -36,7 +37,8 @@ import kotlin.jvm.optionals.getOrNull
  *
  * Known limit: a list returns at most 500 agents across all pages and scans at most 5,000 agents in
  * the workspace to find them. Agents past those limits are not returned, even when the caller has
- * access to them. Narrow the list with `name` or `id`.
+ * access to them. Narrow the list with `name` or `id`. Cross-workspace discovery is best effort and
+ * checks at most 5,000 shared agents for list details.
  */
 class AgentListParams
 private constructor(
