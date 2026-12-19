@@ -1,5 +1,39 @@
 # Changelog
 
+## [0.1.0-beta.33](https://github.com/langchain-ai/langsmith-java/compare/v0.1.0-beta.32...v0.1.0-beta.33) (2026-12-19)
+
+
+### Features
+
+* **annotation-queues:** delete queue items by run ID ([e0f8625](https://github.com/langchain-ai/langsmith-java/commit/e0f8625466756fd29573dd1ebdbfbc86baf56427))
+* **annotation-queues:** expose queue reviewers in the SDKs, CLI and MCP ([0ad6874](https://github.com/langchain-ai/langsmith-java/commit/0ad6874a1bd1c35a723731647b099c8280763e4c))
+* **byoc:** let GCP data planes name a customer image registry at creation ([093ac59](https://github.com/langchain-ai/langsmith-java/commit/093ac59d7c72eb9e807a4147f79efbb27123deee))
+* **byoc:** report whether a workspace's data plane serves the frontend ([7c960b6](https://github.com/langchain-ai/langsmith-java/commit/7c960b63053cdad3062fcee2390017d51431e548))
+* chart thread evaluator feedback on coding agent overviews ([e53a6ff](https://github.com/langchain-ai/langsmith-java/commit/e53a6ff2fc449f2075dcf93bf6731cee76967b76))
+* **cli:** add projects update-v2 and deprecate projects update ([4e805eb](https://github.com/langchain-ai/langsmith-java/commit/4e805eb4101b6f6fa7ea4662c6221913fb29e8e1))
+* **cli:** expose audit logs in the SDKs, CLI and MCP catalog ([28a420f](https://github.com/langchain-ai/langsmith-java/commit/28a420f4ce68c7d660dc30cae8ba0695dfb5e45a))
+* **cli:** expose dataset versions in the SDKs, CLI and MCP catalog ([9643738](https://github.com/langchain-ai/langsmith-java/commit/9643738f35a01e0f7246d4f767d0eecba4744997))
+* **cli:** expose run rule create as evaluators create-rule ([c2b17e0](https://github.com/langchain-ai/langsmith-java/commit/c2b17e03bafc69fcf08c46080b5b67abd6bd09a9))
+* **cli:** expose the runs users query in the SDKs, CLI and MCP catalog ([5127cfb](https://github.com/langchain-ai/langsmith-java/commit/5127cfbd7bcafbe9dd5ee5cddeb168bed35cc023))
+* **deprecation:** require a migration guide link on every new deprecation ([10072e4](https://github.com/langchain-ai/langsmith-java/commit/10072e4b5a65c14b153719f2edcd560530829893))
+* **fleet:** show agents shared across workspaces ([7ee2b39](https://github.com/langchain-ai/langsmith-java/commit/7ee2b3934d8ce14bd8a81ba031662c91da445f50))
+* **sandboxes:** 7-day sandbox memory lifetime, enforced per workspace by flag, warn-only by default ([7c46e6f](https://github.com/langchain-ai/langsmith-java/commit/7c46e6f4d0ec61b6ee1125701e1768670e7c35a5))
+* **sandboxes:** run a startup command on every boot without memory ([63f9cad](https://github.com/langchain-ai/langsmith-java/commit/63f9cad09b546f0315205c5085797de85896b38d))
+* **sandboxes:** serve download links from a stored copy behind a 16-character token ([c114613](https://github.com/langchain-ai/langsmith-java/commit/c114613d29df64781f289cf2d4abbc4fd11b38c3))
+* **saved-views:** add a cursor-paginated v2 list of a project's saved views ([9f46889](https://github.com/langchain-ai/langsmith-java/commit/9f46889dd3092b5b007d89ce50ec5b5f213ac00b))
+* show elapsed duration in the Threads table ([e56d449](https://github.com/langchain-ai/langsmith-java/commit/e56d449dfbce87b8a52be914222dbe70bce06a59))
+
+
+### Bug Fixes
+
+* **fleet:** enforce ownership, inventory, and grant cleanup boundaries ([5f3590f](https://github.com/langchain-ai/langsmith-java/commit/5f3590fa5b7e15aeb2e9642037011cd3e165d478))
+
+
+### Documentation
+
+* **sandboxes:** backtick placeholder URLs in API field descriptions ([6e229b3](https://github.com/langchain-ai/langsmith-java/commit/6e229b36ad4d0d276183b1eae98a1ee007e00c45))
+* use v2 filters in query API references ([4369b4e](https://github.com/langchain-ai/langsmith-java/commit/4369b4e773071af5abd53cb52070146246fc6c73))
+
 ## [0.1.0-beta.32](https://github.com/langchain-ai/langsmith-java/compare/v0.1.0-beta.31...v0.1.0-beta.32) (2026-12-16)
 
 
