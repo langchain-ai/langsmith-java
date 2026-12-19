@@ -21,8 +21,9 @@ import kotlin.jvm.optionals.getOrNull
  * agents shared from other workspaces in the same organization; these appear with
  * `access_level=read`. The alternate `audience=tenant` view returns only the workspace-shared
  * agents (those whose `permissions.visibility` is `tenant`). The `audience=workspace_admin` view
- * returns every agent in the workspace, including private agents the caller can't otherwise see,
- * and requires workspace admin. System-created defaults are always excluded.
+ * returns every agent in the workspace, including private agents the caller can't otherwise see. It
+ * requires `fleet-agents:read` and `workspaces:resources:read-metadata`. This access is audited.
+ * System-created defaults are always excluded.
  *
  * Each item carries two caller-relative fields that describe the authenticated user's relationship
  * to that agent:
@@ -64,7 +65,7 @@ private constructor(
     /**
      * Scope of agents to return. `user` (default) returns owned + directly-shared. `tenant` returns
      * workspace-shared only. `workspace_admin` returns every agent in the workspace and requires
-     * workspace admin.
+     * `workspaces:resources:read-metadata` in addition to `fleet-agents:read`.
      */
     fun audience(): Optional<Audience> = Optional.ofNullable(audience)
 
@@ -159,7 +160,7 @@ private constructor(
         /**
          * Scope of agents to return. `user` (default) returns owned + directly-shared. `tenant`
          * returns workspace-shared only. `workspace_admin` returns every agent in the workspace and
-         * requires workspace admin.
+         * requires `workspaces:resources:read-metadata` in addition to `fleet-agents:read`.
          */
         fun audience(audience: Audience?) = apply { this.audience = audience }
 
@@ -366,7 +367,7 @@ private constructor(
     /**
      * Scope of agents to return. `user` (default) returns owned + directly-shared. `tenant` returns
      * workspace-shared only. `workspace_admin` returns every agent in the workspace and requires
-     * workspace admin.
+     * `workspaces:resources:read-metadata` in addition to `fleet-agents:read`.
      */
     class Audience @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
 
