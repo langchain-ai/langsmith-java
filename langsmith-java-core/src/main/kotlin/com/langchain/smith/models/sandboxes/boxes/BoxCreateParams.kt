@@ -3617,11 +3617,13 @@ private constructor(
         fun volume(): String = volume.getRequired("volume")
 
         /**
-         * ReadOnly mounts the volume read-only; many sandboxes may do so at once.
+         * ReadOnly mounts the volume read-only; many sandboxes may do so at once. Deprecated:
+         * multi-sandbox access is moving to volume-level access_mode.
          *
          * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
          */
+        @Deprecated("deprecated")
         fun readOnly(): Optional<Boolean> = readOnly.getOptional("read_only")
 
         /**
@@ -3643,7 +3645,10 @@ private constructor(
          *
          * Unlike [readOnly], this method doesn't throw if the JSON field has an unexpected type.
          */
-        @JsonProperty("read_only") @ExcludeMissing fun _readOnly(): JsonField<Boolean> = readOnly
+        @Deprecated("deprecated")
+        @JsonProperty("read_only")
+        @ExcludeMissing
+        fun _readOnly(): JsonField<Boolean> = readOnly
 
         @JsonAnySetter
         private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -3711,7 +3716,11 @@ private constructor(
              */
             fun volume(volume: JsonField<String>) = apply { this.volume = volume }
 
-            /** ReadOnly mounts the volume read-only; many sandboxes may do so at once. */
+            /**
+             * ReadOnly mounts the volume read-only; many sandboxes may do so at once. Deprecated:
+             * multi-sandbox access is moving to volume-level access_mode.
+             */
+            @Deprecated("deprecated")
             fun readOnly(readOnly: Boolean) = readOnly(JsonField.of(readOnly))
 
             /**
@@ -3721,6 +3730,7 @@ private constructor(
              * This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
+            @Deprecated("deprecated")
             fun readOnly(readOnly: JsonField<Boolean>) = apply { this.readOnly = readOnly }
 
             fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {

@@ -2410,9 +2410,13 @@ private constructor(
         fun mountPath(): Optional<String> = mountPath.getOptional("mount_path")
 
         /**
+         * ReadOnly reports whether the volume is mounted read-only. Deprecated: multi-sandbox
+         * access is moving to volume-level access_mode.
+         *
          * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
          */
+        @Deprecated("deprecated")
         fun readOnly(): Optional<Boolean> = readOnly.getOptional("read_only")
 
         /**
@@ -2439,7 +2443,10 @@ private constructor(
          *
          * Unlike [readOnly], this method doesn't throw if the JSON field has an unexpected type.
          */
-        @JsonProperty("read_only") @ExcludeMissing fun _readOnly(): JsonField<Boolean> = readOnly
+        @Deprecated("deprecated")
+        @JsonProperty("read_only")
+        @ExcludeMissing
+        fun _readOnly(): JsonField<Boolean> = readOnly
 
         /**
          * Returns the raw JSON value of [volumeId].
@@ -2504,6 +2511,11 @@ private constructor(
              */
             fun mountPath(mountPath: JsonField<String>) = apply { this.mountPath = mountPath }
 
+            /**
+             * ReadOnly reports whether the volume is mounted read-only. Deprecated: multi-sandbox
+             * access is moving to volume-level access_mode.
+             */
+            @Deprecated("deprecated")
             fun readOnly(readOnly: Boolean) = readOnly(JsonField.of(readOnly))
 
             /**
@@ -2513,6 +2525,7 @@ private constructor(
              * This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
+            @Deprecated("deprecated")
             fun readOnly(readOnly: JsonField<Boolean>) = apply { this.readOnly = readOnly }
 
             fun volumeId(volumeId: String) = volumeId(JsonField.of(volumeId))
