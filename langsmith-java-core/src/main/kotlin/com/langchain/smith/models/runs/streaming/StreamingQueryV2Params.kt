@@ -144,7 +144,8 @@ private constructor(
     fun maxFeedbackModifiedAt(): Optional<OffsetDateTime> = body.maxFeedbackModifiedAt()
 
     /**
-     * `max_start_time` is the upper bound for run `start_time` (RFC3339). Defaults to now.
+     * `max_start_time` is the exclusive upper bound for run `start_time` (RFC3339). Defaults to
+     * now.
      *
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -163,7 +164,8 @@ private constructor(
     fun minFeedbackModifiedAt(): Optional<OffsetDateTime> = body.minFeedbackModifiedAt()
 
     /**
-     * `min_start_time` is the lower bound for run `start_time` (RFC3339). Defaults to 1 day ago.
+     * `min_start_time` is the inclusive lower bound for run `start_time` (RFC3339). Defaults to 1
+     * day ago. The window from `min_start_time` to `max_start_time` can span at most 401 days.
      *
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -600,7 +602,10 @@ private constructor(
             body.maxFeedbackModifiedAt(maxFeedbackModifiedAt)
         }
 
-        /** `max_start_time` is the upper bound for run `start_time` (RFC3339). Defaults to now. */
+        /**
+         * `max_start_time` is the exclusive upper bound for run `start_time` (RFC3339). Defaults to
+         * now.
+         */
         fun maxStartTime(maxStartTime: OffsetDateTime) = apply { body.maxStartTime(maxStartTime) }
 
         /**
@@ -636,8 +641,9 @@ private constructor(
         }
 
         /**
-         * `min_start_time` is the lower bound for run `start_time` (RFC3339). Defaults to 1 day
-         * ago.
+         * `min_start_time` is the inclusive lower bound for run `start_time` (RFC3339). Defaults to
+         * 1 day ago. The window from `min_start_time` to `max_start_time` can span at most 401
+         * days.
          */
         fun minStartTime(minStartTime: OffsetDateTime) = apply { body.minStartTime(minStartTime) }
 
@@ -1158,7 +1164,8 @@ private constructor(
             maxFeedbackModifiedAt.getOptional("max_feedback_modified_at")
 
         /**
-         * `max_start_time` is the upper bound for run `start_time` (RFC3339). Defaults to now.
+         * `max_start_time` is the exclusive upper bound for run `start_time` (RFC3339). Defaults to
+         * now.
          *
          * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
@@ -1178,8 +1185,9 @@ private constructor(
             minFeedbackModifiedAt.getOptional("min_feedback_modified_at")
 
         /**
-         * `min_start_time` is the lower bound for run `start_time` (RFC3339). Defaults to 1 day
-         * ago.
+         * `min_start_time` is the inclusive lower bound for run `start_time` (RFC3339). Defaults to
+         * 1 day ago. The window from `min_start_time` to `max_start_time` can span at most 401
+         * days.
          *
          * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
@@ -1670,7 +1678,8 @@ private constructor(
             }
 
             /**
-             * `max_start_time` is the upper bound for run `start_time` (RFC3339). Defaults to now.
+             * `max_start_time` is the exclusive upper bound for run `start_time` (RFC3339).
+             * Defaults to now.
              */
             fun maxStartTime(maxStartTime: OffsetDateTime) =
                 maxStartTime(JsonField.of(maxStartTime))
@@ -1707,8 +1716,9 @@ private constructor(
             }
 
             /**
-             * `min_start_time` is the lower bound for run `start_time` (RFC3339). Defaults to 1 day
-             * ago.
+             * `min_start_time` is the inclusive lower bound for run `start_time` (RFC3339).
+             * Defaults to 1 day ago. The window from `min_start_time` to `max_start_time` can span
+             * at most 401 days.
              */
             fun minStartTime(minStartTime: OffsetDateTime) =
                 minStartTime(JsonField.of(minStartTime))
