@@ -1809,6 +1809,10 @@ private constructor(
                 @JvmField
                 val DELETE_AGENT_ENVIRONMENT_API_KEY = of("delete_agent_environment_api_key")
 
+                @JvmField val CREATE_AGENT_FEDERATED_LOGIN = of("create_agent_federated_login")
+
+                @JvmField val DELETE_AGENT_FEDERATED_LOGIN = of("delete_agent_federated_login")
+
                 @JvmField val DISABLE_AGENT_ENVIRONMENT = of("disable_agent_environment")
 
                 @JvmField val ENABLE_AGENT_ENVIRONMENT = of("enable_agent_environment")
@@ -3122,6 +3126,8 @@ private constructor(
                 UPDATE_AGENT_RUNTIME,
                 CREATE_AGENT_ENVIRONMENT_API_KEY,
                 DELETE_AGENT_ENVIRONMENT_API_KEY,
+                CREATE_AGENT_FEDERATED_LOGIN,
+                DELETE_AGENT_FEDERATED_LOGIN,
                 DISABLE_AGENT_ENVIRONMENT,
                 ENABLE_AGENT_ENVIRONMENT,
                 CREATE_TRACER_SESSION,
@@ -3798,6 +3804,8 @@ private constructor(
                 UPDATE_AGENT_RUNTIME,
                 CREATE_AGENT_ENVIRONMENT_API_KEY,
                 DELETE_AGENT_ENVIRONMENT_API_KEY,
+                CREATE_AGENT_FEDERATED_LOGIN,
+                DELETE_AGENT_FEDERATED_LOGIN,
                 DISABLE_AGENT_ENVIRONMENT,
                 ENABLE_AGENT_ENVIRONMENT,
                 CREATE_TRACER_SESSION,
@@ -4479,6 +4487,8 @@ private constructor(
                     UPDATE_AGENT_RUNTIME -> Value.UPDATE_AGENT_RUNTIME
                     CREATE_AGENT_ENVIRONMENT_API_KEY -> Value.CREATE_AGENT_ENVIRONMENT_API_KEY
                     DELETE_AGENT_ENVIRONMENT_API_KEY -> Value.DELETE_AGENT_ENVIRONMENT_API_KEY
+                    CREATE_AGENT_FEDERATED_LOGIN -> Value.CREATE_AGENT_FEDERATED_LOGIN
+                    DELETE_AGENT_FEDERATED_LOGIN -> Value.DELETE_AGENT_FEDERATED_LOGIN
                     DISABLE_AGENT_ENVIRONMENT -> Value.DISABLE_AGENT_ENVIRONMENT
                     ENABLE_AGENT_ENVIRONMENT -> Value.ENABLE_AGENT_ENVIRONMENT
                     CREATE_TRACER_SESSION -> Value.CREATE_TRACER_SESSION
@@ -5166,6 +5176,8 @@ private constructor(
                     UPDATE_AGENT_RUNTIME -> Known.UPDATE_AGENT_RUNTIME
                     CREATE_AGENT_ENVIRONMENT_API_KEY -> Known.CREATE_AGENT_ENVIRONMENT_API_KEY
                     DELETE_AGENT_ENVIRONMENT_API_KEY -> Known.DELETE_AGENT_ENVIRONMENT_API_KEY
+                    CREATE_AGENT_FEDERATED_LOGIN -> Known.CREATE_AGENT_FEDERATED_LOGIN
+                    DELETE_AGENT_FEDERATED_LOGIN -> Known.DELETE_AGENT_FEDERATED_LOGIN
                     DISABLE_AGENT_ENVIRONMENT -> Known.DISABLE_AGENT_ENVIRONMENT
                     ENABLE_AGENT_ENVIRONMENT -> Known.ENABLE_AGENT_ENVIRONMENT
                     CREATE_TRACER_SESSION -> Known.CREATE_TRACER_SESSION
