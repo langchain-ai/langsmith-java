@@ -5,8 +5,8 @@ import java.util.Optional
 /**
  * A command to start with [SandboxClient.stream] or [SandboxClient.run].
  *
- * [stdin] is written once when the process spawns and then closed, so the process reads EOF. There
- * is no stdin streaming on this endpoint.
+ * [stdin] is written when the process spawns. Stdin is then closed, so the process reads EOF,
+ * unless [stdinOpen] keeps it open for [SandboxClient.writeStdin] and [SandboxClient.closeStdin].
  */
 class ExecRequest
 private constructor(
@@ -16,6 +16,8 @@ private constructor(
     private val cwd: String?,
     val env: Map<String, String>,
     private val stdin: ByteArray?,
+    val stdinOpen: Boolean,
+    val killOnDisconnect: Boolean,
     val timeoutSeconds: Int,
     val idleTimeoutSeconds: Int,
     val ttlSeconds: Int,
@@ -42,6 +44,8 @@ private constructor(
             cwd,
             env,
             stdin,
+            stdinOpen,
+            killOnDisconnect,
             timeoutSeconds,
             idleTimeoutSeconds,
             ttlSeconds,
@@ -54,6 +58,8 @@ private constructor(
         cwd?.let { put("cwd", it) }
         if (env.isNotEmpty()) put("env", env)
         stdin?.takeIf { it.isNotEmpty() }?.let { put("stdin", it) }
+        if (stdinOpen) put("stdin_open", true)
+        if (killOnDisconnect) put("kill_on_disconnect", true)
         if (timeoutSeconds != 0) put("timeout_seconds", timeoutSeconds)
         if (idleTimeoutSeconds != 0) put("idle_timeout_seconds", idleTimeoutSeconds)
         if (ttlSeconds != 0) put("ttl_seconds", ttlSeconds)
@@ -77,6 +83,8 @@ private constructor(
         private var cwd: String? = null
         private var env: MutableMap<String, String> = linkedMapOf()
         private var stdin: ByteArray? = null
+        private var stdinOpen: Boolean = false
+        private var killOnDisconnect: Boolean = false
         private var timeoutSeconds: Int = 0
         private var idleTimeoutSeconds: Int = 0
         private var ttlSeconds: Int = 0
@@ -105,6 +113,23 @@ private constructor(
 
         fun stdin(stdin: String) = stdin(stdin.toByteArray(Charsets.UTF_8))
 
+        /**
+         * Keeps stdin open after [stdin], for [SandboxClient.writeStdin] to write more and
+         * [SandboxClient.closeStdin] to close. Set a [commandId] too, so the writes can name the
+         * command while [SandboxClient.stream] runs it.
+         */
+        fun stdinOpen(stdinOpen: Boolean) = apply { this.stdinOpen = stdinOpen }
+
+        /**
+         * Kills the command once no client has streamed it for 30 seconds, rather than leaving it
+         * to run until its idle timeout. The 30 seconds are for resuming after an ack or a broken
+         * stream; an [ExecOutputHandler] that blocks that long when the sandbox asks for an ack
+         * also gets the command killed.
+         */
+        fun killOnDisconnect(killOnDisconnect: Boolean) = apply {
+            this.killOnDisconnect = killOnDisconnect
+        }
+
         /** Wall-clock limit for the command. Zero, the default, means no timeout. */
         fun timeoutSeconds(timeoutSeconds: Int) = apply {
             require(timeoutSeconds >= 0) { "timeoutSeconds must be non-negative" }
@@ -131,6 +156,8 @@ private constructor(
                 cwd,
                 env.toMap(),
                 stdin,
+                stdinOpen,
+                killOnDisconnect,
                 timeoutSeconds,
                 idleTimeoutSeconds,
                 ttlSeconds,

@@ -4,6 +4,7 @@ import com.langchain.smith.client.LangsmithClientImpl
 import com.langchain.smith.core.ClientOptions
 import com.langchain.smith.core.RequestOptions
 import com.langchain.smith.core.Timeout
+import com.langchain.smith.core.http.HttpMethod
 import com.langchain.smith.models.sandboxes.SandboxResponse
 import com.langchain.smith.models.sandboxes.boxes.BoxCreateParams
 import com.langchain.smith.tracing.getCurrentRunTree
@@ -106,6 +107,77 @@ private constructor(
         requireSandboxId(sandboxId)
         annotateSandbox(sandboxId)
         return SandboxExecStream(http, config, sandboxId, request, handler, requestOptions).run()
+    }
+
+    /**
+     * Writes [data] to the stdin of a running command started with [ExecRequest.Builder.stdinOpen],
+     * and returns how many bytes of stdin the command has received in all.
+     *
+     * Call it from another thread while [stream] or [run] runs the command. Writes are not
+     * deduplicated: a write that failed may have written part of its data, and retrying it may
+     * write the data twice. A process that does not read the data within 30 seconds fails the write
+     * with a [SandboxApiException].
+     */
+    fun writeStdin(sandboxId: String, commandId: String, data: ByteArray): Long =
+        sendStdin(sandboxId, commandId, data, close = false)
+
+    /** Writes [data] as UTF-8 to a running command's stdin. See [writeStdin]. */
+    fun writeStdin(sandboxId: String, commandId: String, data: String): Long =
+        writeStdin(sandboxId, commandId, data.toByteArray(Charsets.UTF_8))
+
+    /** Closes a running command's stdin, so the process reads EOF. */
+    fun closeStdin(sandboxId: String, commandId: String) {
+        sendStdin(sandboxId, commandId, ByteArray(0), close = true)
+    }
+
+    /**
+     * Sends SIGKILL to a command's process group and returns its exit code once it has exited.
+     *
+     * A command that already exited returns its exit code. A command the sandbox no longer has
+     * throws [SandboxNotFoundException].
+     */
+    fun kill(sandboxId: String, commandId: String): Int {
+        requireSandboxId(sandboxId)
+        require(commandId.isNotEmpty()) { "commandId must not be empty" }
+        annotateSandbox(sandboxId)
+        val payload =
+            http.sendForJson(
+                http
+                    .request(HttpMethod.POST, sandboxId, "execute", "stream", "kill")
+                    .body(http.jsonBody(mapOf("command_id" to commandId)))
+                    .build(),
+                "kill response",
+            )
+        return payload.path("exit_code").asInt(-1)
+    }
+
+    private fun sendStdin(
+        sandboxId: String,
+        commandId: String,
+        data: ByteArray,
+        close: Boolean,
+    ): Long {
+        requireSandboxId(sandboxId)
+        require(commandId.isNotEmpty()) { "commandId must not be empty" }
+        annotateSandbox(sandboxId)
+        var received = 0L
+        var start = 0
+        do {
+            val end = minOf(start + STDIN_CHUNK_BYTES, data.size)
+            val request =
+                http
+                    .request(HttpMethod.POST, sandboxId, "execute", "stream", "stdin")
+                    .putQueryParam("command_id", commandId)
+                    .apply { if (close && end == data.size) putQueryParam("close", "true") }
+                    .body(http.rawBody(data.copyOfRange(start, end)))
+                    .build()
+            // Not retried: the sandbox doesn't deduplicate stdin, so a retry of a write
+            // that failed part way could write its data twice.
+            val payload = http.sendForJson(request, "stdin response", NO_RETRIES)
+            received = payload.path("stdin_received").asLong(0)
+            start = end
+        } while (start < data.size)
+        return received
     }
 
     /** Reads a file's contents. */
@@ -217,6 +289,11 @@ private constructor(
     }
 
     companion object {
+
+        /** One stdin request carries at most this much, under the sandbox's 6 MiB raw limit. */
+        private const val STDIN_CHUNK_BYTES = 4 shl 20
+
+        private val NO_RETRIES = RequestOptions.builder().maxRetries(0).build()
 
         /**
          * The stream must outlive the default 90-second call timeout, since it lasts as long as the

@@ -42,6 +42,8 @@ internal class SandboxHttp(private val clientOptions: ClientOptions) {
     fun jsonBody(value: Any): HttpRequestBody =
         bytesBody(clientOptions.jsonMapper.writeValueAsBytes(value), "application/json")
 
+    fun rawBody(bytes: ByteArray): HttpRequestBody = bytesBody(bytes, "application/octet-stream")
+
     /**
      * A `multipart/form-data` body with [content] as the sole part.
      *
@@ -89,8 +91,12 @@ internal class SandboxHttp(private val clientOptions: ClientOptions) {
         }
 
     /** Sends [request], returning the parsed JSON body, and mapping any error status. */
-    fun sendForJson(request: HttpRequest, what: String): JsonNode =
-        httpClient.execute(request, RequestOptions.none()).use { response ->
+    fun sendForJson(
+        request: HttpRequest,
+        what: String,
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): JsonNode =
+        httpClient.execute(request, requestOptions).use { response ->
             requireOk(response)
             parse(String(response.body().readBytes(), Charsets.UTF_8), what)
         }

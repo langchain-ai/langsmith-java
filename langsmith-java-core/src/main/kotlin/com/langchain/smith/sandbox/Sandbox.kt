@@ -24,6 +24,17 @@ class Sandbox internal constructor(private val client: SandboxClient, val ref: S
     fun stream(request: ExecRequest, handler: ExecOutputHandler): ExecResult =
         client.stream(ref, request, handler)
 
+    /** Writes to the stdin of a command started with [ExecRequest.Builder.stdinOpen]. */
+    fun writeStdin(commandId: String, data: ByteArray): Long =
+        client.writeStdin(ref, commandId, data)
+
+    fun writeStdin(commandId: String, data: String): Long = client.writeStdin(ref, commandId, data)
+
+    fun closeStdin(commandId: String) = client.closeStdin(ref, commandId)
+
+    /** Kills a running command and returns its exit code. */
+    fun kill(commandId: String): Int = client.kill(ref, commandId)
+
     fun readFile(path: String): ByteArray = client.readFile(ref, path)
 
     fun readFileAsString(path: String): String = client.readFileAsString(ref, path)

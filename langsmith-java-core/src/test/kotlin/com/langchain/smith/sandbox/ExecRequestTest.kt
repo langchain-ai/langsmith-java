@@ -69,6 +69,7 @@ internal class ExecRequestTest {
                     .timeoutSeconds(30)
                     .idleTimeoutSeconds(-1)
                     .ttlSeconds(600)
+                    .killOnDisconnect(true)
                     .build()
             )
 
@@ -78,6 +79,7 @@ internal class ExecRequestTest {
         assertThat(body.get("env").get("CI").asText()).isEqualTo("1")
         assertThat(body.get("timeout_seconds").asInt()).isEqualTo(30)
         assertThat(body.get("idle_timeout_seconds").asInt()).isEqualTo(-1)
+        assertThat(body.get("kill_on_disconnect").asBoolean()).isTrue()
         assertThat(body.get("ttl_seconds").asInt()).isEqualTo(600)
         assertThat(body.has("command_id")).isFalse()
         assertThat(body.has("stdin")).isFalse()

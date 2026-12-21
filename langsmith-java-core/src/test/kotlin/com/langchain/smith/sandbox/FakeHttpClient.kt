@@ -20,6 +20,7 @@ class RecordedRequest(
     val bodyBytes: ByteArray,
     /** What the body promised, so a contentLength disagreeing with writeTo is visible. */
     val declaredContentLength: Long,
+    val contentType: String? = null,
 ) {
     val body: String
         get() = String(bodyBytes, Charsets.UTF_8)
@@ -32,7 +33,14 @@ class FakeHttpClient(private val responses: MutableList<FakeResponse>) : HttpCli
 
     override fun execute(request: HttpRequest, requestOptions: RequestOptions): HttpResponse {
         val body = ByteArrayOutputStream().also { request.body?.writeTo(it) }.toByteArray()
-        requests.add(RecordedRequest(request.url(), body, request.body?.contentLength() ?: -1L))
+        requests.add(
+            RecordedRequest(
+                request.url(),
+                body,
+                request.body?.contentLength() ?: -1L,
+                request.body?.contentType(),
+            )
+        )
 
         check(responses.isNotEmpty()) { "unexpected request to ${request.url()}" }
         return responses.removeAt(0).toHttpResponse()
@@ -172,12 +180,13 @@ fun streamEndEvent(stream: String, offset: Long): String =
 fun testClientOptions(
     httpClient: HttpClient,
     sleeper: Sleeper = RecordingSleeper(),
+    maxRetries: Int = 0,
 ): ClientOptions =
     ClientOptions.builder()
         .httpClient(httpClient)
         .baseUrl("https://api.example.com")
         .apiKey("test-key")
-        .maxRetries(0)
+        .maxRetries(maxRetries)
         .sleeper(sleeper)
         .checkJacksonVersionCompatibility(false)
         .build()

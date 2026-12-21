@@ -619,4 +619,77 @@ internal class SandboxClientExecTest {
             .isInstanceOf(IllegalArgumentException::class.java)
             .hasMessageContaining("sandboxId")
     }
+
+    @Test
+    fun `keeps stdin open when asked`() {
+        val (client, http) = clientFor(FakeResponse.sse(startedEvent(), exitEvent(0)))
+
+        client.run(
+            "sb-1",
+            ExecRequest.builder().command("cat").commandId("cmd-1").stdinOpen(true).build(),
+        )
+
+        assertThat(bodyOf(http.requests[0]).get("stdin_open").asBoolean()).isTrue()
+    }
+
+    @Test
+    fun `writes and closes a running command's stdin`() {
+        val (client, http) =
+            clientFor(
+                FakeResponse.raw(200, """{"stdin_received":2}""".toByteArray()),
+                FakeResponse.raw(200, """{"stdin_received":2}""".toByteArray()),
+            )
+
+        assertThat(client.writeStdin("sb-1", "cmd-1", "hi")).isEqualTo(2)
+        client.closeStdin("sb-1", "cmd-1")
+
+        val stdin = "https://api.example.com/api/v2/sandboxes/sb-1/execute/stream/stdin"
+        assertThat(http.requests.map { it.url })
+            .containsExactly("$stdin?command_id=cmd-1", "$stdin?command_id=cmd-1&close=true")
+        assertThat(http.requests.map { it.contentType }).containsOnly("application/octet-stream")
+        assertThat(http.requests.map { it.body }).containsExactly("hi", "")
+    }
+
+    @Test
+    fun `a stdin write the process did not read is not retried`() {
+        val http =
+            FakeHttpClient(
+                mutableListOf(
+                    FakeResponse.error(
+                        503,
+                        """{"detail":{"error":"StdinNotRead","message":"not read in time"}}""",
+                    )
+                )
+            )
+        val client =
+            SandboxClient.builder().clientOptions(testClientOptions(http, maxRetries = 2)).build()
+
+        assertThatThrownBy { client.writeStdin("sb-1", "cmd-1", "hi") }
+            .isInstanceOf(SandboxApiException::class.java)
+        assertThat(http.requests).hasSize(1)
+    }
+
+    @Test
+    fun `kill returns the exit code`() {
+        val (client, http) = clientFor(FakeResponse.raw(200, """{"exit_code":137}""".toByteArray()))
+
+        assertThat(client.kill("sb-1", "cmd-1")).isEqualTo(137)
+        assertThat(http.requests[0].url)
+            .isEqualTo("https://api.example.com/api/v2/sandboxes/sb-1/execute/stream/kill")
+        assertThat(bodyOf(http.requests[0]).toString()).isEqualTo("""{"command_id":"cmd-1"}""")
+    }
+
+    @Test
+    fun `kill of a command the sandbox no longer has is a not-found failure`() {
+        val (client, _) =
+            clientFor(
+                FakeResponse.error(
+                    404,
+                    """{"detail":{"error":"CommandNotFound","message":"gone"}}""",
+                )
+            )
+
+        assertThatThrownBy { client.kill("sb-1", "cmd-1") }
+            .isInstanceOf(SandboxNotFoundException::class.java)
+    }
 }
