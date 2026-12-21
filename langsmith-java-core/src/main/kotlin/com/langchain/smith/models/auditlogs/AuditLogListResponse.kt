@@ -9102,7 +9102,8 @@ private constructor(
                     agentAccessToken.getOptional("agent_access_token")
 
                 /**
-                 * Agent a request was refused or flagged for, and how the request named it.
+                 * Agent a request was refused or flagged for, or ran as, and how the request named
+                 * it.
                  *
                  * @throws LangChainInvalidDataException if the JSON field has an unexpected type
                  *   (e.g. if the server responded with an unexpected value).
@@ -9663,7 +9664,10 @@ private constructor(
                         this.agentAccessToken = agentAccessToken
                     }
 
-                    /** Agent a request was refused or flagged for, and how the request named it. */
+                    /**
+                     * Agent a request was refused or flagged for, or ran as, and how the request
+                     * named it.
+                     */
                     fun agentCheck(agentCheck: AgentCheck?) =
                         agentCheck(JsonField.ofNullable(agentCheck))
 
@@ -11169,7 +11173,10 @@ private constructor(
                         "AgentAccessToken{aud=$aud, exp=$exp, jti=$jti, lsAgentId=$lsAgentId, lsAgentUuid=$lsAgentUuid, lsDeploymentId=$lsDeploymentId, lsEnv=$lsEnv, lsProof=$lsProof, sub=$sub, lsTrigger=$lsTrigger, lsUserId=$lsUserId, additionalProperties=$additionalProperties}"
                 }
 
-                /** Agent a request was refused or flagged for, and how the request named it. */
+                /**
+                 * Agent a request was refused or flagged for, or ran as, and how the request named
+                 * it.
+                 */
                 class AgentCheck
                 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
                 private constructor(
@@ -11215,6 +11222,8 @@ private constructor(
                     /**
                      * agent_disabled: a workspace admin disabled the agent. agent_mismatch: the
                      * request's agent access token names another agent than its API key.
+                     * agent_found: the request ran as the agent its agent service account belongs
+                     * to.
                      *
                      * @throws LangChainInvalidDataException if the JSON field has an unexpected
                      *   type or is unexpectedly missing or null (e.g. if the server responded with
@@ -11224,6 +11233,7 @@ private constructor(
 
                     /**
                      * How the request named the agent: key (an API key bound to the agent),
+                     * agent_service_account (a federated login as the agent's service account),
                      * access_token, or fleet_agent. For a refused token request, how the agent
                      * proved itself, as in ls_proof.
                      *
@@ -11366,6 +11376,8 @@ private constructor(
                         /**
                          * agent_disabled: a workspace admin disabled the agent. agent_mismatch: the
                          * request's agent access token names another agent than its API key.
+                         * agent_found: the request ran as the agent its agent service account
+                         * belongs to.
                          */
                         fun outcome(outcome: String) = outcome(JsonField.of(outcome))
 
@@ -11380,6 +11392,7 @@ private constructor(
 
                         /**
                          * How the request named the agent: key (an API key bound to the agent),
+                         * agent_service_account (a federated login as the agent's service account),
                          * access_token, or fleet_agent. For a refused token request, how the agent
                          * proved itself, as in ls_proof.
                          */
