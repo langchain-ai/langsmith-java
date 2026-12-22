@@ -86,6 +86,13 @@ internal class AgentListResponseTest {
                         .visibility(AgentListResponse.Permissions.Visibility.TENANT)
                         .build()
                 )
+                .tracing(
+                    AgentListResponse.Tracing.builder()
+                        .mode(AgentListResponse.Tracing.Mode.DEDICATED)
+                        .projectId("0193c1d2-7a4b-7c3d-9e8f-1a2b3c4d5e6f")
+                        .projectName("research-assistant")
+                        .build()
+                )
                 .updatedAt(OffsetDateTime.parse("2026-01-15T09:30:00Z"))
                 .build()
 
@@ -172,6 +179,14 @@ internal class AgentListResponseTest {
                     .visibility(AgentListResponse.Permissions.Visibility.TENANT)
                     .build()
             )
+        assertThat(agentListResponse.tracing())
+            .contains(
+                AgentListResponse.Tracing.builder()
+                    .mode(AgentListResponse.Tracing.Mode.DEDICATED)
+                    .projectId("0193c1d2-7a4b-7c3d-9e8f-1a2b3c4d5e6f")
+                    .projectName("research-assistant")
+                    .build()
+            )
         assertThat(agentListResponse.updatedAt())
             .contains(OffsetDateTime.parse("2026-01-15T09:30:00Z"))
     }
@@ -250,6 +265,13 @@ internal class AgentListResponseTest {
                         )
                         .tenantAccessLevel(AgentListResponse.Permissions.TenantAccessLevel.READ)
                         .visibility(AgentListResponse.Permissions.Visibility.TENANT)
+                        .build()
+                )
+                .tracing(
+                    AgentListResponse.Tracing.builder()
+                        .mode(AgentListResponse.Tracing.Mode.DEDICATED)
+                        .projectId("0193c1d2-7a4b-7c3d-9e8f-1a2b3c4d5e6f")
+                        .projectName("research-assistant")
                         .build()
                 )
                 .updatedAt(OffsetDateTime.parse("2026-01-15T09:30:00Z"))

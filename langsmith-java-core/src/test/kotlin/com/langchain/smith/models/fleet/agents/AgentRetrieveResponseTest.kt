@@ -173,6 +173,13 @@ internal class AgentRetrieveResponseTest {
                         )
                         .build()
                 )
+                .tracing(
+                    AgentRetrieveResponse.Tracing.builder()
+                        .mode(AgentRetrieveResponse.Tracing.Mode.DEDICATED)
+                        .projectId("0193c1d2-7a4b-7c3d-9e8f-1a2b3c4d5e6f")
+                        .projectName("research-assistant")
+                        .build()
+                )
                 .updatedAt(OffsetDateTime.parse("2026-01-15T09:30:00Z"))
                 .build()
 
@@ -348,6 +355,14 @@ internal class AgentRetrieveResponseTest {
                     )
                     .build()
             )
+        assertThat(agentRetrieveResponse.tracing())
+            .contains(
+                AgentRetrieveResponse.Tracing.builder()
+                    .mode(AgentRetrieveResponse.Tracing.Mode.DEDICATED)
+                    .projectId("0193c1d2-7a4b-7c3d-9e8f-1a2b3c4d5e6f")
+                    .projectName("research-assistant")
+                    .build()
+            )
         assertThat(agentRetrieveResponse.updatedAt())
             .contains(OffsetDateTime.parse("2026-01-15T09:30:00Z"))
     }
@@ -512,6 +527,13 @@ internal class AgentRetrieveResponseTest {
                                 .name("read_url_content")
                                 .build()
                         )
+                        .build()
+                )
+                .tracing(
+                    AgentRetrieveResponse.Tracing.builder()
+                        .mode(AgentRetrieveResponse.Tracing.Mode.DEDICATED)
+                        .projectId("0193c1d2-7a4b-7c3d-9e8f-1a2b3c4d5e6f")
+                        .projectName("research-assistant")
                         .build()
                 )
                 .updatedAt(OffsetDateTime.parse("2026-01-15T09:30:00Z"))

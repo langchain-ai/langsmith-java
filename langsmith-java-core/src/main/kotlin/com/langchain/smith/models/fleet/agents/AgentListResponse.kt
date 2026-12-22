@@ -44,6 +44,7 @@ private constructor(
     private val owner: JsonField<Owner>,
     private val ownerId: JsonField<String>,
     private val permissions: JsonField<Permissions>,
+    private val tracing: JsonField<Tracing>,
     private val updatedAt: JsonField<OffsetDateTime>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
@@ -86,6 +87,7 @@ private constructor(
         @JsonProperty("permissions")
         @ExcludeMissing
         permissions: JsonField<Permissions> = JsonMissing.of(),
+        @JsonProperty("tracing") @ExcludeMissing tracing: JsonField<Tracing> = JsonMissing.of(),
         @JsonProperty("updated_at")
         @ExcludeMissing
         updatedAt: JsonField<OffsetDateTime> = JsonMissing.of(),
@@ -110,6 +112,7 @@ private constructor(
         owner,
         ownerId,
         permissions,
+        tracing,
         updatedAt,
         mutableMapOf(),
     )
@@ -247,6 +250,14 @@ private constructor(
      *   server responded with an unexpected value).
      */
     fun permissions(): Optional<Permissions> = permissions.getOptional("permissions")
+
+    /**
+     * The tracing project the agent's runs are traced to.
+     *
+     * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun tracing(): Optional<Tracing> = tracing.getOptional("tracing")
 
     /**
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -406,6 +417,13 @@ private constructor(
     fun _permissions(): JsonField<Permissions> = permissions
 
     /**
+     * Returns the raw JSON value of [tracing].
+     *
+     * Unlike [tracing], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("tracing") @ExcludeMissing fun _tracing(): JsonField<Tracing> = tracing
+
+    /**
      * Returns the raw JSON value of [updatedAt].
      *
      * Unlike [updatedAt], this method doesn't throw if the JSON field has an unexpected type.
@@ -455,6 +473,7 @@ private constructor(
         private var owner: JsonField<Owner> = JsonMissing.of()
         private var ownerId: JsonField<String> = JsonMissing.of()
         private var permissions: JsonField<Permissions> = JsonMissing.of()
+        private var tracing: JsonField<Tracing> = JsonMissing.of()
         private var updatedAt: JsonField<OffsetDateTime> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
@@ -480,6 +499,7 @@ private constructor(
             owner = agentListResponse.owner
             ownerId = agentListResponse.ownerId
             permissions = agentListResponse.permissions
+            tracing = agentListResponse.tracing
             updatedAt = agentListResponse.updatedAt
             additionalProperties = agentListResponse.additionalProperties.toMutableMap()
         }
@@ -713,6 +733,17 @@ private constructor(
             this.permissions = permissions
         }
 
+        /** The tracing project the agent's runs are traced to. */
+        fun tracing(tracing: Tracing) = tracing(JsonField.of(tracing))
+
+        /**
+         * Sets [Builder.tracing] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.tracing] with a well-typed [Tracing] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun tracing(tracing: JsonField<Tracing>) = apply { this.tracing = tracing }
+
         fun updatedAt(updatedAt: OffsetDateTime) = updatedAt(JsonField.of(updatedAt))
 
         /**
@@ -770,6 +801,7 @@ private constructor(
                 owner,
                 ownerId,
                 permissions,
+                tracing,
                 updatedAt,
                 additionalProperties.toMutableMap(),
             )
@@ -810,6 +842,7 @@ private constructor(
         owner().ifPresent { it.validate() }
         ownerId()
         permissions().ifPresent { it.validate() }
+        tracing().ifPresent { it.validate() }
         updatedAt()
         validated = true
     }
@@ -849,6 +882,7 @@ private constructor(
             (owner.asKnown().getOrNull()?.validity() ?: 0) +
             (if (ownerId.asKnown().isPresent) 1 else 0) +
             (permissions.asKnown().getOrNull()?.validity() ?: 0) +
+            (tracing.asKnown().getOrNull()?.validity() ?: 0) +
             (if (updatedAt.asKnown().isPresent) 1 else 0)
 
     /** The caller's access level on this agent. */
@@ -4138,6 +4172,383 @@ private constructor(
             "Permissions{identity=$identity, sharedUsers=$sharedUsers, tenantAccessLevel=$tenantAccessLevel, visibility=$visibility, additionalProperties=$additionalProperties}"
     }
 
+    /** The tracing project the agent's runs are traced to. */
+    class Tracing
+    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+    private constructor(
+        private val mode: JsonField<Mode>,
+        private val projectId: JsonField<String>,
+        private val projectName: JsonField<String>,
+        private val additionalProperties: MutableMap<String, JsonValue>,
+    ) {
+
+        @JsonCreator
+        private constructor(
+            @JsonProperty("mode") @ExcludeMissing mode: JsonField<Mode> = JsonMissing.of(),
+            @JsonProperty("project_id")
+            @ExcludeMissing
+            projectId: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("project_name")
+            @ExcludeMissing
+            projectName: JsonField<String> = JsonMissing.of(),
+        ) : this(mode, projectId, projectName, mutableMapOf())
+
+        /**
+         * `dedicated` when the agent traces to its own project; `fleet` when it traces to the
+         * workspace's shared `fleet` project.
+         *
+         * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
+         *   the server responded with an unexpected value).
+         */
+        fun mode(): Optional<Mode> = mode.getOptional("mode")
+
+        /**
+         * The tracing project's ID. Set only in `dedicated` mode.
+         *
+         * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
+         *   the server responded with an unexpected value).
+         */
+        fun projectId(): Optional<String> = projectId.getOptional("project_id")
+
+        /**
+         * The tracing project's name.
+         *
+         * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
+         *   the server responded with an unexpected value).
+         */
+        fun projectName(): Optional<String> = projectName.getOptional("project_name")
+
+        /**
+         * Returns the raw JSON value of [mode].
+         *
+         * Unlike [mode], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("mode") @ExcludeMissing fun _mode(): JsonField<Mode> = mode
+
+        /**
+         * Returns the raw JSON value of [projectId].
+         *
+         * Unlike [projectId], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("project_id") @ExcludeMissing fun _projectId(): JsonField<String> = projectId
+
+        /**
+         * Returns the raw JSON value of [projectName].
+         *
+         * Unlike [projectName], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("project_name")
+        @ExcludeMissing
+        fun _projectName(): JsonField<String> = projectName
+
+        @JsonAnySetter
+        private fun putAdditionalProperty(key: String, value: JsonValue) {
+            additionalProperties.put(key, value)
+        }
+
+        @JsonAnyGetter
+        @ExcludeMissing
+        fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
+        fun toBuilder() = Builder().from(this)
+
+        companion object {
+
+            /** Returns a mutable builder for constructing an instance of [Tracing]. */
+            @JvmStatic fun builder() = Builder()
+        }
+
+        /** A builder for [Tracing]. */
+        class Builder internal constructor() {
+
+            private var mode: JsonField<Mode> = JsonMissing.of()
+            private var projectId: JsonField<String> = JsonMissing.of()
+            private var projectName: JsonField<String> = JsonMissing.of()
+            private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+            @JvmSynthetic
+            internal fun from(tracing: Tracing) = apply {
+                mode = tracing.mode
+                projectId = tracing.projectId
+                projectName = tracing.projectName
+                additionalProperties = tracing.additionalProperties.toMutableMap()
+            }
+
+            /**
+             * `dedicated` when the agent traces to its own project; `fleet` when it traces to the
+             * workspace's shared `fleet` project.
+             */
+            fun mode(mode: Mode) = mode(JsonField.of(mode))
+
+            /**
+             * Sets [Builder.mode] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.mode] with a well-typed [Mode] value instead. This
+             * method is primarily for setting the field to an undocumented or not yet supported
+             * value.
+             */
+            fun mode(mode: JsonField<Mode>) = apply { this.mode = mode }
+
+            /** The tracing project's ID. Set only in `dedicated` mode. */
+            fun projectId(projectId: String) = projectId(JsonField.of(projectId))
+
+            /**
+             * Sets [Builder.projectId] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.projectId] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun projectId(projectId: JsonField<String>) = apply { this.projectId = projectId }
+
+            /** The tracing project's name. */
+            fun projectName(projectName: String) = projectName(JsonField.of(projectName))
+
+            /**
+             * Sets [Builder.projectName] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.projectName] with a well-typed [String] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun projectName(projectName: JsonField<String>) = apply {
+                this.projectName = projectName
+            }
+
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
+
+            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                additionalProperties.put(key, value)
+            }
+
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
+
+            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
+
+            /**
+             * Returns an immutable instance of [Tracing].
+             *
+             * Further updates to this [Builder] will not mutate the returned instance.
+             */
+            fun build(): Tracing =
+                Tracing(mode, projectId, projectName, additionalProperties.toMutableMap())
+        }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws LangChainInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): Tracing = apply {
+            if (validated) {
+                return@apply
+            }
+
+            mode().ifPresent { it.validate() }
+            projectId()
+            projectName()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: LangChainInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic
+        internal fun validity(): Int =
+            (mode.asKnown().getOrNull()?.validity() ?: 0) +
+                (if (projectId.asKnown().isPresent) 1 else 0) +
+                (if (projectName.asKnown().isPresent) 1 else 0)
+
+        /**
+         * `dedicated` when the agent traces to its own project; `fleet` when it traces to the
+         * workspace's shared `fleet` project.
+         */
+        class Mode @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
+
+            /**
+             * Returns this class instance's raw value.
+             *
+             * This is usually only useful if this instance was deserialized from data that doesn't
+             * match any known member, and you want to know that value. For example, if the SDK is
+             * on an older version than the API, then the API may respond with new members that the
+             * SDK is unaware of.
+             */
+            @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+            companion object {
+
+                @JvmField val DEDICATED = of("dedicated")
+
+                @JvmField val FLEET = of("fleet")
+
+                @JvmStatic fun of(value: String) = Mode(JsonField.of(value))
+            }
+
+            /** An enum containing [Mode]'s known values. */
+            enum class Known {
+                DEDICATED,
+                FLEET,
+            }
+
+            /**
+             * An enum containing [Mode]'s known values, as well as an [_UNKNOWN] member.
+             *
+             * An instance of [Mode] can contain an unknown value in a couple of cases:
+             * - It was deserialized from data that doesn't match any known member. For example, if
+             *   the SDK is on an older version than the API, then the API may respond with new
+             *   members that the SDK is unaware of.
+             * - It was constructed with an arbitrary value using the [of] method.
+             */
+            enum class Value {
+                DEDICATED,
+                FLEET,
+                /** An enum member indicating that [Mode] was instantiated with an unknown value. */
+                _UNKNOWN,
+            }
+
+            /**
+             * Returns an enum member corresponding to this class instance's value, or
+             * [Value._UNKNOWN] if the class was instantiated with an unknown value.
+             *
+             * Use the [known] method instead if you're certain the value is always known or if you
+             * want to throw for the unknown case.
+             */
+            fun value(): Value =
+                when (this) {
+                    DEDICATED -> Value.DEDICATED
+                    FLEET -> Value.FLEET
+                    else -> Value._UNKNOWN
+                }
+
+            /**
+             * Returns an enum member corresponding to this class instance's value.
+             *
+             * Use the [value] method instead if you're uncertain the value is always known and
+             * don't want to throw for the unknown case.
+             *
+             * @throws LangChainInvalidDataException if this class instance's value is a not a known
+             *   member.
+             */
+            fun known(): Known =
+                when (this) {
+                    DEDICATED -> Known.DEDICATED
+                    FLEET -> Known.FLEET
+                    else -> throw LangChainInvalidDataException("Unknown Mode: $value")
+                }
+
+            /**
+             * Returns this class instance's primitive wire representation.
+             *
+             * This differs from the [toString] method because that method is primarily for
+             * debugging and generally doesn't throw.
+             *
+             * @throws LangChainInvalidDataException if this class instance's value does not have
+             *   the expected primitive type.
+             */
+            fun asString(): String =
+                _value().asString().orElseThrow {
+                    LangChainInvalidDataException("Value is not a String")
+                }
+
+            private var validated: Boolean = false
+
+            /**
+             * Validates that the types of all values in this object match their expected types
+             * recursively.
+             *
+             * This method is _not_ forwards compatible with new types from the API for existing
+             * fields.
+             *
+             * @throws LangChainInvalidDataException if any value type in this object doesn't match
+             *   its expected type.
+             */
+            fun validate(): Mode = apply {
+                if (validated) {
+                    return@apply
+                }
+
+                known()
+                validated = true
+            }
+
+            fun isValid(): Boolean =
+                try {
+                    validate()
+                    true
+                } catch (e: LangChainInvalidDataException) {
+                    false
+                }
+
+            /**
+             * Returns a score indicating how many valid values are contained in this object
+             * recursively.
+             *
+             * Used for best match union deserialization.
+             */
+            @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+            override fun equals(other: Any?): Boolean {
+                if (this === other) {
+                    return true
+                }
+
+                return other is Mode && value == other.value
+            }
+
+            override fun hashCode() = value.hashCode()
+
+            override fun toString() = value.toString()
+        }
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is Tracing &&
+                mode == other.mode &&
+                projectId == other.projectId &&
+                projectName == other.projectName &&
+                additionalProperties == other.additionalProperties
+        }
+
+        private val hashCode: Int by lazy {
+            Objects.hash(mode, projectId, projectName, additionalProperties)
+        }
+
+        override fun hashCode(): Int = hashCode
+
+        override fun toString() =
+            "Tracing{mode=$mode, projectId=$projectId, projectName=$projectName, additionalProperties=$additionalProperties}"
+    }
+
     override fun equals(other: Any?): Boolean {
         if (this === other) {
             return true
@@ -4164,6 +4575,7 @@ private constructor(
             owner == other.owner &&
             ownerId == other.ownerId &&
             permissions == other.permissions &&
+            tracing == other.tracing &&
             updatedAt == other.updatedAt &&
             additionalProperties == other.additionalProperties
     }
@@ -4190,6 +4602,7 @@ private constructor(
             owner,
             ownerId,
             permissions,
+            tracing,
             updatedAt,
             additionalProperties,
         )
@@ -4198,5 +4611,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "AgentListResponse{id=$id, accessLevel=$accessLevel, archivedAt=$archivedAt, backend=$backend, canManage=$canManage, createdAt=$createdAt, description=$description, display=$display, extras=$extras, isOwner=$isOwner, locked=$locked, lockedAt=$lockedAt, lockedBy=$lockedBy, lockedByApiKeyId=$lockedByApiKeyId, model=$model, name=$name, options=$options, owner=$owner, ownerId=$ownerId, permissions=$permissions, updatedAt=$updatedAt, additionalProperties=$additionalProperties}"
+        "AgentListResponse{id=$id, accessLevel=$accessLevel, archivedAt=$archivedAt, backend=$backend, canManage=$canManage, createdAt=$createdAt, description=$description, display=$display, extras=$extras, isOwner=$isOwner, locked=$locked, lockedAt=$lockedAt, lockedBy=$lockedBy, lockedByApiKeyId=$lockedByApiKeyId, model=$model, name=$name, options=$options, owner=$owner, ownerId=$ownerId, permissions=$permissions, tracing=$tracing, updatedAt=$updatedAt, additionalProperties=$additionalProperties}"
 }
