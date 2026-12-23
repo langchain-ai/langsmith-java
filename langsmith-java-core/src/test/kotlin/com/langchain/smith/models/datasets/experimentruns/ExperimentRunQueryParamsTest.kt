@@ -16,6 +16,32 @@ internal class ExperimentRunQueryParamsTest {
             .datasetId("dataset_id")
             .comparativeExperimentId("comparative_experiment_id")
             .cursor("cursor")
+            .exampleFilter(
+                ExperimentRunQueryParams.ExampleFilter.builder()
+                    .addOutput(
+                        ExperimentRunQueryParams.ExampleFilter.Output.builder()
+                            .key(
+                                ExperimentRunQueryParams.ExampleFilter.Output.Key.builder()
+                                    .operator(
+                                        ExperimentRunQueryParams.ExampleFilter.Output.Key.Operator
+                                            .EQ
+                                    )
+                                    .value(JsonValue.from(mapOf<String, Any>()))
+                                    .build()
+                            )
+                            .value(
+                                ExperimentRunQueryParams.ExampleFilter.Output.Value.builder()
+                                    .operator(
+                                        ExperimentRunQueryParams.ExampleFilter.Output.Value.Operator
+                                            .CONTAINS
+                                    )
+                                    .value("x")
+                                    .build()
+                            )
+                            .build()
+                    )
+                    .build()
+            )
             .addExampleId("string")
             .addExperimentId("string")
             .filters(
@@ -45,6 +71,34 @@ internal class ExperimentRunQueryParamsTest {
                 .datasetId("dataset_id")
                 .comparativeExperimentId("comparative_experiment_id")
                 .cursor("cursor")
+                .exampleFilter(
+                    ExperimentRunQueryParams.ExampleFilter.builder()
+                        .addOutput(
+                            ExperimentRunQueryParams.ExampleFilter.Output.builder()
+                                .key(
+                                    ExperimentRunQueryParams.ExampleFilter.Output.Key.builder()
+                                        .operator(
+                                            ExperimentRunQueryParams.ExampleFilter.Output.Key
+                                                .Operator
+                                                .EQ
+                                        )
+                                        .value(JsonValue.from(mapOf<String, Any>()))
+                                        .build()
+                                )
+                                .value(
+                                    ExperimentRunQueryParams.ExampleFilter.Output.Value.builder()
+                                        .operator(
+                                            ExperimentRunQueryParams.ExampleFilter.Output.Value
+                                                .Operator
+                                                .CONTAINS
+                                        )
+                                        .value("x")
+                                        .build()
+                                )
+                                .build()
+                        )
+                        .build()
+                )
                 .addExampleId("string")
                 .addExperimentId("string")
                 .filters(
@@ -61,6 +115,33 @@ internal class ExperimentRunQueryParamsTest {
 
         assertThat(body.comparativeExperimentId()).contains("comparative_experiment_id")
         assertThat(body.cursor()).contains("cursor")
+        assertThat(body.exampleFilter())
+            .contains(
+                ExperimentRunQueryParams.ExampleFilter.builder()
+                    .addOutput(
+                        ExperimentRunQueryParams.ExampleFilter.Output.builder()
+                            .key(
+                                ExperimentRunQueryParams.ExampleFilter.Output.Key.builder()
+                                    .operator(
+                                        ExperimentRunQueryParams.ExampleFilter.Output.Key.Operator
+                                            .EQ
+                                    )
+                                    .value(JsonValue.from(mapOf<String, Any>()))
+                                    .build()
+                            )
+                            .value(
+                                ExperimentRunQueryParams.ExampleFilter.Output.Value.builder()
+                                    .operator(
+                                        ExperimentRunQueryParams.ExampleFilter.Output.Value.Operator
+                                            .CONTAINS
+                                    )
+                                    .value("x")
+                                    .build()
+                            )
+                            .build()
+                    )
+                    .build()
+            )
         assertThat(body.exampleIds().getOrNull()).containsExactly("string")
         assertThat(body.experimentIds().getOrNull()).containsExactly("string")
         assertThat(body.filters())
