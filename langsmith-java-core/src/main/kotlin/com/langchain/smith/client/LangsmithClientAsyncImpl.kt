@@ -58,6 +58,8 @@ import com.langchain.smith.services.async.ThreadServiceAsync
 import com.langchain.smith.services.async.ThreadServiceAsyncImpl
 import com.langchain.smith.services.async.TraceServiceAsync
 import com.langchain.smith.services.async.TraceServiceAsyncImpl
+import com.langchain.smith.services.async.TracingViewServiceAsync
+import com.langchain.smith.services.async.TracingViewServiceAsyncImpl
 import com.langchain.smith.services.async.UserGroupServiceAsync
 import com.langchain.smith.services.async.UserGroupServiceAsyncImpl
 import com.langchain.smith.services.async.WorkspaceSecretServiceAsync
@@ -193,6 +195,10 @@ class LangsmithClientAsyncImpl(private val clientOptions: ClientOptions) : Langs
         SettingServiceAsyncImpl(clientOptionsWithUserAgent)
     }
 
+    private val tracingViews: TracingViewServiceAsync by lazy {
+        TracingViewServiceAsyncImpl(clientOptionsWithUserAgent)
+    }
+
     private val issues: IssueServiceAsync by lazy {
         IssueServiceAsyncImpl(clientOptionsWithUserAgent)
     }
@@ -265,6 +271,8 @@ class LangsmithClientAsyncImpl(private val clientOptions: ClientOptions) : Langs
     override fun commits(): CommitServiceAsync = commits
 
     override fun settings(): SettingServiceAsync = settings
+
+    override fun tracingViews(): TracingViewServiceAsync = tracingViews
 
     override fun issues(): IssueServiceAsync = issues
 
@@ -400,6 +408,10 @@ class LangsmithClientAsyncImpl(private val clientOptions: ClientOptions) : Langs
             SettingServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val tracingViews: TracingViewServiceAsync.WithRawResponse by lazy {
+            TracingViewServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
         private val issues: IssueServiceAsync.WithRawResponse by lazy {
             IssueServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
@@ -476,6 +488,8 @@ class LangsmithClientAsyncImpl(private val clientOptions: ClientOptions) : Langs
         override fun commits(): CommitServiceAsync.WithRawResponse = commits
 
         override fun settings(): SettingServiceAsync.WithRawResponse = settings
+
+        override fun tracingViews(): TracingViewServiceAsync.WithRawResponse = tracingViews
 
         override fun issues(): IssueServiceAsync.WithRawResponse = issues
 

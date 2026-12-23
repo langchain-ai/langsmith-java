@@ -30,6 +30,7 @@ import com.langchain.smith.services.async.SettingServiceAsync
 import com.langchain.smith.services.async.SqlServiceAsync
 import com.langchain.smith.services.async.ThreadServiceAsync
 import com.langchain.smith.services.async.TraceServiceAsync
+import com.langchain.smith.services.async.TracingViewServiceAsync
 import com.langchain.smith.services.async.UserGroupServiceAsync
 import com.langchain.smith.services.async.WorkspaceSecretServiceAsync
 import com.langchain.smith.services.async.WorkspaceServiceAsync
@@ -130,6 +131,8 @@ interface LangsmithClientAsync {
 
     fun settings(): SettingServiceAsync
 
+    fun tracingViews(): TracingViewServiceAsync
+
     fun issues(): IssueServiceAsync
 
     fun sandboxes(): SandboxServiceAsync
@@ -218,6 +221,8 @@ interface LangsmithClientAsync {
         fun commits(): CommitServiceAsync.WithRawResponse
 
         fun settings(): SettingServiceAsync.WithRawResponse
+
+        fun tracingViews(): TracingViewServiceAsync.WithRawResponse
 
         fun issues(): IssueServiceAsync.WithRawResponse
 

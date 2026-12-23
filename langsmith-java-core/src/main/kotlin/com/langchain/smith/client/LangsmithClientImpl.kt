@@ -58,6 +58,8 @@ import com.langchain.smith.services.blocking.ThreadService
 import com.langchain.smith.services.blocking.ThreadServiceImpl
 import com.langchain.smith.services.blocking.TraceService
 import com.langchain.smith.services.blocking.TraceServiceImpl
+import com.langchain.smith.services.blocking.TracingViewService
+import com.langchain.smith.services.blocking.TracingViewServiceImpl
 import com.langchain.smith.services.blocking.UserGroupService
 import com.langchain.smith.services.blocking.UserGroupServiceImpl
 import com.langchain.smith.services.blocking.WorkspaceSecretService
@@ -171,6 +173,10 @@ class LangsmithClientImpl(private val clientOptions: ClientOptions) : LangsmithC
 
     private val settings: SettingService by lazy { SettingServiceImpl(clientOptionsWithUserAgent) }
 
+    private val tracingViews: TracingViewService by lazy {
+        TracingViewServiceImpl(clientOptionsWithUserAgent)
+    }
+
     private val issues: IssueService by lazy { IssueServiceImpl(clientOptionsWithUserAgent) }
 
     private val sandboxes: SandboxService by lazy { SandboxServiceImpl(clientOptionsWithUserAgent) }
@@ -239,6 +245,8 @@ class LangsmithClientImpl(private val clientOptions: ClientOptions) : LangsmithC
     override fun commits(): CommitService = commits
 
     override fun settings(): SettingService = settings
+
+    override fun tracingViews(): TracingViewService = tracingViews
 
     override fun issues(): IssueService = issues
 
@@ -370,6 +378,10 @@ class LangsmithClientImpl(private val clientOptions: ClientOptions) : LangsmithC
             SettingServiceImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val tracingViews: TracingViewService.WithRawResponse by lazy {
+            TracingViewServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
         private val issues: IssueService.WithRawResponse by lazy {
             IssueServiceImpl.WithRawResponseImpl(clientOptions)
         }
@@ -442,6 +454,8 @@ class LangsmithClientImpl(private val clientOptions: ClientOptions) : LangsmithC
         override fun commits(): CommitService.WithRawResponse = commits
 
         override fun settings(): SettingService.WithRawResponse = settings
+
+        override fun tracingViews(): TracingViewService.WithRawResponse = tracingViews
 
         override fun issues(): IssueService.WithRawResponse = issues
 

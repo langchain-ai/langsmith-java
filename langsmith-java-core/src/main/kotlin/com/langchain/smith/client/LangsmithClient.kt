@@ -30,6 +30,7 @@ import com.langchain.smith.services.blocking.SettingService
 import com.langchain.smith.services.blocking.SqlService
 import com.langchain.smith.services.blocking.ThreadService
 import com.langchain.smith.services.blocking.TraceService
+import com.langchain.smith.services.blocking.TracingViewService
 import com.langchain.smith.services.blocking.UserGroupService
 import com.langchain.smith.services.blocking.WorkspaceSecretService
 import com.langchain.smith.services.blocking.WorkspaceService
@@ -130,6 +131,8 @@ interface LangsmithClient {
 
     fun settings(): SettingService
 
+    fun tracingViews(): TracingViewService
+
     fun issues(): IssueService
 
     fun sandboxes(): SandboxService
@@ -214,6 +217,8 @@ interface LangsmithClient {
         fun commits(): CommitService.WithRawResponse
 
         fun settings(): SettingService.WithRawResponse
+
+        fun tracingViews(): TracingViewService.WithRawResponse
 
         fun issues(): IssueService.WithRawResponse
 
