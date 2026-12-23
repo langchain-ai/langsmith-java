@@ -1025,6 +1025,9 @@ private constructor(
 
             @JvmField val CREATE_AGENT_AUTH_APP = of("create_agent_auth_app")
 
+            @JvmField
+            val CREATE_DEPLOYMENTS_GITHUB_REPOSITORY = of("create_deployments_github_repository")
+
             @JvmField val MINT_AGENT_ACCESS_TOKEN = of("mint_agent_access_token")
 
             @JvmField val EXCHANGE_WORKLOAD_TOKEN = of("exchange_workload_token")
@@ -2088,6 +2091,7 @@ private constructor(
             UPDATE_AGENT_AUTH_SETTINGS,
             RESOLVE_AGENT_AUTH_AGENT,
             CREATE_AGENT_AUTH_APP,
+            CREATE_DEPLOYMENTS_GITHUB_REPOSITORY,
             MINT_AGENT_ACCESS_TOKEN,
             EXCHANGE_WORKLOAD_TOKEN,
             ACCESS_RESOURCE_WITH_OVERSIGHT,
@@ -2766,6 +2770,7 @@ private constructor(
             UPDATE_AGENT_AUTH_SETTINGS,
             RESOLVE_AGENT_AUTH_AGENT,
             CREATE_AGENT_AUTH_APP,
+            CREATE_DEPLOYMENTS_GITHUB_REPOSITORY,
             MINT_AGENT_ACCESS_TOKEN,
             EXCHANGE_WORKLOAD_TOKEN,
             ACCESS_RESOURCE_WITH_OVERSIGHT,
@@ -3450,6 +3455,7 @@ private constructor(
                 UPDATE_AGENT_AUTH_SETTINGS -> Value.UPDATE_AGENT_AUTH_SETTINGS
                 RESOLVE_AGENT_AUTH_AGENT -> Value.RESOLVE_AGENT_AUTH_AGENT
                 CREATE_AGENT_AUTH_APP -> Value.CREATE_AGENT_AUTH_APP
+                CREATE_DEPLOYMENTS_GITHUB_REPOSITORY -> Value.CREATE_DEPLOYMENTS_GITHUB_REPOSITORY
                 MINT_AGENT_ACCESS_TOKEN -> Value.MINT_AGENT_ACCESS_TOKEN
                 EXCHANGE_WORKLOAD_TOKEN -> Value.EXCHANGE_WORKLOAD_TOKEN
                 ACCESS_RESOURCE_WITH_OVERSIGHT -> Value.ACCESS_RESOURCE_WITH_OVERSIGHT
@@ -4135,6 +4141,7 @@ private constructor(
                 UPDATE_AGENT_AUTH_SETTINGS -> Known.UPDATE_AGENT_AUTH_SETTINGS
                 RESOLVE_AGENT_AUTH_AGENT -> Known.RESOLVE_AGENT_AUTH_AGENT
                 CREATE_AGENT_AUTH_APP -> Known.CREATE_AGENT_AUTH_APP
+                CREATE_DEPLOYMENTS_GITHUB_REPOSITORY -> Known.CREATE_DEPLOYMENTS_GITHUB_REPOSITORY
                 MINT_AGENT_ACCESS_TOKEN -> Known.MINT_AGENT_ACCESS_TOKEN
                 EXCHANGE_WORKLOAD_TOKEN -> Known.EXCHANGE_WORKLOAD_TOKEN
                 ACCESS_RESOURCE_WITH_OVERSIGHT -> Known.ACCESS_RESOURCE_WITH_OVERSIGHT
