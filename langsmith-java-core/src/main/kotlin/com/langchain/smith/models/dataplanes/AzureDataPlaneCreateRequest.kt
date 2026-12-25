@@ -6,6 +6,7 @@ import com.fasterxml.jackson.annotation.JsonAnyGetter
 import com.fasterxml.jackson.annotation.JsonAnySetter
 import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonProperty
+import com.langchain.smith.core.Enum
 import com.langchain.smith.core.ExcludeMissing
 import com.langchain.smith.core.JsonField
 import com.langchain.smith.core.JsonMissing
@@ -32,6 +33,7 @@ private constructor(
     private val customHostname: JsonField<String>,
     private val privateLink: JsonField<Boolean>,
     private val publicLoadBalancer: JsonField<Boolean>,
+    private val tier: JsonField<Tier>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
@@ -59,6 +61,7 @@ private constructor(
         @JsonProperty("public_load_balancer")
         @ExcludeMissing
         publicLoadBalancer: JsonField<Boolean> = JsonMissing.of(),
+        @JsonProperty("tier") @ExcludeMissing tier: JsonField<Tier> = JsonMissing.of(),
     ) : this(
         azureEntraTenantId,
         name,
@@ -70,6 +73,7 @@ private constructor(
         customHostname,
         privateLink,
         publicLoadBalancer,
+        tier,
         mutableMapOf(),
     )
 
@@ -171,6 +175,17 @@ private constructor(
         publicLoadBalancer.getOptional("public_load_balancer")
 
     /**
+     * Tier selects the initial size and availability of the data plane. PROD adds a zone-redundant
+     * PostgreSQL standby where the region supports it. DEV is smaller and not highly available.
+     * Defaults to PROD. The tier applies only at creation and is not returned when the data plane
+     * is read.
+     *
+     * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun tier(): Optional<Tier> = tier.getOptional("tier")
+
+    /**
      * Returns the raw JSON value of [azureEntraTenantId].
      *
      * Unlike [azureEntraTenantId], this method doesn't throw if the JSON field has an unexpected
@@ -254,6 +269,13 @@ private constructor(
     @ExcludeMissing
     fun _publicLoadBalancer(): JsonField<Boolean> = publicLoadBalancer
 
+    /**
+     * Returns the raw JSON value of [tier].
+     *
+     * Unlike [tier], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("tier") @ExcludeMissing fun _tier(): JsonField<Tier> = tier
+
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
         additionalProperties.put(key, value)
@@ -296,6 +318,7 @@ private constructor(
         private var customHostname: JsonField<String> = JsonMissing.of()
         private var privateLink: JsonField<Boolean> = JsonMissing.of()
         private var publicLoadBalancer: JsonField<Boolean> = JsonMissing.of()
+        private var tier: JsonField<Tier> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
@@ -310,6 +333,7 @@ private constructor(
             customHostname = azureDataPlaneCreateRequest.customHostname
             privateLink = azureDataPlaneCreateRequest.privateLink
             publicLoadBalancer = azureDataPlaneCreateRequest.publicLoadBalancer
+            tier = azureDataPlaneCreateRequest.tier
             additionalProperties = azureDataPlaneCreateRequest.additionalProperties.toMutableMap()
         }
 
@@ -489,6 +513,22 @@ private constructor(
             this.publicLoadBalancer = publicLoadBalancer
         }
 
+        /**
+         * Tier selects the initial size and availability of the data plane. PROD adds a
+         * zone-redundant PostgreSQL standby where the region supports it. DEV is smaller and not
+         * highly available. Defaults to PROD. The tier applies only at creation and is not returned
+         * when the data plane is read.
+         */
+        fun tier(tier: Tier) = tier(JsonField.of(tier))
+
+        /**
+         * Sets [Builder.tier] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.tier] with a well-typed [Tier] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun tier(tier: JsonField<Tier>) = apply { this.tier = tier }
+
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()
             putAllAdditionalProperties(additionalProperties)
@@ -536,6 +576,7 @@ private constructor(
                 customHostname,
                 privateLink,
                 publicLoadBalancer,
+                tier,
                 additionalProperties.toMutableMap(),
             )
     }
@@ -565,6 +606,7 @@ private constructor(
         customHostname()
         privateLink()
         publicLoadBalancer()
+        tier().ifPresent { it.validate() }
         validated = true
     }
 
@@ -592,7 +634,8 @@ private constructor(
             (byoiam.asKnown().getOrNull()?.validity() ?: 0) +
             (if (customHostname.asKnown().isPresent) 1 else 0) +
             (if (privateLink.asKnown().isPresent) 1 else 0) +
-            (if (publicLoadBalancer.asKnown().isPresent) 1 else 0)
+            (if (publicLoadBalancer.asKnown().isPresent) 1 else 0) +
+            (tier.asKnown().getOrNull()?.validity() ?: 0)
 
     class AdditionalTag
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
@@ -944,6 +987,148 @@ private constructor(
             "Byoiam{isEnabled=$isEnabled, additionalProperties=$additionalProperties}"
     }
 
+    /**
+     * Tier selects the initial size and availability of the data plane. PROD adds a zone-redundant
+     * PostgreSQL standby where the region supports it. DEV is smaller and not highly available.
+     * Defaults to PROD. The tier applies only at creation and is not returned when the data plane
+     * is read.
+     */
+    class Tier @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
+
+        /**
+         * Returns this class instance's raw value.
+         *
+         * This is usually only useful if this instance was deserialized from data that doesn't
+         * match any known member, and you want to know that value. For example, if the SDK is on an
+         * older version than the API, then the API may respond with new members that the SDK is
+         * unaware of.
+         */
+        @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+        companion object {
+
+            @JvmField val PROD = of("PROD")
+
+            @JvmField val DEV = of("DEV")
+
+            @JvmStatic fun of(value: String) = Tier(JsonField.of(value))
+        }
+
+        /** An enum containing [Tier]'s known values. */
+        enum class Known {
+            PROD,
+            DEV,
+        }
+
+        /**
+         * An enum containing [Tier]'s known values, as well as an [_UNKNOWN] member.
+         *
+         * An instance of [Tier] can contain an unknown value in a couple of cases:
+         * - It was deserialized from data that doesn't match any known member. For example, if the
+         *   SDK is on an older version than the API, then the API may respond with new members that
+         *   the SDK is unaware of.
+         * - It was constructed with an arbitrary value using the [of] method.
+         */
+        enum class Value {
+            PROD,
+            DEV,
+            /** An enum member indicating that [Tier] was instantiated with an unknown value. */
+            _UNKNOWN,
+        }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN]
+         * if the class was instantiated with an unknown value.
+         *
+         * Use the [known] method instead if you're certain the value is always known or if you want
+         * to throw for the unknown case.
+         */
+        fun value(): Value =
+            when (this) {
+                PROD -> Value.PROD
+                DEV -> Value.DEV
+                else -> Value._UNKNOWN
+            }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value.
+         *
+         * Use the [value] method instead if you're uncertain the value is always known and don't
+         * want to throw for the unknown case.
+         *
+         * @throws LangChainInvalidDataException if this class instance's value is a not a known
+         *   member.
+         */
+        fun known(): Known =
+            when (this) {
+                PROD -> Known.PROD
+                DEV -> Known.DEV
+                else -> throw LangChainInvalidDataException("Unknown Tier: $value")
+            }
+
+        /**
+         * Returns this class instance's primitive wire representation.
+         *
+         * This differs from the [toString] method because that method is primarily for debugging
+         * and generally doesn't throw.
+         *
+         * @throws LangChainInvalidDataException if this class instance's value does not have the
+         *   expected primitive type.
+         */
+        fun asString(): String =
+            _value().asString().orElseThrow {
+                LangChainInvalidDataException("Value is not a String")
+            }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws LangChainInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): Tier = apply {
+            if (validated) {
+                return@apply
+            }
+
+            known()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: LangChainInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is Tier && value == other.value
+        }
+
+        override fun hashCode() = value.hashCode()
+
+        override fun toString() = value.toString()
+    }
+
     override fun equals(other: Any?): Boolean {
         if (this === other) {
             return true
@@ -960,6 +1145,7 @@ private constructor(
             customHostname == other.customHostname &&
             privateLink == other.privateLink &&
             publicLoadBalancer == other.publicLoadBalancer &&
+            tier == other.tier &&
             additionalProperties == other.additionalProperties
     }
 
@@ -975,6 +1161,7 @@ private constructor(
             customHostname,
             privateLink,
             publicLoadBalancer,
+            tier,
             additionalProperties,
         )
     }
@@ -982,5 +1169,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "AzureDataPlaneCreateRequest{azureEntraTenantId=$azureEntraTenantId, name=$name, region=$region, resourceGroupId=$resourceGroupId, vpcCidr=$vpcCidr, additionalTags=$additionalTags, byoiam=$byoiam, customHostname=$customHostname, privateLink=$privateLink, publicLoadBalancer=$publicLoadBalancer, additionalProperties=$additionalProperties}"
+        "AzureDataPlaneCreateRequest{azureEntraTenantId=$azureEntraTenantId, name=$name, region=$region, resourceGroupId=$resourceGroupId, vpcCidr=$vpcCidr, additionalTags=$additionalTags, byoiam=$byoiam, customHostname=$customHostname, privateLink=$privateLink, publicLoadBalancer=$publicLoadBalancer, tier=$tier, additionalProperties=$additionalProperties}"
 }

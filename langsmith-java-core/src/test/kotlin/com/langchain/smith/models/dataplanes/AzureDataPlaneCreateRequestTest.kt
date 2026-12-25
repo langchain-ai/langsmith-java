@@ -29,6 +29,7 @@ internal class AzureDataPlaneCreateRequestTest {
                 .customHostname("custom_hostname")
                 .privateLink(true)
                 .publicLoadBalancer(true)
+                .tier(AzureDataPlaneCreateRequest.Tier.PROD)
                 .build()
 
         assertThat(azureDataPlaneCreateRequest.azureEntraTenantId())
@@ -46,6 +47,8 @@ internal class AzureDataPlaneCreateRequestTest {
         assertThat(azureDataPlaneCreateRequest.customHostname()).contains("custom_hostname")
         assertThat(azureDataPlaneCreateRequest.privateLink()).contains(true)
         assertThat(azureDataPlaneCreateRequest.publicLoadBalancer()).contains(true)
+        assertThat(azureDataPlaneCreateRequest.tier())
+            .contains(AzureDataPlaneCreateRequest.Tier.PROD)
     }
 
     @Test
@@ -68,6 +71,7 @@ internal class AzureDataPlaneCreateRequestTest {
                 .customHostname("custom_hostname")
                 .privateLink(true)
                 .publicLoadBalancer(true)
+                .tier(AzureDataPlaneCreateRequest.Tier.PROD)
                 .build()
 
         val roundtrippedAzureDataPlaneCreateRequest =
