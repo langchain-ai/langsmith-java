@@ -29,6 +29,7 @@ internal class AzureDataPlaneCreateRequestTest {
                 .customHostname("custom_hostname")
                 .privateLink(true)
                 .publicLoadBalancer(true)
+                .sandboxesEnabled(true)
                 .tier(AzureDataPlaneCreateRequest.Tier.PROD)
                 .build()
 
@@ -47,6 +48,7 @@ internal class AzureDataPlaneCreateRequestTest {
         assertThat(azureDataPlaneCreateRequest.customHostname()).contains("custom_hostname")
         assertThat(azureDataPlaneCreateRequest.privateLink()).contains(true)
         assertThat(azureDataPlaneCreateRequest.publicLoadBalancer()).contains(true)
+        assertThat(azureDataPlaneCreateRequest.sandboxesEnabled()).contains(true)
         assertThat(azureDataPlaneCreateRequest.tier())
             .contains(AzureDataPlaneCreateRequest.Tier.PROD)
     }
@@ -71,6 +73,7 @@ internal class AzureDataPlaneCreateRequestTest {
                 .customHostname("custom_hostname")
                 .privateLink(true)
                 .publicLoadBalancer(true)
+                .sandboxesEnabled(true)
                 .tier(AzureDataPlaneCreateRequest.Tier.PROD)
                 .build()
 

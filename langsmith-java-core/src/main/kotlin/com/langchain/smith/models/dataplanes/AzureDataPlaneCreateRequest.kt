@@ -33,6 +33,7 @@ private constructor(
     private val customHostname: JsonField<String>,
     private val privateLink: JsonField<Boolean>,
     private val publicLoadBalancer: JsonField<Boolean>,
+    private val sandboxesEnabled: JsonField<Boolean>,
     private val tier: JsonField<Tier>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
@@ -61,6 +62,9 @@ private constructor(
         @JsonProperty("public_load_balancer")
         @ExcludeMissing
         publicLoadBalancer: JsonField<Boolean> = JsonMissing.of(),
+        @JsonProperty("sandboxes_enabled")
+        @ExcludeMissing
+        sandboxesEnabled: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("tier") @ExcludeMissing tier: JsonField<Tier> = JsonMissing.of(),
     ) : this(
         azureEntraTenantId,
@@ -73,6 +77,7 @@ private constructor(
         customHostname,
         privateLink,
         publicLoadBalancer,
+        sandboxesEnabled,
         tier,
         mutableMapOf(),
     )
@@ -175,6 +180,15 @@ private constructor(
         publicLoadBalancer.getOptional("public_load_balancer")
 
     /**
+     * SandboxesEnabled deploys LangSmith sandboxes in the data plane. Defaults to false: an idle
+     * sandbox host is one node that runs all the time.
+     *
+     * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun sandboxesEnabled(): Optional<Boolean> = sandboxesEnabled.getOptional("sandboxes_enabled")
+
+    /**
      * Tier selects the initial size and availability of the data plane. PROD adds a zone-redundant
      * PostgreSQL standby where the region supports it. DEV is smaller and not highly available.
      * Defaults to PROD. The tier applies only at creation and is not returned when the data plane
@@ -270,6 +284,16 @@ private constructor(
     fun _publicLoadBalancer(): JsonField<Boolean> = publicLoadBalancer
 
     /**
+     * Returns the raw JSON value of [sandboxesEnabled].
+     *
+     * Unlike [sandboxesEnabled], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    @JsonProperty("sandboxes_enabled")
+    @ExcludeMissing
+    fun _sandboxesEnabled(): JsonField<Boolean> = sandboxesEnabled
+
+    /**
      * Returns the raw JSON value of [tier].
      *
      * Unlike [tier], this method doesn't throw if the JSON field has an unexpected type.
@@ -318,6 +342,7 @@ private constructor(
         private var customHostname: JsonField<String> = JsonMissing.of()
         private var privateLink: JsonField<Boolean> = JsonMissing.of()
         private var publicLoadBalancer: JsonField<Boolean> = JsonMissing.of()
+        private var sandboxesEnabled: JsonField<Boolean> = JsonMissing.of()
         private var tier: JsonField<Tier> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
@@ -333,6 +358,7 @@ private constructor(
             customHostname = azureDataPlaneCreateRequest.customHostname
             privateLink = azureDataPlaneCreateRequest.privateLink
             publicLoadBalancer = azureDataPlaneCreateRequest.publicLoadBalancer
+            sandboxesEnabled = azureDataPlaneCreateRequest.sandboxesEnabled
             tier = azureDataPlaneCreateRequest.tier
             additionalProperties = azureDataPlaneCreateRequest.additionalProperties.toMutableMap()
         }
@@ -514,6 +540,24 @@ private constructor(
         }
 
         /**
+         * SandboxesEnabled deploys LangSmith sandboxes in the data plane. Defaults to false: an
+         * idle sandbox host is one node that runs all the time.
+         */
+        fun sandboxesEnabled(sandboxesEnabled: Boolean) =
+            sandboxesEnabled(JsonField.of(sandboxesEnabled))
+
+        /**
+         * Sets [Builder.sandboxesEnabled] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.sandboxesEnabled] with a well-typed [Boolean] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun sandboxesEnabled(sandboxesEnabled: JsonField<Boolean>) = apply {
+            this.sandboxesEnabled = sandboxesEnabled
+        }
+
+        /**
          * Tier selects the initial size and availability of the data plane. PROD adds a
          * zone-redundant PostgreSQL standby where the region supports it. DEV is smaller and not
          * highly available. Defaults to PROD. The tier applies only at creation and is not returned
@@ -576,6 +620,7 @@ private constructor(
                 customHostname,
                 privateLink,
                 publicLoadBalancer,
+                sandboxesEnabled,
                 tier,
                 additionalProperties.toMutableMap(),
             )
@@ -606,6 +651,7 @@ private constructor(
         customHostname()
         privateLink()
         publicLoadBalancer()
+        sandboxesEnabled()
         tier().ifPresent { it.validate() }
         validated = true
     }
@@ -635,6 +681,7 @@ private constructor(
             (if (customHostname.asKnown().isPresent) 1 else 0) +
             (if (privateLink.asKnown().isPresent) 1 else 0) +
             (if (publicLoadBalancer.asKnown().isPresent) 1 else 0) +
+            (if (sandboxesEnabled.asKnown().isPresent) 1 else 0) +
             (tier.asKnown().getOrNull()?.validity() ?: 0)
 
     class AdditionalTag
@@ -1145,6 +1192,7 @@ private constructor(
             customHostname == other.customHostname &&
             privateLink == other.privateLink &&
             publicLoadBalancer == other.publicLoadBalancer &&
+            sandboxesEnabled == other.sandboxesEnabled &&
             tier == other.tier &&
             additionalProperties == other.additionalProperties
     }
@@ -1161,6 +1209,7 @@ private constructor(
             customHostname,
             privateLink,
             publicLoadBalancer,
+            sandboxesEnabled,
             tier,
             additionalProperties,
         )
@@ -1169,5 +1218,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "AzureDataPlaneCreateRequest{azureEntraTenantId=$azureEntraTenantId, name=$name, region=$region, resourceGroupId=$resourceGroupId, vpcCidr=$vpcCidr, additionalTags=$additionalTags, byoiam=$byoiam, customHostname=$customHostname, privateLink=$privateLink, publicLoadBalancer=$publicLoadBalancer, tier=$tier, additionalProperties=$additionalProperties}"
+        "AzureDataPlaneCreateRequest{azureEntraTenantId=$azureEntraTenantId, name=$name, region=$region, resourceGroupId=$resourceGroupId, vpcCidr=$vpcCidr, additionalTags=$additionalTags, byoiam=$byoiam, customHostname=$customHostname, privateLink=$privateLink, publicLoadBalancer=$publicLoadBalancer, sandboxesEnabled=$sandboxesEnabled, tier=$tier, additionalProperties=$additionalProperties}"
 }
