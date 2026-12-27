@@ -25,9 +25,9 @@ import kotlin.jvm.optionals.getOrNull
 /**
  * Create or update a workspace secret and the hosts it may be sent to.
  *
- * Requires workspace admin. Omit value to keep the current one; it is required to create a secret.
- * configs replaces the secret's hosts; omitted or empty restores the built-in defaults for known
- * provider keys. The value is never returned.
+ * Requires workspace admin. Omit value to keep the current one; it is required to create a secret
+ * or add a host to it. configs replaces the secret's hosts; omitted or empty restores the built-in
+ * defaults for known provider keys. The value is never returned.
  */
 class WorkspaceSecretUpsertParams
 private constructor(
@@ -49,7 +49,8 @@ private constructor(
     fun configs(): Optional<List<Config>> = body.configs()
 
     /**
-     * Secret value. Required to create a secret; omit to keep the current value.
+     * Secret value. Required to create a secret or add a host to it; omit to keep the current
+     * value.
      *
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -146,7 +147,10 @@ private constructor(
          */
         fun addConfig(config: Config) = apply { body.addConfig(config) }
 
-        /** Secret value. Required to create a secret; omit to keep the current value. */
+        /**
+         * Secret value. Required to create a secret or add a host to it; omit to keep the current
+         * value.
+         */
         fun value(value: String?) = apply { body.value(value) }
 
         /** Alias for calling [Builder.value] with `value.orElse(null)`. */
@@ -329,7 +333,8 @@ private constructor(
         fun configs(): Optional<List<Config>> = configs.getOptional("configs")
 
         /**
-         * Secret value. Required to create a secret; omit to keep the current value.
+         * Secret value. Required to create a secret or add a host to it; omit to keep the current
+         * value.
          *
          * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
@@ -414,7 +419,10 @@ private constructor(
                     }
             }
 
-            /** Secret value. Required to create a secret; omit to keep the current value. */
+            /**
+             * Secret value. Required to create a secret or add a host to it; omit to keep the
+             * current value.
+             */
             fun value(value: String?) = value(JsonField.ofNullable(value))
 
             /** Alias for calling [Builder.value] with `value.orElse(null)`. */
