@@ -49,9 +49,9 @@ dependencies {
     constraints {
         implementation("tools.jackson.core:jackson-core:3.1.7")
         implementation("tools.jackson.core:jackson-databind:3.1.7")
-        implementation("org.apache.tomcat.embed:tomcat-embed-core:11.0.26")
-        implementation("org.apache.tomcat.embed:tomcat-embed-el:11.0.26")
-        implementation("org.apache.tomcat.embed:tomcat-embed-websocket:11.0.26")
+        implementation("org.apache.tomcat.embed:tomcat-embed-core:11.0.29")
+        implementation("org.apache.tomcat.embed:tomcat-embed-el:11.0.29")
+        implementation("org.apache.tomcat.embed:tomcat-embed-websocket:11.0.29")
     }
 
     // Simple logging for examples. This lets smoke tests show SDK debug/trace logs.
