@@ -31,6 +31,8 @@ private constructor(
     private val expiresAt: JsonField<OffsetDateTime>,
     private val expiresIn: JsonField<TimedeltaInput>,
     private val feedbackConfig: JsonField<FeedbackConfig>,
+    private val sessionId: JsonField<String>,
+    private val startTime: JsonField<OffsetDateTime>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
@@ -49,7 +51,20 @@ private constructor(
         @JsonProperty("feedback_config")
         @ExcludeMissing
         feedbackConfig: JsonField<FeedbackConfig> = JsonMissing.of(),
-    ) : this(feedbackKey, runId, expiresAt, expiresIn, feedbackConfig, mutableMapOf())
+        @JsonProperty("session_id") @ExcludeMissing sessionId: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("start_time")
+        @ExcludeMissing
+        startTime: JsonField<OffsetDateTime> = JsonMissing.of(),
+    ) : this(
+        feedbackKey,
+        runId,
+        expiresAt,
+        expiresIn,
+        feedbackConfig,
+        sessionId,
+        startTime,
+        mutableMapOf(),
+    )
 
     /**
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type or is
@@ -82,6 +97,24 @@ private constructor(
      *   server responded with an unexpected value).
      */
     fun feedbackConfig(): Optional<FeedbackConfig> = feedbackConfig.getOptional("feedback_config")
+
+    /**
+     * The ID of the tracing project (session) that contains run_id. If omitted, submitting feedback
+     * with the token can fail for older runs.
+     *
+     * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun sessionId(): Optional<String> = sessionId.getOptional("session_id")
+
+    /**
+     * The start time of run_id, as an ISO 8601 timestamp. Used with session_id to find the run
+     * faster.
+     *
+     * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun startTime(): Optional<OffsetDateTime> = startTime.getOptional("start_time")
 
     /**
      * Returns the raw JSON value of [feedbackKey].
@@ -126,6 +159,22 @@ private constructor(
     @ExcludeMissing
     fun _feedbackConfig(): JsonField<FeedbackConfig> = feedbackConfig
 
+    /**
+     * Returns the raw JSON value of [sessionId].
+     *
+     * Unlike [sessionId], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("session_id") @ExcludeMissing fun _sessionId(): JsonField<String> = sessionId
+
+    /**
+     * Returns the raw JSON value of [startTime].
+     *
+     * Unlike [startTime], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("start_time")
+    @ExcludeMissing
+    fun _startTime(): JsonField<OffsetDateTime> = startTime
+
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
         additionalProperties.put(key, value)
@@ -161,6 +210,8 @@ private constructor(
         private var expiresAt: JsonField<OffsetDateTime> = JsonMissing.of()
         private var expiresIn: JsonField<TimedeltaInput> = JsonMissing.of()
         private var feedbackConfig: JsonField<FeedbackConfig> = JsonMissing.of()
+        private var sessionId: JsonField<String> = JsonMissing.of()
+        private var startTime: JsonField<OffsetDateTime> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
@@ -171,6 +222,8 @@ private constructor(
                 expiresAt = feedbackIngestTokenCreateSchema.expiresAt
                 expiresIn = feedbackIngestTokenCreateSchema.expiresIn
                 feedbackConfig = feedbackIngestTokenCreateSchema.feedbackConfig
+                sessionId = feedbackIngestTokenCreateSchema.sessionId
+                startTime = feedbackIngestTokenCreateSchema.startTime
                 additionalProperties =
                     feedbackIngestTokenCreateSchema.additionalProperties.toMutableMap()
             }
@@ -243,6 +296,42 @@ private constructor(
             this.feedbackConfig = feedbackConfig
         }
 
+        /**
+         * The ID of the tracing project (session) that contains run_id. If omitted, submitting
+         * feedback with the token can fail for older runs.
+         */
+        fun sessionId(sessionId: String?) = sessionId(JsonField.ofNullable(sessionId))
+
+        /** Alias for calling [Builder.sessionId] with `sessionId.orElse(null)`. */
+        fun sessionId(sessionId: Optional<String>) = sessionId(sessionId.getOrNull())
+
+        /**
+         * Sets [Builder.sessionId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.sessionId] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun sessionId(sessionId: JsonField<String>) = apply { this.sessionId = sessionId }
+
+        /**
+         * The start time of run_id, as an ISO 8601 timestamp. Used with session_id to find the run
+         * faster.
+         */
+        fun startTime(startTime: OffsetDateTime?) = startTime(JsonField.ofNullable(startTime))
+
+        /** Alias for calling [Builder.startTime] with `startTime.orElse(null)`. */
+        fun startTime(startTime: Optional<OffsetDateTime>) = startTime(startTime.getOrNull())
+
+        /**
+         * Sets [Builder.startTime] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.startTime] with a well-typed [OffsetDateTime] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun startTime(startTime: JsonField<OffsetDateTime>) = apply { this.startTime = startTime }
+
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()
             putAllAdditionalProperties(additionalProperties)
@@ -282,6 +371,8 @@ private constructor(
                 expiresAt,
                 expiresIn,
                 feedbackConfig,
+                sessionId,
+                startTime,
                 additionalProperties.toMutableMap(),
             )
     }
@@ -306,6 +397,8 @@ private constructor(
         expiresAt()
         expiresIn().ifPresent { it.validate() }
         feedbackConfig().ifPresent { it.validate() }
+        sessionId()
+        startTime()
         validated = true
     }
 
@@ -328,7 +421,9 @@ private constructor(
             (if (runId.asKnown().isPresent) 1 else 0) +
             (if (expiresAt.asKnown().isPresent) 1 else 0) +
             (expiresIn.asKnown().getOrNull()?.validity() ?: 0) +
-            (feedbackConfig.asKnown().getOrNull()?.validity() ?: 0)
+            (feedbackConfig.asKnown().getOrNull()?.validity() ?: 0) +
+            (if (sessionId.asKnown().isPresent) 1 else 0) +
+            (if (startTime.asKnown().isPresent) 1 else 0)
 
     class FeedbackConfig
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
@@ -1048,15 +1143,26 @@ private constructor(
             expiresAt == other.expiresAt &&
             expiresIn == other.expiresIn &&
             feedbackConfig == other.feedbackConfig &&
+            sessionId == other.sessionId &&
+            startTime == other.startTime &&
             additionalProperties == other.additionalProperties
     }
 
     private val hashCode: Int by lazy {
-        Objects.hash(feedbackKey, runId, expiresAt, expiresIn, feedbackConfig, additionalProperties)
+        Objects.hash(
+            feedbackKey,
+            runId,
+            expiresAt,
+            expiresIn,
+            feedbackConfig,
+            sessionId,
+            startTime,
+            additionalProperties,
+        )
     }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "FeedbackIngestTokenCreateSchema{feedbackKey=$feedbackKey, runId=$runId, expiresAt=$expiresAt, expiresIn=$expiresIn, feedbackConfig=$feedbackConfig, additionalProperties=$additionalProperties}"
+        "FeedbackIngestTokenCreateSchema{feedbackKey=$feedbackKey, runId=$runId, expiresAt=$expiresAt, expiresIn=$expiresIn, feedbackConfig=$feedbackConfig, sessionId=$sessionId, startTime=$startTime, additionalProperties=$additionalProperties}"
 }

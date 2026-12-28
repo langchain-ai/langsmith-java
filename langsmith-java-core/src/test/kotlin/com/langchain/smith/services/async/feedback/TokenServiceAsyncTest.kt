@@ -46,6 +46,8 @@ internal class TokenServiceAsyncTest {
                             .min(0.0)
                             .build()
                     )
+                    .sessionId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                    .startTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                     .build()
             )
 
