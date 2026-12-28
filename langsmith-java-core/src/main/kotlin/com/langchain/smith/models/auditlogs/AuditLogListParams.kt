@@ -1347,6 +1347,8 @@ private constructor(
 
             @JvmField val DELETE_REDACTION_RULE = of("delete_redaction_rule")
 
+            @JvmField val UPDATE_REDACTION_SETTINGS = of("update_redaction_settings")
+
             @JvmField val CREATE_INSIGHTS_JOB = of("create_insights_job")
 
             @JvmField val CREATE_INSIGHTS_JOB_CONFIG = of("create_insights_job_config")
@@ -2247,6 +2249,7 @@ private constructor(
             CREATE_REDACTION_RULE,
             UPDATE_REDACTION_RULE,
             DELETE_REDACTION_RULE,
+            UPDATE_REDACTION_SETTINGS,
             CREATE_INSIGHTS_JOB,
             CREATE_INSIGHTS_JOB_CONFIG,
             UPDATE_INSIGHTS_JOB_CONFIG,
@@ -2926,6 +2929,7 @@ private constructor(
             CREATE_REDACTION_RULE,
             UPDATE_REDACTION_RULE,
             DELETE_REDACTION_RULE,
+            UPDATE_REDACTION_SETTINGS,
             CREATE_INSIGHTS_JOB,
             CREATE_INSIGHTS_JOB_CONFIG,
             UPDATE_INSIGHTS_JOB_CONFIG,
@@ -3612,6 +3616,7 @@ private constructor(
                 CREATE_REDACTION_RULE -> Value.CREATE_REDACTION_RULE
                 UPDATE_REDACTION_RULE -> Value.UPDATE_REDACTION_RULE
                 DELETE_REDACTION_RULE -> Value.DELETE_REDACTION_RULE
+                UPDATE_REDACTION_SETTINGS -> Value.UPDATE_REDACTION_SETTINGS
                 CREATE_INSIGHTS_JOB -> Value.CREATE_INSIGHTS_JOB
                 CREATE_INSIGHTS_JOB_CONFIG -> Value.CREATE_INSIGHTS_JOB_CONFIG
                 UPDATE_INSIGHTS_JOB_CONFIG -> Value.UPDATE_INSIGHTS_JOB_CONFIG
@@ -4298,6 +4303,7 @@ private constructor(
                 CREATE_REDACTION_RULE -> Known.CREATE_REDACTION_RULE
                 UPDATE_REDACTION_RULE -> Known.UPDATE_REDACTION_RULE
                 DELETE_REDACTION_RULE -> Known.DELETE_REDACTION_RULE
+                UPDATE_REDACTION_SETTINGS -> Known.UPDATE_REDACTION_SETTINGS
                 CREATE_INSIGHTS_JOB -> Known.CREATE_INSIGHTS_JOB
                 CREATE_INSIGHTS_JOB_CONFIG -> Known.CREATE_INSIGHTS_JOB_CONFIG
                 UPDATE_INSIGHTS_JOB_CONFIG -> Known.UPDATE_INSIGHTS_JOB_CONFIG
