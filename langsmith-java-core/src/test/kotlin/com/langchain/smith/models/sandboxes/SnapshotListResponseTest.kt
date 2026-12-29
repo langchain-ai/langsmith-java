@@ -192,6 +192,25 @@ internal class SnapshotListResponseTest {
                                 )
                                 .description("description")
                                 .addNoProxy("string")
+                                .outbound(
+                                    ProxyConfig.Outbound.builder()
+                                        .url("url")
+                                        .interceptHttps(true)
+                                        .addRequestHeader(
+                                            ProxyConfig.Outbound.RequestHeader.builder()
+                                                .name("name")
+                                                .type(
+                                                    ProxyConfig.Outbound.RequestHeader.Type
+                                                        .PLAINTEXT
+                                                )
+                                                .isSet(true)
+                                                .value("value")
+                                                .build()
+                                        )
+                                        .timeoutSeconds(1L)
+                                        .ttlSeconds(0L)
+                                        .build()
+                                )
                                 .addRule(
                                     ProxyConfig.Rule.builder()
                                         .name("name")
@@ -481,6 +500,25 @@ internal class SnapshotListResponseTest {
                                 )
                                 .description("description")
                                 .addNoProxy("string")
+                                .outbound(
+                                    ProxyConfig.Outbound.builder()
+                                        .url("url")
+                                        .interceptHttps(true)
+                                        .addRequestHeader(
+                                            ProxyConfig.Outbound.RequestHeader.builder()
+                                                .name("name")
+                                                .type(
+                                                    ProxyConfig.Outbound.RequestHeader.Type
+                                                        .PLAINTEXT
+                                                )
+                                                .isSet(true)
+                                                .value("value")
+                                                .build()
+                                        )
+                                        .timeoutSeconds(1L)
+                                        .ttlSeconds(0L)
+                                        .build()
+                                )
                                 .addRule(
                                     ProxyConfig.Rule.builder()
                                         .name("name")
@@ -764,6 +802,22 @@ internal class SnapshotListResponseTest {
                             )
                             .description("description")
                             .addNoProxy("string")
+                            .outbound(
+                                ProxyConfig.Outbound.builder()
+                                    .url("url")
+                                    .interceptHttps(true)
+                                    .addRequestHeader(
+                                        ProxyConfig.Outbound.RequestHeader.builder()
+                                            .name("name")
+                                            .type(ProxyConfig.Outbound.RequestHeader.Type.PLAINTEXT)
+                                            .isSet(true)
+                                            .value("value")
+                                            .build()
+                                    )
+                                    .timeoutSeconds(1L)
+                                    .ttlSeconds(0L)
+                                    .build()
+                            )
                             .addRule(
                                 ProxyConfig.Rule.builder()
                                     .name("name")
@@ -1040,6 +1094,22 @@ internal class SnapshotListResponseTest {
                             )
                             .description("description")
                             .addNoProxy("string")
+                            .outbound(
+                                ProxyConfig.Outbound.builder()
+                                    .url("url")
+                                    .interceptHttps(true)
+                                    .addRequestHeader(
+                                        ProxyConfig.Outbound.RequestHeader.builder()
+                                            .name("name")
+                                            .type(ProxyConfig.Outbound.RequestHeader.Type.PLAINTEXT)
+                                            .isSet(true)
+                                            .value("value")
+                                            .build()
+                                    )
+                                    .timeoutSeconds(1L)
+                                    .ttlSeconds(0L)
+                                    .build()
+                            )
                             .addRule(
                                 ProxyConfig.Rule.builder()
                                     .name("name")
@@ -1327,6 +1397,25 @@ internal class SnapshotListResponseTest {
                                 )
                                 .description("description")
                                 .addNoProxy("string")
+                                .outbound(
+                                    ProxyConfig.Outbound.builder()
+                                        .url("url")
+                                        .interceptHttps(true)
+                                        .addRequestHeader(
+                                            ProxyConfig.Outbound.RequestHeader.builder()
+                                                .name("name")
+                                                .type(
+                                                    ProxyConfig.Outbound.RequestHeader.Type
+                                                        .PLAINTEXT
+                                                )
+                                                .isSet(true)
+                                                .value("value")
+                                                .build()
+                                        )
+                                        .timeoutSeconds(1L)
+                                        .ttlSeconds(0L)
+                                        .build()
+                                )
                                 .addRule(
                                     ProxyConfig.Rule.builder()
                                         .name("name")
@@ -1616,6 +1705,25 @@ internal class SnapshotListResponseTest {
                                 )
                                 .description("description")
                                 .addNoProxy("string")
+                                .outbound(
+                                    ProxyConfig.Outbound.builder()
+                                        .url("url")
+                                        .interceptHttps(true)
+                                        .addRequestHeader(
+                                            ProxyConfig.Outbound.RequestHeader.builder()
+                                                .name("name")
+                                                .type(
+                                                    ProxyConfig.Outbound.RequestHeader.Type
+                                                        .PLAINTEXT
+                                                )
+                                                .isSet(true)
+                                                .value("value")
+                                                .build()
+                                        )
+                                        .timeoutSeconds(1L)
+                                        .ttlSeconds(0L)
+                                        .build()
+                                )
                                 .addRule(
                                     ProxyConfig.Rule.builder()
                                         .name("name")

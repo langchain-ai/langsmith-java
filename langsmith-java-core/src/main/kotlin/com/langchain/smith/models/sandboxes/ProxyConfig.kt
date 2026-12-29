@@ -38,6 +38,7 @@ private constructor(
     private val callbacks: JsonField<List<Callback>>,
     private val description: JsonField<String>,
     private val noProxy: JsonField<List<String>>,
+    private val outbound: JsonField<Outbound>,
     private val rules: JsonField<List<Rule>>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
@@ -56,8 +57,9 @@ private constructor(
         @JsonProperty("no_proxy")
         @ExcludeMissing
         noProxy: JsonField<List<String>> = JsonMissing.of(),
+        @JsonProperty("outbound") @ExcludeMissing outbound: JsonField<Outbound> = JsonMissing.of(),
         @JsonProperty("rules") @ExcludeMissing rules: JsonField<List<Rule>> = JsonMissing.of(),
-    ) : this(accessControl, callbacks, description, noProxy, rules, mutableMapOf())
+    ) : this(accessControl, callbacks, description, noProxy, outbound, rules, mutableMapOf())
 
     /**
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -85,6 +87,17 @@ private constructor(
      *   server responded with an unexpected value).
      */
     fun noProxy(): Optional<List<String>> = noProxy.getOptional("no_proxy")
+
+    /**
+     * Outbound is the sandbox's outbound handler: an endpoint the proxy asks what to do with
+     * HTTP(S) egress that no access list, rule or callback has decided. The handler answers tunnel,
+     * forward, inspect, respond or deny; it is never asked about LangSmith or the platform's own
+     * hosts.
+     *
+     * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun outbound(): Optional<Outbound> = outbound.getOptional("outbound")
 
     /**
      * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -125,6 +138,13 @@ private constructor(
     @JsonProperty("no_proxy") @ExcludeMissing fun _noProxy(): JsonField<List<String>> = noProxy
 
     /**
+     * Returns the raw JSON value of [outbound].
+     *
+     * Unlike [outbound], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("outbound") @ExcludeMissing fun _outbound(): JsonField<Outbound> = outbound
+
+    /**
      * Returns the raw JSON value of [rules].
      *
      * Unlike [rules], this method doesn't throw if the JSON field has an unexpected type.
@@ -156,6 +176,7 @@ private constructor(
         private var callbacks: JsonField<MutableList<Callback>>? = null
         private var description: JsonField<String> = JsonMissing.of()
         private var noProxy: JsonField<MutableList<String>>? = null
+        private var outbound: JsonField<Outbound> = JsonMissing.of()
         private var rules: JsonField<MutableList<Rule>>? = null
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
@@ -165,6 +186,7 @@ private constructor(
             callbacks = proxyConfig.callbacks.map { it.toMutableList() }
             description = proxyConfig.description
             noProxy = proxyConfig.noProxy.map { it.toMutableList() }
+            outbound = proxyConfig.outbound
             rules = proxyConfig.rules.map { it.toMutableList() }
             additionalProperties = proxyConfig.additionalProperties.toMutableMap()
         }
@@ -247,6 +269,23 @@ private constructor(
                 }
         }
 
+        /**
+         * Outbound is the sandbox's outbound handler: an endpoint the proxy asks what to do with
+         * HTTP(S) egress that no access list, rule or callback has decided. The handler answers
+         * tunnel, forward, inspect, respond or deny; it is never asked about LangSmith or the
+         * platform's own hosts.
+         */
+        fun outbound(outbound: Outbound) = outbound(JsonField.of(outbound))
+
+        /**
+         * Sets [Builder.outbound] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.outbound] with a well-typed [Outbound] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun outbound(outbound: JsonField<Outbound>) = apply { this.outbound = outbound }
+
         fun rules(rules: List<Rule>) = rules(JsonField.of(rules))
 
         /**
@@ -300,6 +339,7 @@ private constructor(
                 (callbacks ?: JsonMissing.of()).map { it.toImmutable() },
                 description,
                 (noProxy ?: JsonMissing.of()).map { it.toImmutable() },
+                outbound,
                 (rules ?: JsonMissing.of()).map { it.toImmutable() },
                 additionalProperties.toMutableMap(),
             )
@@ -324,6 +364,7 @@ private constructor(
         callbacks().ifPresent { it.forEach { it.validate() } }
         description()
         noProxy()
+        outbound().ifPresent { it.validate() }
         rules().ifPresent { it.forEach { it.validate() } }
         validated = true
     }
@@ -347,6 +388,7 @@ private constructor(
             (callbacks.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
             (if (description.asKnown().isPresent) 1 else 0) +
             (noProxy.asKnown().getOrNull()?.size ?: 0) +
+            (outbound.asKnown().getOrNull()?.validity() ?: 0) +
             (rules.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0)
 
     class AccessControl
@@ -1414,6 +1456,808 @@ private constructor(
 
         override fun toString() =
             "Callback{ttlSeconds=$ttlSeconds, url=$url, attributionHeaders=$attributionHeaders, fullRequest=$fullRequest, matchHosts=$matchHosts, requestHeaders=$requestHeaders, additionalProperties=$additionalProperties}"
+    }
+
+    /**
+     * Outbound is the sandbox's outbound handler: an endpoint the proxy asks what to do with
+     * HTTP(S) egress that no access list, rule or callback has decided. The handler answers tunnel,
+     * forward, inspect, respond or deny; it is never asked about LangSmith or the platform's own
+     * hosts.
+     */
+    class Outbound
+    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+    private constructor(
+        private val url: JsonField<String>,
+        private val interceptHttps: JsonField<Boolean>,
+        private val requestHeaders: JsonField<List<RequestHeader>>,
+        private val timeoutSeconds: JsonField<Long>,
+        private val ttlSeconds: JsonField<Long>,
+        private val additionalProperties: MutableMap<String, JsonValue>,
+    ) {
+
+        @JsonCreator
+        private constructor(
+            @JsonProperty("url") @ExcludeMissing url: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("intercept_https")
+            @ExcludeMissing
+            interceptHttps: JsonField<Boolean> = JsonMissing.of(),
+            @JsonProperty("request_headers")
+            @ExcludeMissing
+            requestHeaders: JsonField<List<RequestHeader>> = JsonMissing.of(),
+            @JsonProperty("timeout_seconds")
+            @ExcludeMissing
+            timeoutSeconds: JsonField<Long> = JsonMissing.of(),
+            @JsonProperty("ttl_seconds")
+            @ExcludeMissing
+            ttlSeconds: JsonField<Long> = JsonMissing.of(),
+        ) : this(url, interceptHttps, requestHeaders, timeoutSeconds, ttlSeconds, mutableMapOf())
+
+        /**
+         * URL is the handler's endpoint, validated as a callback URL.
+         *
+         * @throws LangChainInvalidDataException if the JSON field has an unexpected type or is
+         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         */
+        fun url(): String = url.getRequired("url")
+
+        /**
+         * InterceptHTTPS lets the handler answer forward, inspect or respond for HTTPS
+         * destinations, which terminates TLS for them with the proxy's CA. When false the handler
+         * can only tunnel or deny an HTTPS destination.
+         *
+         * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
+         *   the server responded with an unexpected value).
+         */
+        fun interceptHttps(): Optional<Boolean> = interceptHttps.getOptional("intercept_https")
+
+        /**
+         * RequestHeaders are sent verbatim on every call to URL. Plaintext or opaque; workspace
+         * secrets are not allowed.
+         *
+         * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
+         *   the server responded with an unexpected value).
+         */
+        fun requestHeaders(): Optional<List<RequestHeader>> =
+            requestHeaders.getOptional("request_headers")
+
+        /**
+         * TimeoutSeconds bounds each call to URL; on timeout the request is refused with 502.
+         * Default 10.
+         *
+         * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
+         *   the server responded with an unexpected value).
+         */
+        fun timeoutSeconds(): Optional<Long> = timeoutSeconds.getOptional("timeout_seconds")
+
+        /**
+         * TTLSeconds is how long an answer is cached when it names no ttl_seconds of its own; 0
+         * disables caching. Default 60.
+         *
+         * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g. if
+         *   the server responded with an unexpected value).
+         */
+        fun ttlSeconds(): Optional<Long> = ttlSeconds.getOptional("ttl_seconds")
+
+        /**
+         * Returns the raw JSON value of [url].
+         *
+         * Unlike [url], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("url") @ExcludeMissing fun _url(): JsonField<String> = url
+
+        /**
+         * Returns the raw JSON value of [interceptHttps].
+         *
+         * Unlike [interceptHttps], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("intercept_https")
+        @ExcludeMissing
+        fun _interceptHttps(): JsonField<Boolean> = interceptHttps
+
+        /**
+         * Returns the raw JSON value of [requestHeaders].
+         *
+         * Unlike [requestHeaders], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("request_headers")
+        @ExcludeMissing
+        fun _requestHeaders(): JsonField<List<RequestHeader>> = requestHeaders
+
+        /**
+         * Returns the raw JSON value of [timeoutSeconds].
+         *
+         * Unlike [timeoutSeconds], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("timeout_seconds")
+        @ExcludeMissing
+        fun _timeoutSeconds(): JsonField<Long> = timeoutSeconds
+
+        /**
+         * Returns the raw JSON value of [ttlSeconds].
+         *
+         * Unlike [ttlSeconds], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("ttl_seconds") @ExcludeMissing fun _ttlSeconds(): JsonField<Long> = ttlSeconds
+
+        @JsonAnySetter
+        private fun putAdditionalProperty(key: String, value: JsonValue) {
+            additionalProperties.put(key, value)
+        }
+
+        @JsonAnyGetter
+        @ExcludeMissing
+        fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
+        fun toBuilder() = Builder().from(this)
+
+        companion object {
+
+            /**
+             * Returns a mutable builder for constructing an instance of [Outbound].
+             *
+             * The following fields are required:
+             * ```java
+             * .url()
+             * ```
+             */
+            @JvmStatic fun builder() = Builder()
+        }
+
+        /** A builder for [Outbound]. */
+        class Builder internal constructor() {
+
+            private var url: JsonField<String>? = null
+            private var interceptHttps: JsonField<Boolean> = JsonMissing.of()
+            private var requestHeaders: JsonField<MutableList<RequestHeader>>? = null
+            private var timeoutSeconds: JsonField<Long> = JsonMissing.of()
+            private var ttlSeconds: JsonField<Long> = JsonMissing.of()
+            private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+            @JvmSynthetic
+            internal fun from(outbound: Outbound) = apply {
+                url = outbound.url
+                interceptHttps = outbound.interceptHttps
+                requestHeaders = outbound.requestHeaders.map { it.toMutableList() }
+                timeoutSeconds = outbound.timeoutSeconds
+                ttlSeconds = outbound.ttlSeconds
+                additionalProperties = outbound.additionalProperties.toMutableMap()
+            }
+
+            /** URL is the handler's endpoint, validated as a callback URL. */
+            fun url(url: String) = url(JsonField.of(url))
+
+            /**
+             * Sets [Builder.url] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.url] with a well-typed [String] value instead. This
+             * method is primarily for setting the field to an undocumented or not yet supported
+             * value.
+             */
+            fun url(url: JsonField<String>) = apply { this.url = url }
+
+            /**
+             * InterceptHTTPS lets the handler answer forward, inspect or respond for HTTPS
+             * destinations, which terminates TLS for them with the proxy's CA. When false the
+             * handler can only tunnel or deny an HTTPS destination.
+             */
+            fun interceptHttps(interceptHttps: Boolean) =
+                interceptHttps(JsonField.of(interceptHttps))
+
+            /**
+             * Sets [Builder.interceptHttps] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.interceptHttps] with a well-typed [Boolean] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun interceptHttps(interceptHttps: JsonField<Boolean>) = apply {
+                this.interceptHttps = interceptHttps
+            }
+
+            /**
+             * RequestHeaders are sent verbatim on every call to URL. Plaintext or opaque; workspace
+             * secrets are not allowed.
+             */
+            fun requestHeaders(requestHeaders: List<RequestHeader>) =
+                requestHeaders(JsonField.of(requestHeaders))
+
+            /**
+             * Sets [Builder.requestHeaders] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.requestHeaders] with a well-typed
+             * `List<RequestHeader>` value instead. This method is primarily for setting the field
+             * to an undocumented or not yet supported value.
+             */
+            fun requestHeaders(requestHeaders: JsonField<List<RequestHeader>>) = apply {
+                this.requestHeaders = requestHeaders.map { it.toMutableList() }
+            }
+
+            /**
+             * Adds a single [RequestHeader] to [requestHeaders].
+             *
+             * @throws IllegalStateException if the field was previously set to a non-list.
+             */
+            fun addRequestHeader(requestHeader: RequestHeader) = apply {
+                requestHeaders =
+                    (requestHeaders ?: JsonField.of(mutableListOf())).also {
+                        checkKnown("requestHeaders", it).add(requestHeader)
+                    }
+            }
+
+            /**
+             * TimeoutSeconds bounds each call to URL; on timeout the request is refused with 502.
+             * Default 10.
+             */
+            fun timeoutSeconds(timeoutSeconds: Long) = timeoutSeconds(JsonField.of(timeoutSeconds))
+
+            /**
+             * Sets [Builder.timeoutSeconds] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.timeoutSeconds] with a well-typed [Long] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun timeoutSeconds(timeoutSeconds: JsonField<Long>) = apply {
+                this.timeoutSeconds = timeoutSeconds
+            }
+
+            /**
+             * TTLSeconds is how long an answer is cached when it names no ttl_seconds of its own; 0
+             * disables caching. Default 60.
+             */
+            fun ttlSeconds(ttlSeconds: Long) = ttlSeconds(JsonField.of(ttlSeconds))
+
+            /**
+             * Sets [Builder.ttlSeconds] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.ttlSeconds] with a well-typed [Long] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun ttlSeconds(ttlSeconds: JsonField<Long>) = apply { this.ttlSeconds = ttlSeconds }
+
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
+
+            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                additionalProperties.put(key, value)
+            }
+
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
+
+            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
+
+            /**
+             * Returns an immutable instance of [Outbound].
+             *
+             * Further updates to this [Builder] will not mutate the returned instance.
+             *
+             * The following fields are required:
+             * ```java
+             * .url()
+             * ```
+             *
+             * @throws IllegalStateException if any required field is unset.
+             */
+            fun build(): Outbound =
+                Outbound(
+                    checkRequired("url", url),
+                    interceptHttps,
+                    (requestHeaders ?: JsonMissing.of()).map { it.toImmutable() },
+                    timeoutSeconds,
+                    ttlSeconds,
+                    additionalProperties.toMutableMap(),
+                )
+        }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws LangChainInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): Outbound = apply {
+            if (validated) {
+                return@apply
+            }
+
+            url()
+            interceptHttps()
+            requestHeaders().ifPresent { it.forEach { it.validate() } }
+            timeoutSeconds()
+            ttlSeconds()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: LangChainInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic
+        internal fun validity(): Int =
+            (if (url.asKnown().isPresent) 1 else 0) +
+                (if (interceptHttps.asKnown().isPresent) 1 else 0) +
+                (requestHeaders.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
+                (if (timeoutSeconds.asKnown().isPresent) 1 else 0) +
+                (if (ttlSeconds.asKnown().isPresent) 1 else 0)
+
+        class RequestHeader
+        @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+        private constructor(
+            private val name: JsonField<String>,
+            private val type: JsonField<Type>,
+            private val isSet: JsonField<Boolean>,
+            private val value: JsonField<String>,
+            private val additionalProperties: MutableMap<String, JsonValue>,
+        ) {
+
+            @JsonCreator
+            private constructor(
+                @JsonProperty("name") @ExcludeMissing name: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("type") @ExcludeMissing type: JsonField<Type> = JsonMissing.of(),
+                @JsonProperty("is_set")
+                @ExcludeMissing
+                isSet: JsonField<Boolean> = JsonMissing.of(),
+                @JsonProperty("value") @ExcludeMissing value: JsonField<String> = JsonMissing.of(),
+            ) : this(name, type, isSet, value, mutableMapOf())
+
+            /**
+             * @throws LangChainInvalidDataException if the JSON field has an unexpected type or is
+             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
+             *   value).
+             */
+            fun name(): String = name.getRequired("name")
+
+            /**
+             * @throws LangChainInvalidDataException if the JSON field has an unexpected type or is
+             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
+             *   value).
+             */
+            fun type(): Type = type.getRequired("type")
+
+            /**
+             * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g.
+             *   if the server responded with an unexpected value).
+             */
+            fun isSet(): Optional<Boolean> = isSet.getOptional("is_set")
+
+            /**
+             * @throws LangChainInvalidDataException if the JSON field has an unexpected type (e.g.
+             *   if the server responded with an unexpected value).
+             */
+            fun value(): Optional<String> = value.getOptional("value")
+
+            /**
+             * Returns the raw JSON value of [name].
+             *
+             * Unlike [name], this method doesn't throw if the JSON field has an unexpected type.
+             */
+            @JsonProperty("name") @ExcludeMissing fun _name(): JsonField<String> = name
+
+            /**
+             * Returns the raw JSON value of [type].
+             *
+             * Unlike [type], this method doesn't throw if the JSON field has an unexpected type.
+             */
+            @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<Type> = type
+
+            /**
+             * Returns the raw JSON value of [isSet].
+             *
+             * Unlike [isSet], this method doesn't throw if the JSON field has an unexpected type.
+             */
+            @JsonProperty("is_set") @ExcludeMissing fun _isSet(): JsonField<Boolean> = isSet
+
+            /**
+             * Returns the raw JSON value of [value].
+             *
+             * Unlike [value], this method doesn't throw if the JSON field has an unexpected type.
+             */
+            @JsonProperty("value") @ExcludeMissing fun _value(): JsonField<String> = value
+
+            @JsonAnySetter
+            private fun putAdditionalProperty(key: String, value: JsonValue) {
+                additionalProperties.put(key, value)
+            }
+
+            @JsonAnyGetter
+            @ExcludeMissing
+            fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
+            fun toBuilder() = Builder().from(this)
+
+            companion object {
+
+                /**
+                 * Returns a mutable builder for constructing an instance of [RequestHeader].
+                 *
+                 * The following fields are required:
+                 * ```java
+                 * .name()
+                 * .type()
+                 * ```
+                 */
+                @JvmStatic fun builder() = Builder()
+            }
+
+            /** A builder for [RequestHeader]. */
+            class Builder internal constructor() {
+
+                private var name: JsonField<String>? = null
+                private var type: JsonField<Type>? = null
+                private var isSet: JsonField<Boolean> = JsonMissing.of()
+                private var value: JsonField<String> = JsonMissing.of()
+                private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+                @JvmSynthetic
+                internal fun from(requestHeader: RequestHeader) = apply {
+                    name = requestHeader.name
+                    type = requestHeader.type
+                    isSet = requestHeader.isSet
+                    value = requestHeader.value
+                    additionalProperties = requestHeader.additionalProperties.toMutableMap()
+                }
+
+                fun name(name: String) = name(JsonField.of(name))
+
+                /**
+                 * Sets [Builder.name] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.name] with a well-typed [String] value instead.
+                 * This method is primarily for setting the field to an undocumented or not yet
+                 * supported value.
+                 */
+                fun name(name: JsonField<String>) = apply { this.name = name }
+
+                fun type(type: Type) = type(JsonField.of(type))
+
+                /**
+                 * Sets [Builder.type] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.type] with a well-typed [Type] value instead.
+                 * This method is primarily for setting the field to an undocumented or not yet
+                 * supported value.
+                 */
+                fun type(type: JsonField<Type>) = apply { this.type = type }
+
+                fun isSet(isSet: Boolean) = isSet(JsonField.of(isSet))
+
+                /**
+                 * Sets [Builder.isSet] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.isSet] with a well-typed [Boolean] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun isSet(isSet: JsonField<Boolean>) = apply { this.isSet = isSet }
+
+                fun value(value: String) = value(JsonField.of(value))
+
+                /**
+                 * Sets [Builder.value] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.value] with a well-typed [String] value instead.
+                 * This method is primarily for setting the field to an undocumented or not yet
+                 * supported value.
+                 */
+                fun value(value: JsonField<String>) = apply { this.value = value }
+
+                fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                    this.additionalProperties.clear()
+                    putAllAdditionalProperties(additionalProperties)
+                }
+
+                fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                    additionalProperties.put(key, value)
+                }
+
+                fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+                    apply {
+                        this.additionalProperties.putAll(additionalProperties)
+                    }
+
+                fun removeAdditionalProperty(key: String) = apply {
+                    additionalProperties.remove(key)
+                }
+
+                fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                    keys.forEach(::removeAdditionalProperty)
+                }
+
+                /**
+                 * Returns an immutable instance of [RequestHeader].
+                 *
+                 * Further updates to this [Builder] will not mutate the returned instance.
+                 *
+                 * The following fields are required:
+                 * ```java
+                 * .name()
+                 * .type()
+                 * ```
+                 *
+                 * @throws IllegalStateException if any required field is unset.
+                 */
+                fun build(): RequestHeader =
+                    RequestHeader(
+                        checkRequired("name", name),
+                        checkRequired("type", type),
+                        isSet,
+                        value,
+                        additionalProperties.toMutableMap(),
+                    )
+            }
+
+            private var validated: Boolean = false
+
+            /**
+             * Validates that the types of all values in this object match their expected types
+             * recursively.
+             *
+             * This method is _not_ forwards compatible with new types from the API for existing
+             * fields.
+             *
+             * @throws LangChainInvalidDataException if any value type in this object doesn't match
+             *   its expected type.
+             */
+            fun validate(): RequestHeader = apply {
+                if (validated) {
+                    return@apply
+                }
+
+                name()
+                type().validate()
+                isSet()
+                value()
+                validated = true
+            }
+
+            fun isValid(): Boolean =
+                try {
+                    validate()
+                    true
+                } catch (e: LangChainInvalidDataException) {
+                    false
+                }
+
+            /**
+             * Returns a score indicating how many valid values are contained in this object
+             * recursively.
+             *
+             * Used for best match union deserialization.
+             */
+            @JvmSynthetic
+            internal fun validity(): Int =
+                (if (name.asKnown().isPresent) 1 else 0) +
+                    (type.asKnown().getOrNull()?.validity() ?: 0) +
+                    (if (isSet.asKnown().isPresent) 1 else 0) +
+                    (if (value.asKnown().isPresent) 1 else 0)
+
+            class Type @JsonCreator private constructor(private val value: JsonField<String>) :
+                Enum {
+
+                /**
+                 * Returns this class instance's raw value.
+                 *
+                 * This is usually only useful if this instance was deserialized from data that
+                 * doesn't match any known member, and you want to know that value. For example, if
+                 * the SDK is on an older version than the API, then the API may respond with new
+                 * members that the SDK is unaware of.
+                 */
+                @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+                companion object {
+
+                    @JvmField val PLAINTEXT = of("plaintext")
+
+                    @JvmField val OPAQUE = of("opaque")
+
+                    @JvmField val WORKSPACE_SECRET = of("workspace_secret")
+
+                    @JvmStatic fun of(value: String) = Type(JsonField.of(value))
+                }
+
+                /** An enum containing [Type]'s known values. */
+                enum class Known {
+                    PLAINTEXT,
+                    OPAQUE,
+                    WORKSPACE_SECRET,
+                }
+
+                /**
+                 * An enum containing [Type]'s known values, as well as an [_UNKNOWN] member.
+                 *
+                 * An instance of [Type] can contain an unknown value in a couple of cases:
+                 * - It was deserialized from data that doesn't match any known member. For example,
+                 *   if the SDK is on an older version than the API, then the API may respond with
+                 *   new members that the SDK is unaware of.
+                 * - It was constructed with an arbitrary value using the [of] method.
+                 */
+                enum class Value {
+                    PLAINTEXT,
+                    OPAQUE,
+                    WORKSPACE_SECRET,
+                    /**
+                     * An enum member indicating that [Type] was instantiated with an unknown value.
+                     */
+                    _UNKNOWN,
+                }
+
+                /**
+                 * Returns an enum member corresponding to this class instance's value, or
+                 * [Value._UNKNOWN] if the class was instantiated with an unknown value.
+                 *
+                 * Use the [known] method instead if you're certain the value is always known or if
+                 * you want to throw for the unknown case.
+                 */
+                fun value(): Value =
+                    when (this) {
+                        PLAINTEXT -> Value.PLAINTEXT
+                        OPAQUE -> Value.OPAQUE
+                        WORKSPACE_SECRET -> Value.WORKSPACE_SECRET
+                        else -> Value._UNKNOWN
+                    }
+
+                /**
+                 * Returns an enum member corresponding to this class instance's value.
+                 *
+                 * Use the [value] method instead if you're uncertain the value is always known and
+                 * don't want to throw for the unknown case.
+                 *
+                 * @throws LangChainInvalidDataException if this class instance's value is a not a
+                 *   known member.
+                 */
+                fun known(): Known =
+                    when (this) {
+                        PLAINTEXT -> Known.PLAINTEXT
+                        OPAQUE -> Known.OPAQUE
+                        WORKSPACE_SECRET -> Known.WORKSPACE_SECRET
+                        else -> throw LangChainInvalidDataException("Unknown Type: $value")
+                    }
+
+                /**
+                 * Returns this class instance's primitive wire representation.
+                 *
+                 * This differs from the [toString] method because that method is primarily for
+                 * debugging and generally doesn't throw.
+                 *
+                 * @throws LangChainInvalidDataException if this class instance's value does not
+                 *   have the expected primitive type.
+                 */
+                fun asString(): String =
+                    _value().asString().orElseThrow {
+                        LangChainInvalidDataException("Value is not a String")
+                    }
+
+                private var validated: Boolean = false
+
+                /**
+                 * Validates that the types of all values in this object match their expected types
+                 * recursively.
+                 *
+                 * This method is _not_ forwards compatible with new types from the API for existing
+                 * fields.
+                 *
+                 * @throws LangChainInvalidDataException if any value type in this object doesn't
+                 *   match its expected type.
+                 */
+                fun validate(): Type = apply {
+                    if (validated) {
+                        return@apply
+                    }
+
+                    known()
+                    validated = true
+                }
+
+                fun isValid(): Boolean =
+                    try {
+                        validate()
+                        true
+                    } catch (e: LangChainInvalidDataException) {
+                        false
+                    }
+
+                /**
+                 * Returns a score indicating how many valid values are contained in this object
+                 * recursively.
+                 *
+                 * Used for best match union deserialization.
+                 */
+                @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+                override fun equals(other: Any?): Boolean {
+                    if (this === other) {
+                        return true
+                    }
+
+                    return other is Type && value == other.value
+                }
+
+                override fun hashCode() = value.hashCode()
+
+                override fun toString() = value.toString()
+            }
+
+            override fun equals(other: Any?): Boolean {
+                if (this === other) {
+                    return true
+                }
+
+                return other is RequestHeader &&
+                    name == other.name &&
+                    type == other.type &&
+                    isSet == other.isSet &&
+                    value == other.value &&
+                    additionalProperties == other.additionalProperties
+            }
+
+            private val hashCode: Int by lazy {
+                Objects.hash(name, type, isSet, value, additionalProperties)
+            }
+
+            override fun hashCode(): Int = hashCode
+
+            override fun toString() =
+                "RequestHeader{name=$name, type=$type, isSet=$isSet, value=$value, additionalProperties=$additionalProperties}"
+        }
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is Outbound &&
+                url == other.url &&
+                interceptHttps == other.interceptHttps &&
+                requestHeaders == other.requestHeaders &&
+                timeoutSeconds == other.timeoutSeconds &&
+                ttlSeconds == other.ttlSeconds &&
+                additionalProperties == other.additionalProperties
+        }
+
+        private val hashCode: Int by lazy {
+            Objects.hash(
+                url,
+                interceptHttps,
+                requestHeaders,
+                timeoutSeconds,
+                ttlSeconds,
+                additionalProperties,
+            )
+        }
+
+        override fun hashCode(): Int = hashCode
+
+        override fun toString() =
+            "Outbound{url=$url, interceptHttps=$interceptHttps, requestHeaders=$requestHeaders, timeoutSeconds=$timeoutSeconds, ttlSeconds=$ttlSeconds, additionalProperties=$additionalProperties}"
     }
 
     class Rule
@@ -8833,16 +9677,25 @@ private constructor(
             callbacks == other.callbacks &&
             description == other.description &&
             noProxy == other.noProxy &&
+            outbound == other.outbound &&
             rules == other.rules &&
             additionalProperties == other.additionalProperties
     }
 
     private val hashCode: Int by lazy {
-        Objects.hash(accessControl, callbacks, description, noProxy, rules, additionalProperties)
+        Objects.hash(
+            accessControl,
+            callbacks,
+            description,
+            noProxy,
+            outbound,
+            rules,
+            additionalProperties,
+        )
     }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "ProxyConfig{accessControl=$accessControl, callbacks=$callbacks, description=$description, noProxy=$noProxy, rules=$rules, additionalProperties=$additionalProperties}"
+        "ProxyConfig{accessControl=$accessControl, callbacks=$callbacks, description=$description, noProxy=$noProxy, outbound=$outbound, rules=$rules, additionalProperties=$additionalProperties}"
 }
