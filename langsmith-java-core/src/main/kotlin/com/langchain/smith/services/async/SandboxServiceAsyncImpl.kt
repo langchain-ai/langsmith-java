@@ -23,6 +23,8 @@ import com.langchain.smith.services.async.sandboxes.BoxServiceAsync
 import com.langchain.smith.services.async.sandboxes.BoxServiceAsyncImpl
 import com.langchain.smith.services.async.sandboxes.CommandHistoryServiceAsync
 import com.langchain.smith.services.async.sandboxes.CommandHistoryServiceAsyncImpl
+import com.langchain.smith.services.async.sandboxes.CommandServiceAsync
+import com.langchain.smith.services.async.sandboxes.CommandServiceAsyncImpl
 import com.langchain.smith.services.async.sandboxes.NetworkLogServiceAsync
 import com.langchain.smith.services.async.sandboxes.NetworkLogServiceAsyncImpl
 import com.langchain.smith.services.async.sandboxes.RegistryServiceAsync
@@ -40,6 +42,8 @@ class SandboxServiceAsyncImpl internal constructor(private val clientOptions: Cl
     private val withRawResponse: SandboxServiceAsync.WithRawResponse by lazy {
         WithRawResponseImpl(clientOptions)
     }
+
+    private val commands: CommandServiceAsync by lazy { CommandServiceAsyncImpl(clientOptions) }
 
     private val commandHistory: CommandHistoryServiceAsync by lazy {
         CommandHistoryServiceAsyncImpl(clientOptions)
@@ -61,6 +65,8 @@ class SandboxServiceAsyncImpl internal constructor(private val clientOptions: Cl
 
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): SandboxServiceAsync =
         SandboxServiceAsyncImpl(clientOptions.toBuilder().apply(modifier::accept).build())
+
+    override fun commands(): CommandServiceAsync = commands
 
     override fun commandHistory(): CommandHistoryServiceAsync = commandHistory
 
@@ -94,6 +100,10 @@ class SandboxServiceAsyncImpl internal constructor(private val clientOptions: Cl
         private val errorHandler: Handler<HttpResponse> =
             errorHandler(errorBodyHandler(clientOptions.jsonMapper))
 
+        private val commands: CommandServiceAsync.WithRawResponse by lazy {
+            CommandServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
         private val commandHistory: CommandHistoryServiceAsync.WithRawResponse by lazy {
             CommandHistoryServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
@@ -124,6 +134,8 @@ class SandboxServiceAsyncImpl internal constructor(private val clientOptions: Cl
             SandboxServiceAsyncImpl.WithRawResponseImpl(
                 clientOptions.toBuilder().apply(modifier::accept).build()
             )
+
+        override fun commands(): CommandServiceAsync.WithRawResponse = commands
 
         override fun commandHistory(): CommandHistoryServiceAsync.WithRawResponse = commandHistory
 

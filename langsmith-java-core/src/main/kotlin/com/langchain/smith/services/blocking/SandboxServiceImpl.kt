@@ -23,6 +23,8 @@ import com.langchain.smith.services.blocking.sandboxes.BoxService
 import com.langchain.smith.services.blocking.sandboxes.BoxServiceImpl
 import com.langchain.smith.services.blocking.sandboxes.CommandHistoryService
 import com.langchain.smith.services.blocking.sandboxes.CommandHistoryServiceImpl
+import com.langchain.smith.services.blocking.sandboxes.CommandService
+import com.langchain.smith.services.blocking.sandboxes.CommandServiceImpl
 import com.langchain.smith.services.blocking.sandboxes.NetworkLogService
 import com.langchain.smith.services.blocking.sandboxes.NetworkLogServiceImpl
 import com.langchain.smith.services.blocking.sandboxes.RegistryService
@@ -39,6 +41,8 @@ class SandboxServiceImpl internal constructor(private val clientOptions: ClientO
     private val withRawResponse: SandboxService.WithRawResponse by lazy {
         WithRawResponseImpl(clientOptions)
     }
+
+    private val commands: CommandService by lazy { CommandServiceImpl(clientOptions) }
 
     private val commandHistory: CommandHistoryService by lazy {
         CommandHistoryServiceImpl(clientOptions)
@@ -58,6 +62,8 @@ class SandboxServiceImpl internal constructor(private val clientOptions: ClientO
 
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): SandboxService =
         SandboxServiceImpl(clientOptions.toBuilder().apply(modifier::accept).build())
+
+    override fun commands(): CommandService = commands
 
     override fun commandHistory(): CommandHistoryService = commandHistory
 
@@ -91,6 +97,10 @@ class SandboxServiceImpl internal constructor(private val clientOptions: ClientO
         private val errorHandler: Handler<HttpResponse> =
             errorHandler(errorBodyHandler(clientOptions.jsonMapper))
 
+        private val commands: CommandService.WithRawResponse by lazy {
+            CommandServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
         private val commandHistory: CommandHistoryService.WithRawResponse by lazy {
             CommandHistoryServiceImpl.WithRawResponseImpl(clientOptions)
         }
@@ -121,6 +131,8 @@ class SandboxServiceImpl internal constructor(private val clientOptions: ClientO
             SandboxServiceImpl.WithRawResponseImpl(
                 clientOptions.toBuilder().apply(modifier::accept).build()
             )
+
+        override fun commands(): CommandService.WithRawResponse = commands
 
         override fun commandHistory(): CommandHistoryService.WithRawResponse = commandHistory
 
