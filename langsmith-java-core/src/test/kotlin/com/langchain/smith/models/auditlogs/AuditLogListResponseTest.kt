@@ -119,6 +119,9 @@ internal class AuditLogListResponseTest {
                                                 .lsAgentUuid("ls_agent_uuid")
                                                 .lsEnv("ls_env")
                                                 .lsEnvironmentId("ls_environment_id")
+                                                .lsFederationRuleId("ls_federation_rule_id")
+                                                .lsServiceAccountId("ls_service_account_id")
+                                                .lsUserId("ls_user_id")
                                                 .build()
                                         )
                                         .caller("caller")
@@ -127,6 +130,25 @@ internal class AuditLogListResponseTest {
                                         .delegatedFromFunctionId("delegated_from_function_id")
                                         .delegatedFromSandboxId("delegated_from_sandbox_id")
                                         .durationMilliseconds(0L)
+                                        .federatedAgentAccessToken(
+                                            AuditLogListResponse.Unmapped.OriginalAuditLog
+                                                .Enrichments
+                                                .FederatedAgentAccessToken
+                                                .builder()
+                                                .aud("aud")
+                                                .exp(
+                                                    OffsetDateTime.parse("2019-12-27T18:11:19.117Z")
+                                                )
+                                                .jti("jti")
+                                                .lsAgentEnvironmentId("ls_agent_environment_id")
+                                                .lsAgentId("ls_agent_id")
+                                                .lsAgentUuid("ls_agent_uuid")
+                                                .lsEnv("ls_env")
+                                                .lsProof("ls_proof")
+                                                .sub("sub")
+                                                .lsUserId("ls_user_id")
+                                                .build()
+                                        )
                                         .federatedWorkload(
                                             AuditLogListResponse.Unmapped.OriginalAuditLog
                                                 .Enrichments
@@ -352,6 +374,9 @@ internal class AuditLogListResponseTest {
                                             .lsAgentUuid("ls_agent_uuid")
                                             .lsEnv("ls_env")
                                             .lsEnvironmentId("ls_environment_id")
+                                            .lsFederationRuleId("ls_federation_rule_id")
+                                            .lsServiceAccountId("ls_service_account_id")
+                                            .lsUserId("ls_user_id")
                                             .build()
                                     )
                                     .caller("caller")
@@ -360,6 +385,22 @@ internal class AuditLogListResponseTest {
                                     .delegatedFromFunctionId("delegated_from_function_id")
                                     .delegatedFromSandboxId("delegated_from_sandbox_id")
                                     .durationMilliseconds(0L)
+                                    .federatedAgentAccessToken(
+                                        AuditLogListResponse.Unmapped.OriginalAuditLog.Enrichments
+                                            .FederatedAgentAccessToken
+                                            .builder()
+                                            .aud("aud")
+                                            .exp(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                            .jti("jti")
+                                            .lsAgentEnvironmentId("ls_agent_environment_id")
+                                            .lsAgentId("ls_agent_id")
+                                            .lsAgentUuid("ls_agent_uuid")
+                                            .lsEnv("ls_env")
+                                            .lsProof("ls_proof")
+                                            .sub("sub")
+                                            .lsUserId("ls_user_id")
+                                            .build()
+                                    )
                                     .federatedWorkload(
                                         AuditLogListResponse.Unmapped.OriginalAuditLog.Enrichments
                                             .FederatedWorkload
@@ -574,6 +615,9 @@ internal class AuditLogListResponseTest {
                                                 .lsAgentUuid("ls_agent_uuid")
                                                 .lsEnv("ls_env")
                                                 .lsEnvironmentId("ls_environment_id")
+                                                .lsFederationRuleId("ls_federation_rule_id")
+                                                .lsServiceAccountId("ls_service_account_id")
+                                                .lsUserId("ls_user_id")
                                                 .build()
                                         )
                                         .caller("caller")
@@ -582,6 +626,25 @@ internal class AuditLogListResponseTest {
                                         .delegatedFromFunctionId("delegated_from_function_id")
                                         .delegatedFromSandboxId("delegated_from_sandbox_id")
                                         .durationMilliseconds(0L)
+                                        .federatedAgentAccessToken(
+                                            AuditLogListResponse.Unmapped.OriginalAuditLog
+                                                .Enrichments
+                                                .FederatedAgentAccessToken
+                                                .builder()
+                                                .aud("aud")
+                                                .exp(
+                                                    OffsetDateTime.parse("2019-12-27T18:11:19.117Z")
+                                                )
+                                                .jti("jti")
+                                                .lsAgentEnvironmentId("ls_agent_environment_id")
+                                                .lsAgentId("ls_agent_id")
+                                                .lsAgentUuid("ls_agent_uuid")
+                                                .lsEnv("ls_env")
+                                                .lsProof("ls_proof")
+                                                .sub("sub")
+                                                .lsUserId("ls_user_id")
+                                                .build()
+                                        )
                                         .federatedWorkload(
                                             AuditLogListResponse.Unmapped.OriginalAuditLog
                                                 .Enrichments

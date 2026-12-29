@@ -8989,6 +8989,7 @@ private constructor(
                 private val delegatedFromFunctionId: JsonField<String>,
                 private val delegatedFromSandboxId: JsonField<String>,
                 private val durationMilliseconds: JsonField<Long>,
+                private val federatedAgentAccessToken: JsonField<FederatedAgentAccessToken>,
                 private val federatedWorkload: JsonField<FederatedWorkload>,
                 private val gateway: JsonField<Gateway>,
                 private val isToolError: JsonField<Boolean>,
@@ -9036,6 +9037,10 @@ private constructor(
                     @JsonProperty("duration_milliseconds")
                     @ExcludeMissing
                     durationMilliseconds: JsonField<Long> = JsonMissing.of(),
+                    @JsonProperty("federated_agent_access_token")
+                    @ExcludeMissing
+                    federatedAgentAccessToken: JsonField<FederatedAgentAccessToken> =
+                        JsonMissing.of(),
                     @JsonProperty("federated_workload")
                     @ExcludeMissing
                     federatedWorkload: JsonField<FederatedWorkload> = JsonMissing.of(),
@@ -9099,6 +9104,7 @@ private constructor(
                     delegatedFromFunctionId,
                     delegatedFromSandboxId,
                     durationMilliseconds,
+                    federatedAgentAccessToken,
                     federatedWorkload,
                     gateway,
                     isToolError,
@@ -9186,6 +9192,15 @@ private constructor(
                  */
                 fun durationMilliseconds(): Optional<Long> =
                     durationMilliseconds.getOptional("duration_milliseconds")
+
+                /**
+                 * Claims of a token minted for a federated agent without a deployment.
+                 *
+                 * @throws LangChainInvalidDataException if the JSON field has an unexpected type
+                 *   (e.g. if the server responded with an unexpected value).
+                 */
+                fun federatedAgentAccessToken(): Optional<FederatedAgentAccessToken> =
+                    federatedAgentAccessToken.getOptional("federated_agent_access_token")
 
                 /**
                  * Workload that acted as a service account under a federation rule.
@@ -9411,6 +9426,17 @@ private constructor(
                 fun _durationMilliseconds(): JsonField<Long> = durationMilliseconds
 
                 /**
+                 * Returns the raw JSON value of [federatedAgentAccessToken].
+                 *
+                 * Unlike [federatedAgentAccessToken], this method doesn't throw if the JSON field
+                 * has an unexpected type.
+                 */
+                @JsonProperty("federated_agent_access_token")
+                @ExcludeMissing
+                fun _federatedAgentAccessToken(): JsonField<FederatedAgentAccessToken> =
+                    federatedAgentAccessToken
+
+                /**
                  * Returns the raw JSON value of [federatedWorkload].
                  *
                  * Unlike [federatedWorkload], this method doesn't throw if the JSON field has an
@@ -9618,6 +9644,8 @@ private constructor(
                     private var delegatedFromFunctionId: JsonField<String> = JsonMissing.of()
                     private var delegatedFromSandboxId: JsonField<String> = JsonMissing.of()
                     private var durationMilliseconds: JsonField<Long> = JsonMissing.of()
+                    private var federatedAgentAccessToken: JsonField<FederatedAgentAccessToken> =
+                        JsonMissing.of()
                     private var federatedWorkload: JsonField<FederatedWorkload> = JsonMissing.of()
                     private var gateway: JsonField<Gateway> = JsonMissing.of()
                     private var isToolError: JsonField<Boolean> = JsonMissing.of()
@@ -9649,6 +9677,7 @@ private constructor(
                         delegatedFromFunctionId = enrichments.delegatedFromFunctionId
                         delegatedFromSandboxId = enrichments.delegatedFromSandboxId
                         durationMilliseconds = enrichments.durationMilliseconds
+                        federatedAgentAccessToken = enrichments.federatedAgentAccessToken
                         federatedWorkload = enrichments.federatedWorkload
                         gateway = enrichments.gateway
                         isToolError = enrichments.isToolError
@@ -9850,6 +9879,30 @@ private constructor(
                     fun durationMilliseconds(durationMilliseconds: JsonField<Long>) = apply {
                         this.durationMilliseconds = durationMilliseconds
                     }
+
+                    /** Claims of a token minted for a federated agent without a deployment. */
+                    fun federatedAgentAccessToken(
+                        federatedAgentAccessToken: FederatedAgentAccessToken?
+                    ) = federatedAgentAccessToken(JsonField.ofNullable(federatedAgentAccessToken))
+
+                    /**
+                     * Alias for calling [Builder.federatedAgentAccessToken] with
+                     * `federatedAgentAccessToken.orElse(null)`.
+                     */
+                    fun federatedAgentAccessToken(
+                        federatedAgentAccessToken: Optional<FederatedAgentAccessToken>
+                    ) = federatedAgentAccessToken(federatedAgentAccessToken.getOrNull())
+
+                    /**
+                     * Sets [Builder.federatedAgentAccessToken] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.federatedAgentAccessToken] with a well-typed
+                     * [FederatedAgentAccessToken] value instead. This method is primarily for
+                     * setting the field to an undocumented or not yet supported value.
+                     */
+                    fun federatedAgentAccessToken(
+                        federatedAgentAccessToken: JsonField<FederatedAgentAccessToken>
+                    ) = apply { this.federatedAgentAccessToken = federatedAgentAccessToken }
 
                     /** Workload that acted as a service account under a federation rule. */
                     fun federatedWorkload(federatedWorkload: FederatedWorkload?) =
@@ -10260,6 +10313,7 @@ private constructor(
                             delegatedFromFunctionId,
                             delegatedFromSandboxId,
                             durationMilliseconds,
+                            federatedAgentAccessToken,
                             federatedWorkload,
                             gateway,
                             isToolError,
@@ -10307,6 +10361,7 @@ private constructor(
                     delegatedFromFunctionId()
                     delegatedFromSandboxId()
                     durationMilliseconds()
+                    federatedAgentAccessToken().ifPresent { it.validate() }
                     federatedWorkload().ifPresent { it.validate() }
                     gateway().ifPresent { it.validate() }
                     isToolError()
@@ -10352,6 +10407,7 @@ private constructor(
                         (if (delegatedFromFunctionId.asKnown().isPresent) 1 else 0) +
                         (if (delegatedFromSandboxId.asKnown().isPresent) 1 else 0) +
                         (if (durationMilliseconds.asKnown().isPresent) 1 else 0) +
+                        (federatedAgentAccessToken.asKnown().getOrNull()?.validity() ?: 0) +
                         (federatedWorkload.asKnown().getOrNull()?.validity() ?: 0) +
                         (gateway.asKnown().getOrNull()?.validity() ?: 0) +
                         (if (isToolError.asKnown().isPresent) 1 else 0) +
@@ -11214,6 +11270,9 @@ private constructor(
                     private val lsAgentUuid: JsonField<String>,
                     private val lsEnv: JsonField<String>,
                     private val lsEnvironmentId: JsonField<String>,
+                    private val lsFederationRuleId: JsonField<String>,
+                    private val lsServiceAccountId: JsonField<String>,
+                    private val lsUserId: JsonField<String>,
                     private val additionalProperties: MutableMap<String, JsonValue>,
                 ) {
 
@@ -11237,6 +11296,15 @@ private constructor(
                         @JsonProperty("ls_environment_id")
                         @ExcludeMissing
                         lsEnvironmentId: JsonField<String> = JsonMissing.of(),
+                        @JsonProperty("ls_federation_rule_id")
+                        @ExcludeMissing
+                        lsFederationRuleId: JsonField<String> = JsonMissing.of(),
+                        @JsonProperty("ls_service_account_id")
+                        @ExcludeMissing
+                        lsServiceAccountId: JsonField<String> = JsonMissing.of(),
+                        @JsonProperty("ls_user_id")
+                        @ExcludeMissing
+                        lsUserId: JsonField<String> = JsonMissing.of(),
                     ) : this(
                         outcome,
                         foundBy,
@@ -11244,6 +11312,9 @@ private constructor(
                         lsAgentUuid,
                         lsEnv,
                         lsEnvironmentId,
+                        lsFederationRuleId,
+                        lsServiceAccountId,
+                        lsUserId,
                         mutableMapOf(),
                     )
 
@@ -11294,6 +11365,26 @@ private constructor(
                      */
                     fun lsEnvironmentId(): Optional<String> =
                         lsEnvironmentId.getOptional("ls_environment_id")
+
+                    /**
+                     * @throws LangChainInvalidDataException if the JSON field has an unexpected
+                     *   type (e.g. if the server responded with an unexpected value).
+                     */
+                    fun lsFederationRuleId(): Optional<String> =
+                        lsFederationRuleId.getOptional("ls_federation_rule_id")
+
+                    /**
+                     * @throws LangChainInvalidDataException if the JSON field has an unexpected
+                     *   type (e.g. if the server responded with an unexpected value).
+                     */
+                    fun lsServiceAccountId(): Optional<String> =
+                        lsServiceAccountId.getOptional("ls_service_account_id")
+
+                    /**
+                     * @throws LangChainInvalidDataException if the JSON field has an unexpected
+                     *   type (e.g. if the server responded with an unexpected value).
+                     */
+                    fun lsUserId(): Optional<String> = lsUserId.getOptional("ls_user_id")
 
                     /**
                      * Returns the raw JSON value of [outcome].
@@ -11353,6 +11444,36 @@ private constructor(
                     @ExcludeMissing
                     fun _lsEnvironmentId(): JsonField<String> = lsEnvironmentId
 
+                    /**
+                     * Returns the raw JSON value of [lsFederationRuleId].
+                     *
+                     * Unlike [lsFederationRuleId], this method doesn't throw if the JSON field has
+                     * an unexpected type.
+                     */
+                    @JsonProperty("ls_federation_rule_id")
+                    @ExcludeMissing
+                    fun _lsFederationRuleId(): JsonField<String> = lsFederationRuleId
+
+                    /**
+                     * Returns the raw JSON value of [lsServiceAccountId].
+                     *
+                     * Unlike [lsServiceAccountId], this method doesn't throw if the JSON field has
+                     * an unexpected type.
+                     */
+                    @JsonProperty("ls_service_account_id")
+                    @ExcludeMissing
+                    fun _lsServiceAccountId(): JsonField<String> = lsServiceAccountId
+
+                    /**
+                     * Returns the raw JSON value of [lsUserId].
+                     *
+                     * Unlike [lsUserId], this method doesn't throw if the JSON field has an
+                     * unexpected type.
+                     */
+                    @JsonProperty("ls_user_id")
+                    @ExcludeMissing
+                    fun _lsUserId(): JsonField<String> = lsUserId
+
                     @JsonAnySetter
                     private fun putAdditionalProperty(key: String, value: JsonValue) {
                         additionalProperties.put(key, value)
@@ -11387,6 +11508,9 @@ private constructor(
                         private var lsAgentUuid: JsonField<String> = JsonMissing.of()
                         private var lsEnv: JsonField<String> = JsonMissing.of()
                         private var lsEnvironmentId: JsonField<String> = JsonMissing.of()
+                        private var lsFederationRuleId: JsonField<String> = JsonMissing.of()
+                        private var lsServiceAccountId: JsonField<String> = JsonMissing.of()
+                        private var lsUserId: JsonField<String> = JsonMissing.of()
                         private var additionalProperties: MutableMap<String, JsonValue> =
                             mutableMapOf()
 
@@ -11398,6 +11522,9 @@ private constructor(
                             lsAgentUuid = agentCheck.lsAgentUuid
                             lsEnv = agentCheck.lsEnv
                             lsEnvironmentId = agentCheck.lsEnvironmentId
+                            lsFederationRuleId = agentCheck.lsFederationRuleId
+                            lsServiceAccountId = agentCheck.lsServiceAccountId
+                            lsUserId = agentCheck.lsUserId
                             additionalProperties = agentCheck.additionalProperties.toMutableMap()
                         }
 
@@ -11487,6 +11614,47 @@ private constructor(
                             this.lsEnvironmentId = lsEnvironmentId
                         }
 
+                        fun lsFederationRuleId(lsFederationRuleId: String) =
+                            lsFederationRuleId(JsonField.of(lsFederationRuleId))
+
+                        /**
+                         * Sets [Builder.lsFederationRuleId] to an arbitrary JSON value.
+                         *
+                         * You should usually call [Builder.lsFederationRuleId] with a well-typed
+                         * [String] value instead. This method is primarily for setting the field to
+                         * an undocumented or not yet supported value.
+                         */
+                        fun lsFederationRuleId(lsFederationRuleId: JsonField<String>) = apply {
+                            this.lsFederationRuleId = lsFederationRuleId
+                        }
+
+                        fun lsServiceAccountId(lsServiceAccountId: String) =
+                            lsServiceAccountId(JsonField.of(lsServiceAccountId))
+
+                        /**
+                         * Sets [Builder.lsServiceAccountId] to an arbitrary JSON value.
+                         *
+                         * You should usually call [Builder.lsServiceAccountId] with a well-typed
+                         * [String] value instead. This method is primarily for setting the field to
+                         * an undocumented or not yet supported value.
+                         */
+                        fun lsServiceAccountId(lsServiceAccountId: JsonField<String>) = apply {
+                            this.lsServiceAccountId = lsServiceAccountId
+                        }
+
+                        fun lsUserId(lsUserId: String) = lsUserId(JsonField.of(lsUserId))
+
+                        /**
+                         * Sets [Builder.lsUserId] to an arbitrary JSON value.
+                         *
+                         * You should usually call [Builder.lsUserId] with a well-typed [String]
+                         * value instead. This method is primarily for setting the field to an
+                         * undocumented or not yet supported value.
+                         */
+                        fun lsUserId(lsUserId: JsonField<String>) = apply {
+                            this.lsUserId = lsUserId
+                        }
+
                         fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
                             apply {
                                 this.additionalProperties.clear()
@@ -11529,6 +11697,9 @@ private constructor(
                                 lsAgentUuid,
                                 lsEnv,
                                 lsEnvironmentId,
+                                lsFederationRuleId,
+                                lsServiceAccountId,
+                                lsUserId,
                                 additionalProperties.toMutableMap(),
                             )
                     }
@@ -11556,6 +11727,9 @@ private constructor(
                         lsAgentUuid()
                         lsEnv()
                         lsEnvironmentId()
+                        lsFederationRuleId()
+                        lsServiceAccountId()
+                        lsUserId()
                         validated = true
                     }
 
@@ -11580,7 +11754,10 @@ private constructor(
                             (if (lsAgentId.asKnown().isPresent) 1 else 0) +
                             (if (lsAgentUuid.asKnown().isPresent) 1 else 0) +
                             (if (lsEnv.asKnown().isPresent) 1 else 0) +
-                            (if (lsEnvironmentId.asKnown().isPresent) 1 else 0)
+                            (if (lsEnvironmentId.asKnown().isPresent) 1 else 0) +
+                            (if (lsFederationRuleId.asKnown().isPresent) 1 else 0) +
+                            (if (lsServiceAccountId.asKnown().isPresent) 1 else 0) +
+                            (if (lsUserId.asKnown().isPresent) 1 else 0)
 
                     override fun equals(other: Any?): Boolean {
                         if (this === other) {
@@ -11594,6 +11771,9 @@ private constructor(
                             lsAgentUuid == other.lsAgentUuid &&
                             lsEnv == other.lsEnv &&
                             lsEnvironmentId == other.lsEnvironmentId &&
+                            lsFederationRuleId == other.lsFederationRuleId &&
+                            lsServiceAccountId == other.lsServiceAccountId &&
+                            lsUserId == other.lsUserId &&
                             additionalProperties == other.additionalProperties
                     }
 
@@ -11605,6 +11785,9 @@ private constructor(
                             lsAgentUuid,
                             lsEnv,
                             lsEnvironmentId,
+                            lsFederationRuleId,
+                            lsServiceAccountId,
+                            lsUserId,
                             additionalProperties,
                         )
                     }
@@ -11612,7 +11795,577 @@ private constructor(
                     override fun hashCode(): Int = hashCode
 
                     override fun toString() =
-                        "AgentCheck{outcome=$outcome, foundBy=$foundBy, lsAgentId=$lsAgentId, lsAgentUuid=$lsAgentUuid, lsEnv=$lsEnv, lsEnvironmentId=$lsEnvironmentId, additionalProperties=$additionalProperties}"
+                        "AgentCheck{outcome=$outcome, foundBy=$foundBy, lsAgentId=$lsAgentId, lsAgentUuid=$lsAgentUuid, lsEnv=$lsEnv, lsEnvironmentId=$lsEnvironmentId, lsFederationRuleId=$lsFederationRuleId, lsServiceAccountId=$lsServiceAccountId, lsUserId=$lsUserId, additionalProperties=$additionalProperties}"
+                }
+
+                /** Claims of a token minted for a federated agent without a deployment. */
+                class FederatedAgentAccessToken
+                @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+                private constructor(
+                    private val aud: JsonField<String>,
+                    private val exp: JsonField<OffsetDateTime>,
+                    private val jti: JsonField<String>,
+                    private val lsAgentEnvironmentId: JsonField<String>,
+                    private val lsAgentId: JsonField<String>,
+                    private val lsAgentUuid: JsonField<String>,
+                    private val lsEnv: JsonField<String>,
+                    private val lsProof: JsonField<String>,
+                    private val sub: JsonField<String>,
+                    private val lsUserId: JsonField<String>,
+                    private val additionalProperties: MutableMap<String, JsonValue>,
+                ) {
+
+                    @JsonCreator
+                    private constructor(
+                        @JsonProperty("aud")
+                        @ExcludeMissing
+                        aud: JsonField<String> = JsonMissing.of(),
+                        @JsonProperty("exp")
+                        @ExcludeMissing
+                        exp: JsonField<OffsetDateTime> = JsonMissing.of(),
+                        @JsonProperty("jti")
+                        @ExcludeMissing
+                        jti: JsonField<String> = JsonMissing.of(),
+                        @JsonProperty("ls_agent_environment_id")
+                        @ExcludeMissing
+                        lsAgentEnvironmentId: JsonField<String> = JsonMissing.of(),
+                        @JsonProperty("ls_agent_id")
+                        @ExcludeMissing
+                        lsAgentId: JsonField<String> = JsonMissing.of(),
+                        @JsonProperty("ls_agent_uuid")
+                        @ExcludeMissing
+                        lsAgentUuid: JsonField<String> = JsonMissing.of(),
+                        @JsonProperty("ls_env")
+                        @ExcludeMissing
+                        lsEnv: JsonField<String> = JsonMissing.of(),
+                        @JsonProperty("ls_proof")
+                        @ExcludeMissing
+                        lsProof: JsonField<String> = JsonMissing.of(),
+                        @JsonProperty("sub")
+                        @ExcludeMissing
+                        sub: JsonField<String> = JsonMissing.of(),
+                        @JsonProperty("ls_user_id")
+                        @ExcludeMissing
+                        lsUserId: JsonField<String> = JsonMissing.of(),
+                    ) : this(
+                        aud,
+                        exp,
+                        jti,
+                        lsAgentEnvironmentId,
+                        lsAgentId,
+                        lsAgentUuid,
+                        lsEnv,
+                        lsProof,
+                        sub,
+                        lsUserId,
+                        mutableMapOf(),
+                    )
+
+                    /**
+                     * @throws LangChainInvalidDataException if the JSON field has an unexpected
+                     *   type or is unexpectedly missing or null (e.g. if the server responded with
+                     *   an unexpected value).
+                     */
+                    fun aud(): String = aud.getRequired("aud")
+
+                    /**
+                     * @throws LangChainInvalidDataException if the JSON field has an unexpected
+                     *   type or is unexpectedly missing or null (e.g. if the server responded with
+                     *   an unexpected value).
+                     */
+                    fun exp(): OffsetDateTime = exp.getRequired("exp")
+
+                    /**
+                     * @throws LangChainInvalidDataException if the JSON field has an unexpected
+                     *   type or is unexpectedly missing or null (e.g. if the server responded with
+                     *   an unexpected value).
+                     */
+                    fun jti(): String = jti.getRequired("jti")
+
+                    /**
+                     * @throws LangChainInvalidDataException if the JSON field has an unexpected
+                     *   type or is unexpectedly missing or null (e.g. if the server responded with
+                     *   an unexpected value).
+                     */
+                    fun lsAgentEnvironmentId(): String =
+                        lsAgentEnvironmentId.getRequired("ls_agent_environment_id")
+
+                    /**
+                     * @throws LangChainInvalidDataException if the JSON field has an unexpected
+                     *   type or is unexpectedly missing or null (e.g. if the server responded with
+                     *   an unexpected value).
+                     */
+                    fun lsAgentId(): String = lsAgentId.getRequired("ls_agent_id")
+
+                    /**
+                     * @throws LangChainInvalidDataException if the JSON field has an unexpected
+                     *   type or is unexpectedly missing or null (e.g. if the server responded with
+                     *   an unexpected value).
+                     */
+                    fun lsAgentUuid(): String = lsAgentUuid.getRequired("ls_agent_uuid")
+
+                    /**
+                     * @throws LangChainInvalidDataException if the JSON field has an unexpected
+                     *   type or is unexpectedly missing or null (e.g. if the server responded with
+                     *   an unexpected value).
+                     */
+                    fun lsEnv(): String = lsEnv.getRequired("ls_env")
+
+                    /**
+                     * @throws LangChainInvalidDataException if the JSON field has an unexpected
+                     *   type or is unexpectedly missing or null (e.g. if the server responded with
+                     *   an unexpected value).
+                     */
+                    fun lsProof(): String = lsProof.getRequired("ls_proof")
+
+                    /**
+                     * @throws LangChainInvalidDataException if the JSON field has an unexpected
+                     *   type or is unexpectedly missing or null (e.g. if the server responded with
+                     *   an unexpected value).
+                     */
+                    fun sub(): String = sub.getRequired("sub")
+
+                    /**
+                     * User the agent acts for, not the actor of the mint.
+                     *
+                     * @throws LangChainInvalidDataException if the JSON field has an unexpected
+                     *   type (e.g. if the server responded with an unexpected value).
+                     */
+                    fun lsUserId(): Optional<String> = lsUserId.getOptional("ls_user_id")
+
+                    /**
+                     * Returns the raw JSON value of [aud].
+                     *
+                     * Unlike [aud], this method doesn't throw if the JSON field has an unexpected
+                     * type.
+                     */
+                    @JsonProperty("aud") @ExcludeMissing fun _aud(): JsonField<String> = aud
+
+                    /**
+                     * Returns the raw JSON value of [exp].
+                     *
+                     * Unlike [exp], this method doesn't throw if the JSON field has an unexpected
+                     * type.
+                     */
+                    @JsonProperty("exp") @ExcludeMissing fun _exp(): JsonField<OffsetDateTime> = exp
+
+                    /**
+                     * Returns the raw JSON value of [jti].
+                     *
+                     * Unlike [jti], this method doesn't throw if the JSON field has an unexpected
+                     * type.
+                     */
+                    @JsonProperty("jti") @ExcludeMissing fun _jti(): JsonField<String> = jti
+
+                    /**
+                     * Returns the raw JSON value of [lsAgentEnvironmentId].
+                     *
+                     * Unlike [lsAgentEnvironmentId], this method doesn't throw if the JSON field
+                     * has an unexpected type.
+                     */
+                    @JsonProperty("ls_agent_environment_id")
+                    @ExcludeMissing
+                    fun _lsAgentEnvironmentId(): JsonField<String> = lsAgentEnvironmentId
+
+                    /**
+                     * Returns the raw JSON value of [lsAgentId].
+                     *
+                     * Unlike [lsAgentId], this method doesn't throw if the JSON field has an
+                     * unexpected type.
+                     */
+                    @JsonProperty("ls_agent_id")
+                    @ExcludeMissing
+                    fun _lsAgentId(): JsonField<String> = lsAgentId
+
+                    /**
+                     * Returns the raw JSON value of [lsAgentUuid].
+                     *
+                     * Unlike [lsAgentUuid], this method doesn't throw if the JSON field has an
+                     * unexpected type.
+                     */
+                    @JsonProperty("ls_agent_uuid")
+                    @ExcludeMissing
+                    fun _lsAgentUuid(): JsonField<String> = lsAgentUuid
+
+                    /**
+                     * Returns the raw JSON value of [lsEnv].
+                     *
+                     * Unlike [lsEnv], this method doesn't throw if the JSON field has an unexpected
+                     * type.
+                     */
+                    @JsonProperty("ls_env") @ExcludeMissing fun _lsEnv(): JsonField<String> = lsEnv
+
+                    /**
+                     * Returns the raw JSON value of [lsProof].
+                     *
+                     * Unlike [lsProof], this method doesn't throw if the JSON field has an
+                     * unexpected type.
+                     */
+                    @JsonProperty("ls_proof")
+                    @ExcludeMissing
+                    fun _lsProof(): JsonField<String> = lsProof
+
+                    /**
+                     * Returns the raw JSON value of [sub].
+                     *
+                     * Unlike [sub], this method doesn't throw if the JSON field has an unexpected
+                     * type.
+                     */
+                    @JsonProperty("sub") @ExcludeMissing fun _sub(): JsonField<String> = sub
+
+                    /**
+                     * Returns the raw JSON value of [lsUserId].
+                     *
+                     * Unlike [lsUserId], this method doesn't throw if the JSON field has an
+                     * unexpected type.
+                     */
+                    @JsonProperty("ls_user_id")
+                    @ExcludeMissing
+                    fun _lsUserId(): JsonField<String> = lsUserId
+
+                    @JsonAnySetter
+                    private fun putAdditionalProperty(key: String, value: JsonValue) {
+                        additionalProperties.put(key, value)
+                    }
+
+                    @JsonAnyGetter
+                    @ExcludeMissing
+                    fun _additionalProperties(): Map<String, JsonValue> =
+                        Collections.unmodifiableMap(additionalProperties)
+
+                    fun toBuilder() = Builder().from(this)
+
+                    companion object {
+
+                        /**
+                         * Returns a mutable builder for constructing an instance of
+                         * [FederatedAgentAccessToken].
+                         *
+                         * The following fields are required:
+                         * ```java
+                         * .aud()
+                         * .exp()
+                         * .jti()
+                         * .lsAgentEnvironmentId()
+                         * .lsAgentId()
+                         * .lsAgentUuid()
+                         * .lsEnv()
+                         * .lsProof()
+                         * .sub()
+                         * ```
+                         */
+                        @JvmStatic fun builder() = Builder()
+                    }
+
+                    /** A builder for [FederatedAgentAccessToken]. */
+                    class Builder internal constructor() {
+
+                        private var aud: JsonField<String>? = null
+                        private var exp: JsonField<OffsetDateTime>? = null
+                        private var jti: JsonField<String>? = null
+                        private var lsAgentEnvironmentId: JsonField<String>? = null
+                        private var lsAgentId: JsonField<String>? = null
+                        private var lsAgentUuid: JsonField<String>? = null
+                        private var lsEnv: JsonField<String>? = null
+                        private var lsProof: JsonField<String>? = null
+                        private var sub: JsonField<String>? = null
+                        private var lsUserId: JsonField<String> = JsonMissing.of()
+                        private var additionalProperties: MutableMap<String, JsonValue> =
+                            mutableMapOf()
+
+                        @JvmSynthetic
+                        internal fun from(federatedAgentAccessToken: FederatedAgentAccessToken) =
+                            apply {
+                                aud = federatedAgentAccessToken.aud
+                                exp = federatedAgentAccessToken.exp
+                                jti = federatedAgentAccessToken.jti
+                                lsAgentEnvironmentId =
+                                    federatedAgentAccessToken.lsAgentEnvironmentId
+                                lsAgentId = federatedAgentAccessToken.lsAgentId
+                                lsAgentUuid = federatedAgentAccessToken.lsAgentUuid
+                                lsEnv = federatedAgentAccessToken.lsEnv
+                                lsProof = federatedAgentAccessToken.lsProof
+                                sub = federatedAgentAccessToken.sub
+                                lsUserId = federatedAgentAccessToken.lsUserId
+                                additionalProperties =
+                                    federatedAgentAccessToken.additionalProperties.toMutableMap()
+                            }
+
+                        fun aud(aud: String) = aud(JsonField.of(aud))
+
+                        /**
+                         * Sets [Builder.aud] to an arbitrary JSON value.
+                         *
+                         * You should usually call [Builder.aud] with a well-typed [String] value
+                         * instead. This method is primarily for setting the field to an
+                         * undocumented or not yet supported value.
+                         */
+                        fun aud(aud: JsonField<String>) = apply { this.aud = aud }
+
+                        fun exp(exp: OffsetDateTime) = exp(JsonField.of(exp))
+
+                        /**
+                         * Sets [Builder.exp] to an arbitrary JSON value.
+                         *
+                         * You should usually call [Builder.exp] with a well-typed [OffsetDateTime]
+                         * value instead. This method is primarily for setting the field to an
+                         * undocumented or not yet supported value.
+                         */
+                        fun exp(exp: JsonField<OffsetDateTime>) = apply { this.exp = exp }
+
+                        fun jti(jti: String) = jti(JsonField.of(jti))
+
+                        /**
+                         * Sets [Builder.jti] to an arbitrary JSON value.
+                         *
+                         * You should usually call [Builder.jti] with a well-typed [String] value
+                         * instead. This method is primarily for setting the field to an
+                         * undocumented or not yet supported value.
+                         */
+                        fun jti(jti: JsonField<String>) = apply { this.jti = jti }
+
+                        fun lsAgentEnvironmentId(lsAgentEnvironmentId: String) =
+                            lsAgentEnvironmentId(JsonField.of(lsAgentEnvironmentId))
+
+                        /**
+                         * Sets [Builder.lsAgentEnvironmentId] to an arbitrary JSON value.
+                         *
+                         * You should usually call [Builder.lsAgentEnvironmentId] with a well-typed
+                         * [String] value instead. This method is primarily for setting the field to
+                         * an undocumented or not yet supported value.
+                         */
+                        fun lsAgentEnvironmentId(lsAgentEnvironmentId: JsonField<String>) = apply {
+                            this.lsAgentEnvironmentId = lsAgentEnvironmentId
+                        }
+
+                        fun lsAgentId(lsAgentId: String) = lsAgentId(JsonField.of(lsAgentId))
+
+                        /**
+                         * Sets [Builder.lsAgentId] to an arbitrary JSON value.
+                         *
+                         * You should usually call [Builder.lsAgentId] with a well-typed [String]
+                         * value instead. This method is primarily for setting the field to an
+                         * undocumented or not yet supported value.
+                         */
+                        fun lsAgentId(lsAgentId: JsonField<String>) = apply {
+                            this.lsAgentId = lsAgentId
+                        }
+
+                        fun lsAgentUuid(lsAgentUuid: String) =
+                            lsAgentUuid(JsonField.of(lsAgentUuid))
+
+                        /**
+                         * Sets [Builder.lsAgentUuid] to an arbitrary JSON value.
+                         *
+                         * You should usually call [Builder.lsAgentUuid] with a well-typed [String]
+                         * value instead. This method is primarily for setting the field to an
+                         * undocumented or not yet supported value.
+                         */
+                        fun lsAgentUuid(lsAgentUuid: JsonField<String>) = apply {
+                            this.lsAgentUuid = lsAgentUuid
+                        }
+
+                        fun lsEnv(lsEnv: String) = lsEnv(JsonField.of(lsEnv))
+
+                        /**
+                         * Sets [Builder.lsEnv] to an arbitrary JSON value.
+                         *
+                         * You should usually call [Builder.lsEnv] with a well-typed [String] value
+                         * instead. This method is primarily for setting the field to an
+                         * undocumented or not yet supported value.
+                         */
+                        fun lsEnv(lsEnv: JsonField<String>) = apply { this.lsEnv = lsEnv }
+
+                        fun lsProof(lsProof: String) = lsProof(JsonField.of(lsProof))
+
+                        /**
+                         * Sets [Builder.lsProof] to an arbitrary JSON value.
+                         *
+                         * You should usually call [Builder.lsProof] with a well-typed [String]
+                         * value instead. This method is primarily for setting the field to an
+                         * undocumented or not yet supported value.
+                         */
+                        fun lsProof(lsProof: JsonField<String>) = apply { this.lsProof = lsProof }
+
+                        fun sub(sub: String) = sub(JsonField.of(sub))
+
+                        /**
+                         * Sets [Builder.sub] to an arbitrary JSON value.
+                         *
+                         * You should usually call [Builder.sub] with a well-typed [String] value
+                         * instead. This method is primarily for setting the field to an
+                         * undocumented or not yet supported value.
+                         */
+                        fun sub(sub: JsonField<String>) = apply { this.sub = sub }
+
+                        /** User the agent acts for, not the actor of the mint. */
+                        fun lsUserId(lsUserId: String) = lsUserId(JsonField.of(lsUserId))
+
+                        /**
+                         * Sets [Builder.lsUserId] to an arbitrary JSON value.
+                         *
+                         * You should usually call [Builder.lsUserId] with a well-typed [String]
+                         * value instead. This method is primarily for setting the field to an
+                         * undocumented or not yet supported value.
+                         */
+                        fun lsUserId(lsUserId: JsonField<String>) = apply {
+                            this.lsUserId = lsUserId
+                        }
+
+                        fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
+                            apply {
+                                this.additionalProperties.clear()
+                                putAllAdditionalProperties(additionalProperties)
+                            }
+
+                        fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                            additionalProperties.put(key, value)
+                        }
+
+                        fun putAllAdditionalProperties(
+                            additionalProperties: Map<String, JsonValue>
+                        ) = apply { this.additionalProperties.putAll(additionalProperties) }
+
+                        fun removeAdditionalProperty(key: String) = apply {
+                            additionalProperties.remove(key)
+                        }
+
+                        fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                            keys.forEach(::removeAdditionalProperty)
+                        }
+
+                        /**
+                         * Returns an immutable instance of [FederatedAgentAccessToken].
+                         *
+                         * Further updates to this [Builder] will not mutate the returned instance.
+                         *
+                         * The following fields are required:
+                         * ```java
+                         * .aud()
+                         * .exp()
+                         * .jti()
+                         * .lsAgentEnvironmentId()
+                         * .lsAgentId()
+                         * .lsAgentUuid()
+                         * .lsEnv()
+                         * .lsProof()
+                         * .sub()
+                         * ```
+                         *
+                         * @throws IllegalStateException if any required field is unset.
+                         */
+                        fun build(): FederatedAgentAccessToken =
+                            FederatedAgentAccessToken(
+                                checkRequired("aud", aud),
+                                checkRequired("exp", exp),
+                                checkRequired("jti", jti),
+                                checkRequired("lsAgentEnvironmentId", lsAgentEnvironmentId),
+                                checkRequired("lsAgentId", lsAgentId),
+                                checkRequired("lsAgentUuid", lsAgentUuid),
+                                checkRequired("lsEnv", lsEnv),
+                                checkRequired("lsProof", lsProof),
+                                checkRequired("sub", sub),
+                                lsUserId,
+                                additionalProperties.toMutableMap(),
+                            )
+                    }
+
+                    private var validated: Boolean = false
+
+                    /**
+                     * Validates that the types of all values in this object match their expected
+                     * types recursively.
+                     *
+                     * This method is _not_ forwards compatible with new types from the API for
+                     * existing fields.
+                     *
+                     * @throws LangChainInvalidDataException if any value type in this object
+                     *   doesn't match its expected type.
+                     */
+                    fun validate(): FederatedAgentAccessToken = apply {
+                        if (validated) {
+                            return@apply
+                        }
+
+                        aud()
+                        exp()
+                        jti()
+                        lsAgentEnvironmentId()
+                        lsAgentId()
+                        lsAgentUuid()
+                        lsEnv()
+                        lsProof()
+                        sub()
+                        lsUserId()
+                        validated = true
+                    }
+
+                    fun isValid(): Boolean =
+                        try {
+                            validate()
+                            true
+                        } catch (e: LangChainInvalidDataException) {
+                            false
+                        }
+
+                    /**
+                     * Returns a score indicating how many valid values are contained in this object
+                     * recursively.
+                     *
+                     * Used for best match union deserialization.
+                     */
+                    @JvmSynthetic
+                    internal fun validity(): Int =
+                        (if (aud.asKnown().isPresent) 1 else 0) +
+                            (if (exp.asKnown().isPresent) 1 else 0) +
+                            (if (jti.asKnown().isPresent) 1 else 0) +
+                            (if (lsAgentEnvironmentId.asKnown().isPresent) 1 else 0) +
+                            (if (lsAgentId.asKnown().isPresent) 1 else 0) +
+                            (if (lsAgentUuid.asKnown().isPresent) 1 else 0) +
+                            (if (lsEnv.asKnown().isPresent) 1 else 0) +
+                            (if (lsProof.asKnown().isPresent) 1 else 0) +
+                            (if (sub.asKnown().isPresent) 1 else 0) +
+                            (if (lsUserId.asKnown().isPresent) 1 else 0)
+
+                    override fun equals(other: Any?): Boolean {
+                        if (this === other) {
+                            return true
+                        }
+
+                        return other is FederatedAgentAccessToken &&
+                            aud == other.aud &&
+                            exp == other.exp &&
+                            jti == other.jti &&
+                            lsAgentEnvironmentId == other.lsAgentEnvironmentId &&
+                            lsAgentId == other.lsAgentId &&
+                            lsAgentUuid == other.lsAgentUuid &&
+                            lsEnv == other.lsEnv &&
+                            lsProof == other.lsProof &&
+                            sub == other.sub &&
+                            lsUserId == other.lsUserId &&
+                            additionalProperties == other.additionalProperties
+                    }
+
+                    private val hashCode: Int by lazy {
+                        Objects.hash(
+                            aud,
+                            exp,
+                            jti,
+                            lsAgentEnvironmentId,
+                            lsAgentId,
+                            lsAgentUuid,
+                            lsEnv,
+                            lsProof,
+                            sub,
+                            lsUserId,
+                            additionalProperties,
+                        )
+                    }
+
+                    override fun hashCode(): Int = hashCode
+
+                    override fun toString() =
+                        "FederatedAgentAccessToken{aud=$aud, exp=$exp, jti=$jti, lsAgentEnvironmentId=$lsAgentEnvironmentId, lsAgentId=$lsAgentId, lsAgentUuid=$lsAgentUuid, lsEnv=$lsEnv, lsProof=$lsProof, sub=$sub, lsUserId=$lsUserId, additionalProperties=$additionalProperties}"
                 }
 
                 /** Workload that acted as a service account under a federation rule. */
@@ -14065,6 +14818,7 @@ private constructor(
                         delegatedFromFunctionId == other.delegatedFromFunctionId &&
                         delegatedFromSandboxId == other.delegatedFromSandboxId &&
                         durationMilliseconds == other.durationMilliseconds &&
+                        federatedAgentAccessToken == other.federatedAgentAccessToken &&
                         federatedWorkload == other.federatedWorkload &&
                         gateway == other.gateway &&
                         isToolError == other.isToolError &&
@@ -14096,6 +14850,7 @@ private constructor(
                         delegatedFromFunctionId,
                         delegatedFromSandboxId,
                         durationMilliseconds,
+                        federatedAgentAccessToken,
                         federatedWorkload,
                         gateway,
                         isToolError,
@@ -14121,7 +14876,7 @@ private constructor(
                 override fun hashCode(): Int = hashCode
 
                 override fun toString() =
-                    "Enrichments{agentAccessToken=$agentAccessToken, agentCheck=$agentCheck, caller=$caller, clientHost=$clientHost, clientPort=$clientPort, delegatedFromFunctionId=$delegatedFromFunctionId, delegatedFromSandboxId=$delegatedFromSandboxId, durationMilliseconds=$durationMilliseconds, federatedWorkload=$federatedWorkload, gateway=$gateway, isToolError=$isToolError, requestMethod=$requestMethod, requestPath=$requestPath, resourceIds=$resourceIds, resourceOwnerLsUserId=$resourceOwnerLsUserId, responseStatusCode=$responseStatusCode, sandboxCluster=$sandboxCluster, server=$server, simulation=$simulation, ssoProvisioning=$ssoProvisioning, toolName=$toolName, upstream=$upstream, userAgent=$userAgent, workloadTokenExchange=$workloadTokenExchange, workspaceIds=$workspaceIds, xForwardedFor=$xForwardedFor, additionalProperties=$additionalProperties}"
+                    "Enrichments{agentAccessToken=$agentAccessToken, agentCheck=$agentCheck, caller=$caller, clientHost=$clientHost, clientPort=$clientPort, delegatedFromFunctionId=$delegatedFromFunctionId, delegatedFromSandboxId=$delegatedFromSandboxId, durationMilliseconds=$durationMilliseconds, federatedAgentAccessToken=$federatedAgentAccessToken, federatedWorkload=$federatedWorkload, gateway=$gateway, isToolError=$isToolError, requestMethod=$requestMethod, requestPath=$requestPath, resourceIds=$resourceIds, resourceOwnerLsUserId=$resourceOwnerLsUserId, responseStatusCode=$responseStatusCode, sandboxCluster=$sandboxCluster, server=$server, simulation=$simulation, ssoProvisioning=$ssoProvisioning, toolName=$toolName, upstream=$upstream, userAgent=$userAgent, workloadTokenExchange=$workloadTokenExchange, workspaceIds=$workspaceIds, xForwardedFor=$xForwardedFor, additionalProperties=$additionalProperties}"
             }
 
             override fun equals(other: Any?): Boolean {
