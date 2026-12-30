@@ -2254,6 +2254,13 @@ private constructor(
 
                 @JvmField val RESOLVE_AGENT_AUTH_AGENT = of("resolve_agent_auth_agent")
 
+                @JvmField
+                val LINK_AGENT_AUTH_PRINCIPAL_IDENTITY = of("link_agent_auth_principal_identity")
+
+                @JvmField
+                val UNLINK_AGENT_AUTH_PRINCIPAL_IDENTITY =
+                    of("unlink_agent_auth_principal_identity")
+
                 @JvmField val CREATE_AGENT_AUTH_APP = of("create_agent_auth_app")
 
                 @JvmField
@@ -3339,6 +3346,8 @@ private constructor(
                 EXCHANGE_AGENT_AUTH_OUTBOUND_IDENTITY_TOKEN,
                 UPDATE_AGENT_AUTH_SETTINGS,
                 RESOLVE_AGENT_AUTH_AGENT,
+                LINK_AGENT_AUTH_PRINCIPAL_IDENTITY,
+                UNLINK_AGENT_AUTH_PRINCIPAL_IDENTITY,
                 CREATE_AGENT_AUTH_APP,
                 CREATE_DEPLOYMENTS_GITHUB_REPOSITORY,
                 MINT_AGENT_ACCESS_TOKEN,
@@ -4019,6 +4028,8 @@ private constructor(
                 EXCHANGE_AGENT_AUTH_OUTBOUND_IDENTITY_TOKEN,
                 UPDATE_AGENT_AUTH_SETTINGS,
                 RESOLVE_AGENT_AUTH_AGENT,
+                LINK_AGENT_AUTH_PRINCIPAL_IDENTITY,
+                UNLINK_AGENT_AUTH_PRINCIPAL_IDENTITY,
                 CREATE_AGENT_AUTH_APP,
                 CREATE_DEPLOYMENTS_GITHUB_REPOSITORY,
                 MINT_AGENT_ACCESS_TOKEN,
@@ -4706,6 +4717,9 @@ private constructor(
                         Value.EXCHANGE_AGENT_AUTH_OUTBOUND_IDENTITY_TOKEN
                     UPDATE_AGENT_AUTH_SETTINGS -> Value.UPDATE_AGENT_AUTH_SETTINGS
                     RESOLVE_AGENT_AUTH_AGENT -> Value.RESOLVE_AGENT_AUTH_AGENT
+                    LINK_AGENT_AUTH_PRINCIPAL_IDENTITY -> Value.LINK_AGENT_AUTH_PRINCIPAL_IDENTITY
+                    UNLINK_AGENT_AUTH_PRINCIPAL_IDENTITY ->
+                        Value.UNLINK_AGENT_AUTH_PRINCIPAL_IDENTITY
                     CREATE_AGENT_AUTH_APP -> Value.CREATE_AGENT_AUTH_APP
                     CREATE_DEPLOYMENTS_GITHUB_REPOSITORY ->
                         Value.CREATE_DEPLOYMENTS_GITHUB_REPOSITORY
@@ -5398,6 +5412,9 @@ private constructor(
                         Known.EXCHANGE_AGENT_AUTH_OUTBOUND_IDENTITY_TOKEN
                     UPDATE_AGENT_AUTH_SETTINGS -> Known.UPDATE_AGENT_AUTH_SETTINGS
                     RESOLVE_AGENT_AUTH_AGENT -> Known.RESOLVE_AGENT_AUTH_AGENT
+                    LINK_AGENT_AUTH_PRINCIPAL_IDENTITY -> Known.LINK_AGENT_AUTH_PRINCIPAL_IDENTITY
+                    UNLINK_AGENT_AUTH_PRINCIPAL_IDENTITY ->
+                        Known.UNLINK_AGENT_AUTH_PRINCIPAL_IDENTITY
                     CREATE_AGENT_AUTH_APP -> Known.CREATE_AGENT_AUTH_APP
                     CREATE_DEPLOYMENTS_GITHUB_REPOSITORY ->
                         Known.CREATE_DEPLOYMENTS_GITHUB_REPOSITORY
